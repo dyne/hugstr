@@ -96,7 +96,7 @@ function initPhotoLightbox() {
 
 let musicCatalogue = [];
 
-function playableAudioURL(value) {
+function httpMediaURL(value) {
   if (typeof value !== 'string') return '';
   try {
     const url = new URL(value.trim());
@@ -124,7 +124,7 @@ function normalizeMusicCatalogue(events) {
       if (key === 't') genres.push(value);
       fields.set(key, value);
       // A playable event has an absolute HTTP(S) audio URL. No network probe is needed.
-      if (key === 'url' && !url) url = playableAudioURL(value);
+      if (key === 'url' && !url) url = httpMediaURL(value);
     }
     if (!url) continue;
 
@@ -149,7 +149,7 @@ function normalizeMusicCatalogue(events) {
 function normalizePlaylistTracks(tracks) {
   const queue = [];
   for (const track of tracks) {
-    const url = playableAudioURL(track?.url);
+    const url = httpMediaURL(track?.url);
     if (!url) continue;
 
     const genres = [];
@@ -239,7 +239,7 @@ function renderMusicTracks(queue, containerId, indexes = Array.from(queue.keys()
 
     card.addEventListener('click', event => {
       if (event.target.closest('.lyrics-toggle, .lyrics')) return;
-      openMusicLightbox(index, queue);
+      openMusicLightbox(index, queue, playButton);
     });
   }
 }
@@ -383,64 +383,66 @@ function renderRandomVideos(videosData, containerId, randomize = false) {
     ? shuffleArray(videosData).slice(0, 2)
     : [...videosData].sort((a, b) => b.created_at - a.created_at).slice(0, 2);
 
-  container.innerHTML = '';
-  const posterImage = container.dataset.poster;
+  container.replaceChildren();
 
-  selected.forEach(video => {
-    let videoUrl = '', mimeType = 'video/mp4', alt = video.content || '', dim = '';
-    let isVertical = false;
-
-    if (video.tags) {
-      video.tags.forEach(tag => {
-        if (tag[0] === 'imeta') {
-          const imetaStr = tag[1];
-          const urlMatch = imetaStr.match(/url ([^\s]+)/);
-          if (urlMatch) videoUrl = urlMatch[1];
-          const mimeMatch = imetaStr.match(/m ([^\s]+)/);
-          if (mimeMatch) mimeType = mimeMatch[1];
-          const altMatch = imetaStr.match(/alt ([^\s]+)/);
-          if (altMatch) alt = altMatch[1];
-          const dimMatch = imetaStr.match(/dim ([^\s]+)/);
-          if (dimMatch) {
-            dim = dimMatch[1];
-            const [width, height] = dim.split('x').map(Number);
-            if (height > width) isVertical = true;
-          }
-        }
-      });
+  selected.forEach(event => {
+    const fields = new Map();
+    for (const tag of event.tags || []) {
+      if (!Array.isArray(tag) || tag[0] !== 'imeta') continue;
+      const entries = tag.slice(1).filter(value => typeof value === 'string');
+      // Older events may put all the imeta fields in one string.
+      const metadata = entries.length === 1
+        ? entries[0].split(/\s+(?=(?:url|m|alt|dim)\s)/)
+        : entries;
+      for (const entry of metadata) {
+        const separator = entry.indexOf(' ');
+        if (separator > 0) fields.set(entry.slice(0, separator), entry.slice(separator + 1));
+      }
     }
 
-    const date = new Date(video.created_at * 1000);
-    const dateStr = date.toLocaleDateString('en-US', {
+    const item = document.createElement('div');
+    item.className = 'video-item';
+
+    const url = httpMediaURL(fields.get('url'));
+    const dimensions = fields.get('dim')?.match(/^(\d+)x(\d+)$/);
+    if (url) {
+      const video = document.createElement('video');
+      video.controls = true;
+      video.preload = 'none';
+      video.poster = container.dataset.poster;
+      if (dimensions && Number(dimensions[2]) > Number(dimensions[1])) {
+        video.className = 'portrait-video';
+      }
+      const source = document.createElement('source');
+      source.src = url;
+      source.type = fields.get('m') || 'video/mp4';
+      video.appendChild(source);
+      item.appendChild(video);
+    }
+
+    const info = document.createElement('div');
+    info.className = 'video-info';
+    const caption = document.createElement('p');
+    caption.className = 'video-caption';
+    caption.textContent = fields.get('alt') || event.content || '';
+    const meta = document.createElement('div');
+    meta.className = 'video-meta';
+
+    const date = document.createElement('span');
+    date.className = 'video-date';
+    date.textContent = '📅 ' + new Date(event.created_at * 1000).toLocaleDateString('en-US', {
       year: 'numeric', month: 'long', day: 'numeric'
     });
-
-    const wrapperStyle = isVertical
-      ? 'style="position:relative;padding-bottom:177.78%;height:0;overflow:hidden;background:var(--bg-primary);"'
-      : '';
-    const videoStyle = isVertical
-      ? 'style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;"'
-      : 'style="width:100%;"';
-
-    container.insertAdjacentHTML('beforeend', `
-      <div class="video-item">
-        ${videoUrl ? `
-          <div class="video-wrapper" ${wrapperStyle}>
-            <video controls preload="none" poster="${posterImage}" ${videoStyle}>
-              <source src="${videoUrl}" type="${mimeType}">
-              Your browser does not support the video tag.
-            </video>
-          </div>
-        ` : ''}
-        <div class="video-info">
-          <p class="video-caption">${alt}</p>
-          <div class="video-meta">
-            <span class="video-date">📅 ${dateStr}</span>
-            ${dim ? `<span class="video-dim">📐 ${dim}</span>` : ''}
-          </div>
-        </div>
-      </div>
-    `);
+    meta.appendChild(date);
+    if (dimensions) {
+      const size = document.createElement('span');
+      size.className = 'video-dim';
+      size.textContent = '📐 ' + dimensions[0];
+      meta.appendChild(size);
+    }
+    info.append(caption, meta);
+    item.appendChild(info);
+    container.appendChild(item);
   });
 }
 
@@ -452,8 +454,12 @@ let activeMusicQueue = [];
 let currentMusicIndex = 0;
 let musicPlayer = null;
 
-function openMusicLightbox(index, queue) {
+let musicTrigger = null;
+
+function openMusicLightbox(index, queue, trigger) {
   if (!queue?.length || !Number.isInteger(index)) return;
+  const lightbox = document.getElementById('musicLightbox');
+  if (!lightbox.open) musicTrigger = trigger || document.activeElement;
   activeMusicQueue = queue;
   playMusicTrack(index);
 }
@@ -483,7 +489,7 @@ function playMusicTrack(index) {
   const album           = document.getElementById('musicLightboxAlbum');
   const durationDisplay = document.getElementById('musicLightboxDuration');
   const currentTimeEl   = document.getElementById('musicLightboxCurrentTime');
-  const progressFill    = document.getElementById('musicLightboxProgressFill');
+  const seek            = document.getElementById('musicLightboxSeek');
   const playIcon2       = document.getElementById('musicPlayIcon2');
   const lyricsDisplay   = document.getElementById('musicLightboxLyrics');
   const shareBtn        = document.getElementById('musicShareBtn');
@@ -495,7 +501,7 @@ function playMusicTrack(index) {
     feedbackEl.id = 'shareFeedbackPopout';
     feedbackEl.className = 'share-feedback';
     feedbackEl.innerHTML = '<span class="checkmark">✓</span> Copied!';
-    document.body.appendChild(feedbackEl);
+    lightbox.appendChild(feedbackEl);
   }
   if (shareBtn) {
     shareBtn.onclick = function() {
@@ -523,10 +529,10 @@ function playMusicTrack(index) {
           navigator.clipboard.writeText(shareUrl).then(showCopied).catch(() => {
             const ta = document.createElement('textarea');
             ta.value = shareUrl;
-            document.body.appendChild(ta);
+            lightbox.appendChild(ta);
             ta.select();
             try { document.execCommand('copy'); showCopied(); } catch(e) {}
-            document.body.removeChild(ta);
+            lightbox.removeChild(ta);
           });
         }
       }
@@ -546,7 +552,10 @@ function playMusicTrack(index) {
   lyricsDisplay.style.display = track.content ? 'block' : 'none';
 
   // --- Progress ---
-  progressFill.style.width = '0%';
+  seek.disabled = true;
+  seek.max = 0;
+  seek.value = 0;
+  seek.setAttribute('aria-valuetext', '0:00');
   currentTimeEl.textContent = '0:00';
   durationDisplay.textContent = track.duration ? formatTime(track.duration) : '0:00';
   playIcon2.textContent = '▶';
@@ -557,7 +566,12 @@ function playMusicTrack(index) {
   player.preload = 'metadata';
 
   player.addEventListener('loadedmetadata', () => {
-    if (musicPlayer === player) durationDisplay.textContent = formatTime(player.duration);
+    if (musicPlayer !== player) return;
+    durationDisplay.textContent = formatTime(player.duration);
+    if (Number.isFinite(player.duration) && player.duration > 0) {
+      seek.max = player.duration;
+      seek.disabled = false;
+    }
   });
   player.addEventListener('ended', () => {
     if (musicPlayer === player) nextMusicTrack();
@@ -565,13 +579,14 @@ function playMusicTrack(index) {
   player.addEventListener('timeupdate', () => {
     if (musicPlayer !== player) return;
     if (Number.isFinite(player.duration) && player.duration > 0) {
-      progressFill.style.width = `${player.currentTime / player.duration * 100}%`;
+      seek.value = player.currentTime;
     }
-    currentTimeEl.textContent = formatTime(player.currentTime);
+    const currentTime = formatTime(player.currentTime);
+    seek.setAttribute('aria-valuetext', currentTime);
+    currentTimeEl.textContent = currentTime;
   });
 
-  lightbox.classList.add('active');
-  document.body.style.overflow = 'hidden';
+  if (!lightbox.open) lightbox.showModal();
   playMusic();
 }
 
@@ -603,61 +618,53 @@ function prevMusicTrack() { playMusicTrack(currentMusicIndex - 1); }
 
 function closeMusicLightbox() {
   const lightbox = document.getElementById('musicLightbox');
-  if (!lightbox) return;
+  if (!lightbox?.open) return;
   releaseMusicPlayer();
   activeMusicQueue = [];
-  lightbox.classList.remove('active');
-  document.body.style.overflow = '';
+  lightbox.close();
+  musicTrigger?.focus();
+  musicTrigger = null;
 }
 
 function initMusicLightbox() {
   const lightbox = document.getElementById('musicLightbox');
   if (!lightbox) return;
 
-  const closeBtn    = document.getElementById('musicLightboxClose');
-  const playBtn2    = document.getElementById('musicLightboxPlayBtn2');
-  const prevBtn     = document.getElementById('musicLightboxPrev');
-  const nextBtn     = document.getElementById('musicLightboxNext');
-  const progressBar = document.getElementById('musicLightboxProgressBar');
+  const close = document.getElementById('musicLightboxClose');
+  const play = document.getElementById('musicLightboxPlayBtn2');
+  const previous = document.getElementById('musicLightboxPrev');
+  const next = document.getElementById('musicLightboxNext');
+  const seek = document.getElementById('musicLightboxSeek');
 
-  const newClose    = closeBtn.cloneNode(true);
-  const newPlayBtn2 = playBtn2.cloneNode(true);
-  const newPrev     = prevBtn.cloneNode(true);
-  const newNext     = nextBtn.cloneNode(true);
-  const newProgress = progressBar.cloneNode(true);
-
-  closeBtn.parentNode.replaceChild(newClose, closeBtn);
-  playBtn2.parentNode.replaceChild(newPlayBtn2, playBtn2);
-  prevBtn.parentNode.replaceChild(newPrev, prevBtn);
-  nextBtn.parentNode.replaceChild(newNext, nextBtn);
-  progressBar.parentNode.replaceChild(newProgress, progressBar);
-
-  newClose.addEventListener('click', closeMusicLightbox);
-
-  lightbox.addEventListener('click', function(e) {
-    if (e.target === lightbox) closeMusicLightbox();
+  close.addEventListener('click', closeMusicLightbox);
+  lightbox.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeMusicLightbox();
+  });
+  lightbox.addEventListener('click', event => {
+    if (event.target === lightbox) closeMusicLightbox();
   });
 
-  newPlayBtn2.addEventListener('click', function(e) { e.stopPropagation(); toggleMusic(); });
-  newPrev.addEventListener('click',    function(e) { e.stopPropagation(); prevMusicTrack(); });
-  newNext.addEventListener('click',    function(e) { e.stopPropagation(); nextMusicTrack(); });
+  play.addEventListener('click', toggleMusic);
+  previous.addEventListener('click', prevMusicTrack);
+  next.addEventListener('click', nextMusicTrack);
 
-  newProgress.addEventListener('click', function(e) {
-    if (!musicPlayer || !Number.isFinite(musicPlayer.duration) || musicPlayer.duration <= 0) return;
-    const rect = this.getBoundingClientRect();
-    if (rect.width <= 0) return;
-    const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    musicPlayer.currentTime = percent * musicPlayer.duration;
+  seek.addEventListener('input', () => {
+    if (musicPlayer && !seek.disabled) musicPlayer.currentTime = seek.valueAsNumber;
   });
 
-  document.addEventListener('keydown', function(e) {
-    const lb = document.getElementById('musicLightbox');
-    if (!lb || !lb.classList.contains('active')) return;
-
-    if (e.key === 'Escape') { e.preventDefault(); closeMusicLightbox(); }
-    else if (e.key === ' ' || e.key === 'Space') { e.preventDefault(); toggleMusic(); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); prevMusicTrack(); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); nextMusicTrack(); }
+  lightbox.addEventListener('keydown', event => {
+    if (event.target === seek) return;
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      prevMusicTrack();
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      nextMusicTrack();
+    } else if (event.key === ' ' && !event.target.closest('button, a, input, textarea')) {
+      event.preventDefault();
+      toggleMusic();
+    }
   });
 }
 
@@ -709,10 +716,11 @@ function initPlaylistPlayback() {
       link.querySelector('.home-playlist-action').textContent = 'View playlist';
       return;
     }
+    link.setAttribute('aria-haspopup', 'dialog');
     link.addEventListener('click', event => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
-      openMusicLightbox(0, queue);
+      openMusicLightbox(0, queue, link);
     });
   });
 
@@ -722,7 +730,7 @@ function initPlaylistPlayback() {
   renderMusicTracks(queue, 'playlistTrackGrid');
   const playAll = document.getElementById('playlistPlayAll');
   playAll.hidden = queue.length === 0;
-  playAll.addEventListener('click', () => openMusicLightbox(0, queue));
+  playAll.addEventListener('click', () => openMusicLightbox(0, queue, playAll));
 }
 
 // ============================================

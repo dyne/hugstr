@@ -51,15 +51,12 @@ function fixture(events, withPlayer = false, {homePlaylists = [], detailPlaylist
     for (const id of [
       'musicLightbox', 'musicLightboxBg', 'musicLightboxImage', 'musicLightboxTitle',
       'musicLightboxArtist', 'musicLightboxAlbum', 'musicLightboxDuration',
-      'musicLightboxCurrentTime', 'musicLightboxProgressFill', 'musicPlayIcon2',
+      'musicLightboxCurrentTime', 'musicPlayIcon2',
       'musicLightboxLyrics', 'musicShareBtn', 'musicLightboxClose',
       'musicLightboxPlayBtn2', 'musicLightboxPrev', 'musicLightboxNext',
-      'musicLightboxProgressBar'
+      'musicLightboxSeek'
     ]) {
-      const current = element();
-      current.cloneNode = element;
-      current.parentNode = {replaceChild(clone) { elements[id] = clone; }};
-      elements[id] = current;
+      elements[id] = element();
     }
     elements.musicLightboxImage.parentElement = element();
   }
@@ -69,7 +66,21 @@ function fixture(events, withPlayer = false, {homePlaylists = [], detailPlaylist
   document.querySelector = () => navigation;
   document.querySelectorAll = selector => selector === '[data-play-playlist]' ? playlistLinks : [];
   document.getElementById = id => elements[id] || null;
-  document.createElement = element;
+  document.createElement = () => {
+    const node = element();
+    node.focus = () => { document.activeElement = node; };
+    return node;
+  };
+  if (withPlayer) {
+    const dialog = elements.musicLightbox;
+    dialog.open = false;
+    dialog.appendChild = child => { elements[child.id] = child; };
+    dialog.showModal = () => {
+      dialog.open = true;
+      document.activeElement = elements.musicLightboxClose;
+    };
+    dialog.close = () => { dialog.open = false; };
+  }
 
   let roll = 0;
   const audio = [];
@@ -249,11 +260,16 @@ test('randomizing changes the sample without changing its full queue or card bin
 function clickCard(grid, title) {
   const index = cardTitles(grid).indexOf(title);
   assert.notEqual(index, -1, `${title} should be sampled`);
-  grid.children[index].fire('click', {target: {closest: () => null}});
+  const card = grid.children[index];
+  card.fire('click', {target: {closest: () => null}});
+  return card.children[0].children[0].children[0];
 }
 
 const controlClick = {stopPropagation() {}};
-const keyPress = key => ({key, preventDefault() {}});
+const keyPress = (key, target) => ({
+  key, target, defaultPrevented: false,
+  preventDefault() { this.defaultPrevented = true; }
+});
 
 for (const [first, roll, expected] of [
   [5, 0.99, [5, 4, 3, 2, 1, 5]],
@@ -279,7 +295,7 @@ for (const [first, roll, expected] of [
 }
 
 test('controls preserve the selected queue, wrap at both boundaries, and stop on close', () => {
-  const {context, document, musicGrid, elements, audio, setRoll} = fixture(
+  const {context, musicGrid, elements, audio, setRoll} = fixture(
     [1, 2, 3, 4].map(id => track(id, `Artist ${id}`)),
     true
   );
@@ -301,14 +317,16 @@ test('controls preserve the selected queue, wrap at both boundaries, and stop on
   context.refreshMusic();
   elements.musicLightboxNext.fire('click', controlClick);
   assert.equal(elements.musicLightboxTitle.textContent, 'Track 4');
-  document.fire('keydown', keyPress('ArrowLeft'));
+  elements.musicLightbox.fire('keydown', keyPress('ArrowLeft'));
   assert.equal(elements.musicLightboxTitle.textContent, 'Track 1');
-  document.fire('keydown', keyPress('ArrowRight'));
+  elements.musicLightbox.fire('keydown', keyPress('ArrowRight'));
   assert.equal(elements.musicLightboxTitle.textContent, 'Track 4');
 
   const last = audio.at(-1);
-  document.fire('keydown', keyPress('Escape'));
-  assert.equal(elements.musicLightbox.classList.contains('active'), false);
+  const escape = keyPress('Escape');
+  elements.musicLightbox.fire('cancel', escape);
+  assert.equal(escape.defaultPrevented, true);
+  assert.equal(elements.musicLightbox.open, false);
   assert.equal(last.paused, true);
   last.fire('ended');
   elements.musicLightboxNext.fire('click', controlClick);
@@ -318,7 +336,7 @@ test('controls preserve the selected queue, wrap at both boundaries, and stop on
 test('one playable track loops and controls use its exact info, seek state and share identity', async () => {
   const song = {...track(1, 'One'), content: 'First line\nSecond line'};
   song.tags.push(['image', 'https://example.test/art.jpg']);
-  const {context, document, musicGrid, elements, audio, shares} = fixture([song], true);
+  const {context, musicGrid, elements, audio, shares} = fixture([song], true);
   clickCard(musicGrid, 'Track 1');
   assert.equal(elements.musicLightboxImage.parentElement.hidden, false);
   assert.equal(elements.musicLightboxLyrics.textContent, song.content);
@@ -331,15 +349,19 @@ test('one playable track loops and controls use its exact info, seek state and s
   assert.equal(elements.musicPlayIcon2.textContent, '⏸️');
   elements.musicLightboxPlayBtn2.fire('click', controlClick);
   assert.equal(player.paused, true);
-  document.fire('keydown', keyPress(' '));
+  elements.musicLightboxPlayBtn2.fire('click');
   assert.equal(player.paused, false);
 
   player.fire('loadedmetadata');
-  elements.musicLightboxProgressBar.getBoundingClientRect = () => ({left: 10, width: 100});
-  elements.musicLightboxProgressBar.fire('click', {clientX: 60});
+  const seek = elements.musicLightboxSeek;
+  assert.equal(seek.disabled, false);
+  assert.equal(seek.max, 90);
+  seek.valueAsNumber = 45;
+  seek.fire('input');
   player.fire('timeupdate');
   assert.equal(player.currentTime, 45);
-  assert.equal(elements.musicLightboxProgressFill.style.width, '50%');
+  assert.equal(seek.value, 45);
+  assert.equal(seek['aria-valuetext'], '0:45');
   assert.equal(elements.musicLightboxCurrentTime.textContent, '0:45');
   assert.equal(elements.musicLightboxDuration.textContent, '1:30');
   elements.musicShareBtn.onclick();
@@ -357,4 +379,35 @@ test('one playable track loops and controls use its exact info, seek state and s
   assert.equal(elements.musicLightboxTitle.textContent, title);
   elements.musicShareBtn.onclick();
   assert.equal(shares.at(-1).url, 'https://nostr.basspistol.org/notes/alternate');
+});
+
+test('player uses modal focus, preserves native buttons and seek keys, and restores its opener', () => {
+  const {document, musicGrid, elements, audio} = fixture([track(1, 'One')], true);
+  const opener = clickCard(musicGrid, 'Track 1');
+  const dialog = elements.musicLightbox;
+  assert.equal(dialog.open, true);
+  assert.equal(document.activeElement, elements.musicLightboxClose);
+
+  const closeButton = elements.musicLightboxClose;
+  closeButton.closest = selector => selector.includes('button') ? closeButton : null;
+  const spaceOnButton = keyPress(' ', closeButton);
+  dialog.fire('keydown', spaceOnButton);
+  assert.equal(spaceOnButton.defaultPrevented, false);
+  assert.equal(audio.at(-1).paused, false);
+
+  const seek = elements.musicLightboxSeek;
+  assert.equal(seek.disabled, true);
+  audio.at(-1).fire('loadedmetadata');
+  const arrowOnSeek = keyPress('ArrowRight', seek);
+  dialog.fire('keydown', arrowOnSeek);
+  assert.equal(arrowOnSeek.defaultPrevented, false);
+  assert.equal(audio.length, 1);
+  seek.valueAsNumber = 20;
+  seek.fire('input');
+  assert.equal(audio.at(-1).currentTime, 20);
+
+  closeButton.fire('click');
+  assert.equal(document.activeElement, opener);
+  assert.equal(dialog.open, false);
+  assert.equal(audio.at(-1).paused, true);
 });

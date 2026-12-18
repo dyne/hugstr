@@ -1,7 +1,7 @@
 <!-- Music Lightbox -->
-<div class="music-lightbox" id="musicLightbox">
+<dialog class="music-lightbox" id="musicLightbox" aria-labelledby="musicLightboxTitle">
     <div class="music-lightbox-background" id="musicLightboxBg"></div>
-    <button class="music-lightbox-close" id="musicLightboxClose" aria-label="Close music player">✕</button>
+    <button class="music-lightbox-close" id="musicLightboxClose" autofocus aria-label="Close music player">✕</button>
 
     <div class="music-lightbox-content">
         <div class="music-lightbox-album-art">
@@ -15,9 +15,8 @@
 
             <div class="music-lightbox-progress">
                 <span class="music-lightbox-time" id="musicLightboxCurrentTime">0:00</span>
-                <div class="music-lightbox-progress-bar" id="musicLightboxProgressBar">
-                    <div class="music-lightbox-progress-fill" id="musicLightboxProgressFill"></div>
-                </div>
+                <input class="music-lightbox-seek" id="musicLightboxSeek" type="range"
+                       min="0" max="0" step="1" value="0" aria-label="Seek in track" aria-valuetext="0:00" disabled>
                 <span class="music-lightbox-time" id="musicLightboxDuration">0:00</span>
             </div>
 
@@ -39,4 +38,4 @@
             <div class="music-lightbox-lyrics" id="musicLightboxLyrics" style="display: none; white-space: pre-wrap;"></div>
         </div>
     </div>
-</div>
+</dialog>

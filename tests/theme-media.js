@@ -10,6 +10,7 @@ function element() {
     style: {},
     open: false,
     setAttribute(name, value) { this[name] = value; },
+    replaceChildren() { this.children = []; },
     append(...children) { this.children.push(...children); },
     appendChild(child) { this.append(child); },
     addEventListener(event, callback) { handlers.set(event, callback); },
@@ -36,7 +37,7 @@ document.getElementById = id => elements[id];
 document.createElement = element;
 
 const context = vm.createContext({
-  console, document, window: {},
+  console, document, window: {}, URL,
   ResizeObserver: class { observe() {} }
 });
 vm.runInContext(fs.readFileSync('themes/musicstr/assets/js/scripts.js', 'utf8'), context);
@@ -73,18 +74,48 @@ console.log('PASS: photo button, captions, dialog controls and keyboard navigati
 
 const poster = '/preview/images/videoposter.png';
 elements.videoGrid.dataset.poster = poster;
-let videoMarkup;
-elements.videoGrid.insertAdjacentHTML = (_, html) => { videoMarkup = html; };
+const captionText = '<em>Video caption</em> "with quotes"';
+context.renderRandomVideos([
+  {
+    created_at: 1700000000,
+    tags: [[
+      'imeta', 'url https://example.test/video.webm', 'm video/webm',
+      'dim 360x640', `alt ${captionText}`
+    ]]
+  },
+  {
+    created_at: 1699999999,
+    content: '<strong>Literal fallback caption</strong>',
+    tags: [['imeta', 'url data:text/plain,video', 'dim <i>unknown</i>']]
+  }
+], 'videoGrid');
+const [valid, invalid] = elements.videoGrid.children;
+const [video, details] = valid.children;
+const [source] = video.children;
+assert.equal(video.controls, true);
+assert.equal(video.preload, 'none');
+assert.equal(video.poster, poster);
+assert.equal(video.className, 'portrait-video');
+assert.equal(source.src, 'https://example.test/video.webm');
+assert.equal(source.type, 'video/webm');
+assert.equal(details.children[0].textContent, captionText);
+assert.equal(details.children[0].children.length, 0);
+assert.equal(details.children[1].children[1].textContent, '📐 360x640');
+assert.equal(invalid.children.length, 1);
+assert.equal(invalid.children[0].children[0].textContent, '<strong>Literal fallback caption</strong>');
+assert.equal(invalid.children[0].children[1].children.length, 1);
+
 context.renderRandomVideos([
   {
     created_at: 1700000000,
     tags: [['imeta', 'url https://example.test/video.mp4 m video/mp4 dim 360x640']]
   }
 ], 'videoGrid');
-assert.match(videoMarkup, /<video controls preload="none" poster="\/preview\/images\/videoposter\.png"/);
-assert.match(videoMarkup, /<source src="https:\/\/example\.test\/video\.mp4" type="video\/mp4">/);
-assert.match(videoMarkup, /padding-bottom:177\.78%/);
-console.log('PASS: native video controls, prefixed poster, and portrait media');
+const legacyVideo = elements.videoGrid.children[0].children[0];
+assert.equal(legacyVideo.children[0].src, 'https://example.test/video.mp4');
+assert.equal(legacyVideo.children[0].type, 'video/mp4');
+assert.equal(legacyVideo.className, 'portrait-video');
+console.log('PASS: native video controls, prefixed poster, video metadata, URL policy, and literal captions');
 
 readMore.fire('click');
 assert.equal(readMore.nextElementSibling.style.display, 'block');
