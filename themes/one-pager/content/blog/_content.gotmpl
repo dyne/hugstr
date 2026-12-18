@@ -1,0 +1,39 @@
+{{- $articles := slice -}}
+{{- range hugo.Data.longform -}}
+  {{- range . -}}
+    {{- if eq (int .kind) 30023 -}}
+      {{- $articles = $articles | append . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $seen := newScratch -}}
+{{- range sort $articles "created_at" "desc" -}}
+  {{- $title := "" -}}
+  {{- $summary := "" -}}
+  {{- $image := "" -}}
+  {{- $topics := slice -}}
+  {{- $d := "" -}}
+  {{- range .tags -}}
+    {{- if eq (index . 0) "title" -}}{{- $title = index . 1 -}}
+    {{- else if eq (index . 0) "summary" -}}{{- $summary = index . 1 -}}
+    {{- else if eq (index . 0) "image" -}}{{- $image = index . 1 -}}
+    {{- else if eq (index . 0) "t" -}}{{- $topics = $topics | append (index . 1) -}}
+    {{- else if eq (index . 0) "d" -}}{{- $d = index . 1 -}}
+    {{- end -}}
+  {{- end -}}
+  {{/* The address stays the same when the title, content or event ID changes. */}}
+  {{- $address := printf "30023:%s:%s" .pubkey $d -}}
+  {{- $path := crypto.SHA256 $address -}}
+  {{- if not ($seen.Get $path) -}}
+    {{- $seen.Set $path true -}}
+    {{- $.AddPage (dict
+      "path" $path
+      "url" (printf "/blog/%s/" $path)
+      "title" $title
+      "description" $summary
+      "dates" (dict "date" (time.AsTime (int .created_at)))
+      "content" (dict "mediaType" "text/markdown" "value" .content)
+      "params" (dict "article_address" $address "article_id" .id "article_image" $image "article_topics" $topics)
+    ) -}}
+  {{- end -}}
+{{- end -}}
