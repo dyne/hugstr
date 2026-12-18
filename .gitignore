@@ -1,0 +1,9 @@
+public
+resources
+.hugo_build.lock
+data
+fetch-and-convert.sh
+deploy.sh
+hugo.toml
+
+/.gestalt/
