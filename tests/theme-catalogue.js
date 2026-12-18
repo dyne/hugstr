@@ -132,7 +132,7 @@ function cardTitles(grid) {
 }
 
 test('homepage playlist cards select independent queues and preserve duplicate tracks and wrap', () => {
-  const first = {id: 'same', title: 'First', url: 'https://example.test/first.mp3'};
+  const first = {id: 'same', title: 'First', content: 'Verse one', url: 'https://example.test/first.mp3'};
   const duplicate = {...first, title: 'Repeated'};
   const last = {title: 'Last', url: 'https://example.test/last.mp3'};
   const one = {title: 'Solo', url: 'https://example.test/solo.mp3'};
@@ -154,8 +154,10 @@ test('homepage playlist cards select independent queues and preserve duplicate t
   multi.fire('click', click);
   assert.equal(audio.length, 1);
   assert.equal(title(), first.title);
+  assert.equal(elements.musicLightboxLyrics.textContent, first.content);
   elements.musicLightboxPrev.fire('click', controlClick);
   assert.equal(title(), last.title);
+  assert.equal(elements.musicLightboxLyrics.style.display, 'none');
   elements.musicLightboxNext.fire('click', controlClick);
   assert.equal(title(), first.title);
   audio.at(-1).fire('ended');
@@ -196,8 +198,12 @@ test('playlist detail uses the same queue and renders track content as text', ()
   assert.equal(elements.musicLightboxTitle.textContent, hostile);
   assert.equal(elements.musicLightboxLyrics.textContent, hostile);
   clickCard(elements.playlistTrackGrid, 'Second');
+  assert.equal(elements.musicLightboxLyrics.textContent, '');
+  assert.equal(elements.musicLightboxLyrics.style.display, 'none');
   assert.equal(audio.at(-1).src, 'https://example.test/second.mp3');
   audio.at(-1).fire('ended');
+  assert.equal(elements.musicLightboxLyrics.textContent, hostile);
+  assert.equal(elements.musicLightboxLyrics.style.display, 'block');
   assert.equal(audio.at(-1).src, 'https://example.test/first.mp3');
 });
 

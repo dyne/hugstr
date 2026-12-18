@@ -42,6 +42,16 @@ with tempfile.TemporaryDirectory(dir=sys.argv[1]) as tmp:
     hostile = '</script><img src=x onerror="alert(1)">'
     cached["playlists"][0]["tracks"][0]["content"] = hostile
 
+    first, second = cached["playlists"][0]["tracks"][:2]
+    second.pop("content", None)
+    lyrics = "First line\nSecond line & <chorus>"
+    music = source / "data/music/tracks.json"
+    music.parent.mkdir()
+    music.write_text(json.dumps([
+        {"kind": 36787, "id": second["id"], "content": lyrics},
+        {"kind": 36787, "id": first["id"], "content": "Keep the playlist override"},
+    ]))
+
     for count in (2, 1, 0):
         fixture.write_text(json.dumps({"playlists": cached["playlists"][:count]}))
         destination = source / f"build-{count}"
@@ -64,7 +74,9 @@ with tempfile.TemporaryDirectory(dir=sys.argv[1]) as tmp:
             assert hostile not in detail.read_text()
         assert hostile not in homepage.read_text()
         if count:
-            assert any(tracks[0].get("content") == hostile for tracks in page.tracks_by_page.values())
+            tracks = next(queue for queue in page.tracks_by_page.values() if queue[0]["id"] == first["id"])
+            assert tracks[0]["content"] == hostile
+            assert tracks[1]["content"] == lyrics
         assert (destination / "playlists/index.html").is_file()
         if count == 0:
             assert "No playlists are available yet." in homepage.read_text()

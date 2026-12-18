@@ -1,3 +1,12 @@
+{{/* Playlist summaries omit the original music event's lyrics. */}}
+{{- $lyrics := newScratch -}}
+{{- range hugo.Data.music -}}
+  {{- range . -}}
+    {{- if and (eq .kind 36787) .id .content -}}
+      {{- $lyrics.Set .id .content -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 {{- $pages := newScratch -}}
 {{- with hugo.Data.playlists -}}
   {{- with .playlists -}}
@@ -18,11 +27,21 @@
           {{- $date = time.AsTime $createdAt -}}
         {{- end -}}
         {{- $date = time.AsTime ($date | time.In "Local" | time.Format "2006-01-02") -}}
+        {{- $tracks := slice -}}
+        {{- range .tracks -}}
+          {{- $track := . -}}
+          {{- if and .id (not .content) -}}
+            {{- with $lyrics.Get .id -}}
+              {{- $track = merge $track (dict "content" .) -}}
+            {{- end -}}
+          {{- end -}}
+          {{- $tracks = $tracks | append $track -}}
+        {{- end -}}
         {{- $params := dict
           "playlist_id" (.id | default "")
           "playlist_description" (.description | default "" | replaceRE "[\n\r]" "")
           "playlist_image" (.image | default "")
-          "playlist_tracks" (.tracks | default slice)
+          "playlist_tracks" $tracks
           "playlist_created_at" $createdAt
         -}}
         {{/* The old generator overwrote earlier files with the same slug. */}}
