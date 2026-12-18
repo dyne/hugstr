@@ -1,0 +1,266 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {test} = require('node:test');
+const vm = require('node:vm');
+
+const source = fs.readFileSync('themes/musicstr/assets/js/scripts.js', 'utf8');
+
+function element() {
+  const handlers = new Map();
+  const classes = new Set();
+  return {
+    classList: {
+      add(name) { classes.add(name); },
+      contains(name) { return classes.has(name); },
+      remove(name) { classes.delete(name); }
+    },
+    children: [],
+    style: {},
+    setAttribute(name, value) { this[name] = value; },
+    removeAttribute(name) { delete this[name]; },
+    append(child) { this.children.push(child); },
+    replaceChildren() { this.children = []; },
+    addEventListener(event, callback) { handlers.set(event, callback); },
+    fire(event, payload) { handlers.get(event).call(this, payload); }
+  };
+}
+
+function fixture(events, withPlayer = false) {
+  const musicGrid = element();
+  const navigation = element();
+  navigation.offsetHeight = 48;
+  const elements = {musicGrid};
+  if (withPlayer) {
+    for (const id of [
+      'musicLightbox', 'musicLightboxBg', 'musicLightboxImage', 'musicLightboxTitle',
+      'musicLightboxArtist', 'musicLightboxAlbum', 'musicLightboxDuration',
+      'musicLightboxCurrentTime', 'musicLightboxProgressFill', 'musicPlayIcon2',
+      'musicLightboxLyrics', 'musicShareBtn', 'musicLightboxClose',
+      'musicLightboxPlayBtn2', 'musicLightboxPrev', 'musicLightboxNext',
+      'musicLightboxProgressBar'
+    ]) {
+      const current = element();
+      current.cloneNode = element;
+      current.parentNode = {replaceChild(clone) { elements[id] = clone; }};
+      elements[id] = current;
+    }
+    elements.musicLightboxImage.parentElement = element();
+  }
+  const document = element();
+  document.body = {...element(), appendChild(child) { elements[child.id] = child; }};
+  document.documentElement = {style: {setProperty() {}}};
+  document.querySelector = () => navigation;
+  document.querySelectorAll = () => [];
+  document.getElementById = id => elements[id] || null;
+  document.createElement = element;
+
+  let roll = 0;
+  const audio = [];
+  const shares = [];
+  const context = vm.createContext({
+    console: {log() {}}, document, window: {allMusicData: events}, URL,
+    ResizeObserver: class { observe() {} },
+    navigator: {share(details) { shares.push(details); return Promise.resolve(); }},
+    Audio: class {
+      constructor(url) {
+        Object.assign(this, element());
+        this.src = url;
+        this.currentTime = 0;
+        this.duration = 90;
+        this.paused = true;
+        audio.push(this);
+      }
+      play() { this.paused = false; return Promise.resolve(); }
+      pause() { this.paused = true; }
+      load() {}
+    },
+    Math: Object.assign(Object.create(Math), {random: () => roll})
+  });
+  vm.runInContext(source, context);
+  document.fire('DOMContentLoaded');
+  return {
+    context, musicGrid, document, elements, audio, shares,
+    catalogue: () => vm.runInContext('musicCatalogue', context),
+    setRoll(value) { roll = value; }
+  };
+}
+
+function track(id, artist, url = `https://example.test/${id}.mp3`) {
+  return {
+    id: String(id),
+    kind: 36787,
+    created_at: id,
+    tags: [['title', `Track ${id}`], ['artist', artist], ['url', url]]
+  };
+}
+
+function cardTitles(grid) {
+  return grid.children.map(card => card.children[0].children[1].children[0].textContent);
+}
+
+test('the homepage reports an empty catalogue when no track has a playable audio URL', () => {
+  const {catalogue, musicGrid} = fixture([
+    {...track(0, 'Unknown'), tags: [['title', 'Without a URL']]},
+    track(1, 'Unknown', ' '),
+    track(2, 'Unknown', 'javascript:void(0)'),
+    {...track(3, 'Unknown'), kind: 1}
+  ]);
+  assert.equal(musicGrid.children.length, 0);
+  assert.equal(musicGrid.textContent, 'No playable tracks available.');
+  assert.equal(catalogue().length, 0);
+});
+
+test('one playable event renders one card even when its cache entry is repeated', () => {
+  const song = track(1, '');
+  const {catalogue, musicGrid} = fixture([song, song, track(2, 'Other Artist', '')]);
+  assert.deepEqual(cardTitles(musicGrid), ['Track 1']);
+  assert.equal(catalogue()[0].artist, 'Unknown Artist');
+});
+
+test('three playable tracks from varied artists each appear once', () => {
+  const {musicGrid} = fixture([track(1, 'Uno'), track(2, 'Deux'), track(3, 'Tres')]);
+  assert.deepEqual(cardTitles(musicGrid).sort(), ['Track 1', 'Track 2', 'Track 3']);
+});
+
+test('randomizing changes the sample without changing its full queue or card bindings', () => {
+  const {context, musicGrid, catalogue, setRoll} = fixture([
+    track(1, 'One'), track(2, 'Two'), track(3, 'Three'),
+    track(4, 'Four'), track(5, 'Five'), track(6, 'Six', '')
+  ]);
+  const originalQueue = catalogue();
+  const opened = [];
+  context.openMusicLightbox = (index, queue) => {
+    assert.equal(queue, originalQueue);
+    opened.push(queue[index].title);
+  };
+  assert.equal(originalQueue.length, 5);
+  const initial = cardTitles(musicGrid);
+  assert.equal(new Set(initial).size, 3);
+
+  for (const card of musicGrid.children) card.fire('click', {target: {closest: () => null}});
+  assert.deepEqual(opened, initial);
+
+  setRoll(0.99);
+  context.refreshMusic();
+  const refreshed = cardTitles(musicGrid);
+  assert.equal(new Set(refreshed).size, 3);
+  assert.notDeepEqual(refreshed, initial);
+  assert.equal(catalogue(), originalQueue);
+  assert.deepEqual(Array.from(originalQueue, track => track.id), ['5', '4', '3', '2', '1']);
+
+  for (const card of musicGrid.children) card.fire('click', {target: {closest: () => null}});
+  assert.deepEqual(opened, [...initial, ...refreshed]);
+});
+
+function clickCard(grid, title) {
+  const index = cardTitles(grid).indexOf(title);
+  assert.notEqual(index, -1, `${title} should be sampled`);
+  grid.children[index].fire('click', {target: {closest: () => null}});
+}
+
+const controlClick = {stopPropagation() {}};
+const keyPress = key => ({key, preventDefault() {}});
+
+for (const [first, roll, expected] of [
+  [5, 0.99, [5, 4, 3, 2, 1, 5]],
+  [3, 0, [3, 2, 1, 5, 4, 3]],
+  [1, 0.2, [1, 5, 4, 3, 2, 1]]
+]) {
+  test(`opening Track ${first} advances and loops through the entire catalogue`, () => {
+    const {context, musicGrid, elements, audio, setRoll} = fixture(
+      [1, 2, 3, 4, 5].map(id => track(id, `Artist ${id}`)),
+      true
+    );
+    setRoll(roll);
+    context.refreshMusic();
+    clickCard(musicGrid, `Track ${first}`);
+
+    expected.forEach((id, index) => {
+      if (index > 0) audio.at(-1).fire('ended');
+      assert.equal(audio.at(-1).src, `https://example.test/${id}.mp3`);
+      assert.equal(elements.musicLightboxTitle.textContent, `Track ${id}`);
+      assert.equal(elements.musicLightboxArtist.textContent, `Artist ${id}`);
+    });
+  });
+}
+
+test('controls preserve the selected queue, wrap at both boundaries, and stop on close', () => {
+  const {context, document, musicGrid, elements, audio, setRoll} = fixture(
+    [1, 2, 3, 4].map(id => track(id, `Artist ${id}`)),
+    true
+  );
+  setRoll(0.99);
+  context.refreshMusic();
+  clickCard(musicGrid, 'Track 4');
+
+  const obsolete = audio.at(-1);
+  elements.musicLightboxPrev.fire('click', controlClick);
+  assert.equal(elements.musicLightboxTitle.textContent, 'Track 1');
+  obsolete.fire('ended');
+  obsolete.fire('loadedmetadata');
+  assert.equal(elements.musicLightboxTitle.textContent, 'Track 1');
+  assert.equal(elements.musicLightboxDuration.textContent, '0:00');
+  assert.equal(obsolete.paused, true);
+  assert.equal(obsolete.src, undefined);
+
+  setRoll(0.2);
+  context.refreshMusic();
+  elements.musicLightboxNext.fire('click', controlClick);
+  assert.equal(elements.musicLightboxTitle.textContent, 'Track 4');
+  document.fire('keydown', keyPress('ArrowLeft'));
+  assert.equal(elements.musicLightboxTitle.textContent, 'Track 1');
+  document.fire('keydown', keyPress('ArrowRight'));
+  assert.equal(elements.musicLightboxTitle.textContent, 'Track 4');
+
+  const last = audio.at(-1);
+  document.fire('keydown', keyPress('Escape'));
+  assert.equal(elements.musicLightbox.classList.contains('active'), false);
+  assert.equal(last.paused, true);
+  last.fire('ended');
+  elements.musicLightboxNext.fire('click', controlClick);
+  assert.equal(audio.at(-1), last);
+});
+
+test('one playable track loops and controls use its exact info, seek state and share identity', async () => {
+  const song = {...track(1, 'One'), content: 'First line\nSecond line'};
+  song.tags.push(['image', 'https://example.test/art.jpg']);
+  const {context, document, musicGrid, elements, audio, shares} = fixture([song], true);
+  clickCard(musicGrid, 'Track 1');
+  assert.equal(elements.musicLightboxImage.parentElement.hidden, false);
+  assert.equal(elements.musicLightboxLyrics.textContent, song.content);
+  assert.equal(elements.musicLightboxLyrics.style.display, 'block');
+
+  audio.at(-1).fire('ended');
+  const player = audio.at(-1);
+  assert.equal(player.src, 'https://example.test/1.mp3');
+  await Promise.resolve();
+  assert.equal(elements.musicPlayIcon2.textContent, '⏸️');
+  elements.musicLightboxPlayBtn2.fire('click', controlClick);
+  assert.equal(player.paused, true);
+  document.fire('keydown', keyPress(' '));
+  assert.equal(player.paused, false);
+
+  player.fire('loadedmetadata');
+  elements.musicLightboxProgressBar.getBoundingClientRect = () => ({left: 10, width: 100});
+  elements.musicLightboxProgressBar.fire('click', {clientX: 60});
+  player.fire('timeupdate');
+  assert.equal(player.currentTime, 45);
+  assert.equal(elements.musicLightboxProgressFill.style.width, '50%');
+  assert.equal(elements.musicLightboxCurrentTime.textContent, '0:45');
+  assert.equal(elements.musicLightboxDuration.textContent, '1:30');
+  elements.musicShareBtn.onclick();
+  assert.equal(shares.at(-1).url, 'https://nostr.basspistol.org/notes/1');
+
+  const title = 'A long alternate title that uses the same audio URL';
+  const alternate = {id: 'alternate', title, url: player.src, content: ''};
+  context.openMusicLightbox(0, [alternate]);
+  assert.equal(elements.musicLightboxTitle.textContent, title);
+  assert.equal(elements.musicLightboxImage.parentElement.hidden, true);
+  assert.equal(elements.musicLightboxImage.src, undefined);
+  assert.equal(elements.musicLightboxLyrics.textContent, '');
+  assert.equal(elements.musicLightboxLyrics.style.display, 'none');
+  elements.musicLightboxNext.fire('click', controlClick);
+  assert.equal(elements.musicLightboxTitle.textContent, title);
+  elements.musicShareBtn.onclick();
+  assert.equal(shares.at(-1).url, 'https://nostr.basspistol.org/notes/alternate');
+});
