@@ -15,11 +15,17 @@ class Page(HTMLParser):
         self.nav_links = []
         self.nav_count = 0
         self.nav_avatars = 0
+        self.hero_images = []
+        self.in_hero = False
         self.in_nav = False
         self.feed(path.read_text(encoding="utf-8"))
 
     def handle_starttag(self, tag, attributes):
         attributes = dict(attributes)
+        if tag == "header" and attributes.get("class") == "main-header":
+            self.in_hero = True
+        if self.in_hero and tag == "img":
+            self.hero_images.append(attributes.get("id"))
         if "id" in attributes:
             self.ids.add(attributes["id"])
         if tag == "nav" and attributes.get("aria-label") == "Main navigation":
@@ -31,6 +37,8 @@ class Page(HTMLParser):
             self.nav_avatars += bool(attributes.get("src"))
 
     def handle_endtag(self, tag):
+        if tag == "header":
+            self.in_hero = False
         if tag == "nav":
             self.in_nav = False
 
@@ -38,6 +46,7 @@ class Page(HTMLParser):
 build = Path(sys.argv[1])
 prefix = "/" + sys.argv[2].strip("/") + "/" if sys.argv[2].strip("/") else "/"
 home = Page(build / "index.html")
+assert home.hero_images == ["bannerino"], "Expected only the banner image in the homepage hero"
 for anchor in ("blog", "music", "pictures", "videos"):
     assert anchor in home.ids, f"Missing homepage destination #{anchor}"
 

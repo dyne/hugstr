@@ -745,6 +745,34 @@ document.addEventListener('DOMContentLoaded', function() {
   updateScrollPadding();
   new ResizeObserver(updateScrollPadding).observe(navigation);
 
+  const hero = document.getElementById('top');
+  if (hero) {
+    const updateNavigation = () => navigation.classList.toggle('scrolled', window.scrollY > 0);
+    updateNavigation();
+    window.addEventListener('scroll', updateNavigation, { passive: true });
+
+    // Measure real line breaks, including mixed Latin and Japanese glyphs.
+    const name = hero.querySelector('h1');
+    const fitName = () => {
+      const styles = getComputedStyle(hero);
+      const height = hero.clientHeight - parseFloat(styles.paddingTop) - parseFloat(styles.paddingBottom);
+      let low = 1;
+      let high = height;
+      while (high - low > 1) {
+        const size = (low + high) / 2;
+        name.style.fontSize = size + 'px';
+        if (name.offsetHeight <= height && name.scrollWidth <= name.clientWidth) {
+          low = size;
+        } else {
+          high = size;
+        }
+      }
+      name.style.fontSize = low + 'px';
+    };
+    new ResizeObserver(fitName).observe(hero);
+    document.fonts.ready.then(fitName);
+  }
+
   // --- Read more toggles ---
   document.querySelectorAll('.read-more-toggle').forEach(button => {
     button.addEventListener('click', function() {

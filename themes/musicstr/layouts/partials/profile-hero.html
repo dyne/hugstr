@@ -3,17 +3,10 @@
   <img id="bannerino" src="{{ . }}" alt="">
   <div id="texture"></div>
   {{ end }}
-  <div class="header-content">
-    <div class="header-profile">
-      {{ with .picture }}<img src="{{ . }}" alt="" class="profile-picture" width="112" height="112">{{ end }}
-      <div class="header-text">
-        <h1>{{ .displayName }}</h1>
-        {{ with .about }}
-        <div class="profile-about">{{ . | markdownify }}</div>
-        {{ else }}
-        <p class="profile-about">{{ .page.Site.Params.description }}</p>
-        {{ end }}
-      </div>
-    </div>
-  </div>
+  <h1>{{ .displayName }}</h1>
 </header>
+{{ with .about }}
+<div class="profile-about">{{ . | markdownify }}</div>
+{{ else }}
+<p class="profile-about">{{ .page.Site.Params.description }}</p>
+{{ end }}
