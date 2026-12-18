@@ -6,6 +6,12 @@
   src: url('../fonts/WD-XLLubrifontJPN-Regular.otf') format('opentype');
 }
 
+@font-face {
+  font-family: 'Jacquard 12';
+  src: url('../fonts/Jacquard12-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   --bg-primary: #0c0d0e;
@@ -102,12 +108,41 @@ h1 {
 }
 
 .profile-about {
-  margin: 2rem auto;
-  width: 90%;
-  max-width: 60ch;
-  padding-left: 1rem;
+  position: absolute;
+  z-index: 1;
+  bottom: 4vmin;
+  left: 4vmin;
+  width: min(92%, 40rem);
+  max-height: 92%;
+  overflow: auto;
+  padding: clamp(0.75rem, 2vmin, 1.5rem);
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  line-height: 1.35;
+  background: rgb(12 13 14 / 82%);
   border-left: 1px solid var(--accent-yellow);
-  color: var(--text-secondary);
+  color: var(--text-primary);
+}
+
+.profile-about p + p {
+  margin-top: 0.6em;
+}
+
+.profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25em 1em;
+  margin-top: 0.75em;
+  list-style: none;
+}
+
+.fraktur {
+  font-family: 'Jacquard 12', var(--font-body);
+}
+
+.profile-links .fraktur {
+  font-size: 1.25em;
+  line-height: 1;
 }
 
 /* Sections */
