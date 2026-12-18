@@ -19,7 +19,7 @@ function element() {
     setAttribute(name, value) { this[name] = value; },
     removeAttribute(name) { delete this[name]; },
     append(child) { this.children.push(child); },
-    replaceChildren() { this.children = []; },
+    replaceChildren(...children) { this.children = children; },
     addEventListener(event, callback) { handlers.set(event, callback); },
     hasListener(event) { return handlers.has(event); },
     fire(event, payload) { handlers.get(event).call(this, payload); }
@@ -40,6 +40,11 @@ function fixture(events, withPlayer = false, {homePlaylists = [], detailPlaylist
       action
     };
   });
+  if (homePlaylists.length) {
+    elements.homePlaylistGrid = element();
+    elements.homePlaylistGrid.children = playlistLinks.map((link, index) => ({link, hidden: index >= 3}));
+    elements.randomizePlaylists = element();
+  }
   if (detailPlaylist) {
     elements.playlistTrackGrid = {
       ...element(),
@@ -410,4 +415,19 @@ test('player uses modal focus, preserves native buttons and seek keys, and resto
   assert.equal(document.activeElement, opener);
   assert.equal(dialog.open, false);
   assert.equal(audio.at(-1).paused, true);
+});
+
+test('homepage playlist randomizer draws three distinct cards independently of tracks', () => {
+  const {elements, playlistLinks, musicGrid, setRoll} = fixture([track(1, 'Artist')], false, {
+    homePlaylists: Array.from({length: 5}, () => [])
+  });
+  const {homePlaylistGrid, randomizePlaylists} = elements;
+  const visible = () => homePlaylistGrid.children.filter(card => !card.hidden).map(card => card.link);
+  const music = [...musicGrid.children];
+  assert.deepEqual(visible(), playlistLinks.slice(1, 4));
+  assert.equal(randomizePlaylists.hidden, false);
+  setRoll(0.99);
+  randomizePlaylists.fire('click');
+  assert.deepEqual(visible(), playlistLinks.slice(0, 3));
+  assert.deepEqual(musicGrid.children, music);
 });

@@ -679,6 +679,24 @@ function refreshMusic() {
   }
 }
 
+function initPlaylistRandomizer() {
+  const grid = document.getElementById('homePlaylistGrid');
+  if (!grid) return;
+
+  // Retain every card and its playback and sharing listeners between draws.
+  const cards = Array.from(grid.children);
+  const button = document.getElementById('randomizePlaylists');
+  function refreshPlaylists() {
+    const sample = shuffleArray(cards).slice(0, 3);
+    grid.replaceChildren(...sample);
+    sample.forEach(card => { card.hidden = false; });
+  }
+
+  button.hidden = cards.length < 2;
+  button.addEventListener('click', refreshPlaylists);
+  refreshPlaylists();
+}
+
 function refreshPictures() {
   if (window.allPicturesData) renderRandomPictures(window.allPicturesData, 'photoGrid', true);
 }
@@ -851,6 +869,7 @@ document.addEventListener('DOMContentLoaded', function() {
   initPhotoLightbox();
   initPlaylistSharing();
   initPlaylistPlayback();
+  initPlaylistRandomizer();
 
   // --- Initialize renderers ---
   if (window.allMusicData) {
