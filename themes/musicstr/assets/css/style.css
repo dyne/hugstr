@@ -1757,6 +1757,46 @@ button {
   color: inherit;
 }
 
+.home-playlists .playlist-info,
+.playlist-share-url {
+  overflow-wrap: anywhere;
+}
+
+.home-playlist-action {
+  display: block;
+  margin-block-start: 0.75rem;
+  color: var(--accent-yellow);
+  font-weight: 700;
+}
+
+.home-playlist-share {
+  padding: 0 1.5rem 1.5rem;
+}
+
+.home-playlist-share button {
+  min-height: 44px;
+  padding: 0.4em 0.8em;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.home-playlist-share button:hover {
+  border-color: var(--accent-yellow);
+}
+
+.playlist-share-status {
+  color: var(--text-secondary);
+}
+
+.playlist-share-url {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+
 .playlist-image {
   width: 100%;
   height: 200px;

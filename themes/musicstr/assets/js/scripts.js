@@ -96,6 +96,17 @@ function initPhotoLightbox() {
 
 let musicCatalogue = [];
 
+function playableAudioURL(value) {
+  if (typeof value !== 'string') return '';
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol === 'https:' || url.protocol === 'http:') return url.href;
+  } catch {
+    // Missing or malformed sources cannot enter a playback queue.
+  }
+  return '';
+}
+
 function normalizeMusicCatalogue(events) {
   const catalogue = [];
   const eventIds = new Set();
@@ -113,16 +124,7 @@ function normalizeMusicCatalogue(events) {
       if (key === 't') genres.push(value);
       fields.set(key, value);
       // A playable event has an absolute HTTP(S) audio URL. No network probe is needed.
-      if (key === 'url' && !url) {
-        try {
-          const candidate = new URL(value.trim());
-          if (candidate.protocol === 'https:' || candidate.protocol === 'http:') {
-            url = candidate.href;
-          }
-        } catch {
-          // A later URL tag may still provide a playable source.
-        }
-      }
+      if (key === 'url' && !url) url = playableAudioURL(value);
     }
     if (!url) continue;
 
@@ -144,11 +146,41 @@ function normalizeMusicCatalogue(events) {
   return catalogue.sort((a, b) => b.created_at - a.created_at);
 }
 
-function renderMusicTracks(catalogue, containerId) {
+function normalizePlaylistTracks(tracks) {
+  const queue = [];
+  for (const track of tracks) {
+    const url = playableAudioURL(track?.url);
+    if (!url) continue;
+
+    const genres = [];
+    if (Array.isArray(track.tags)) {
+      for (const tag of track.tags) {
+        if (typeof tag === 'string') genres.push(tag);
+        else if (Array.isArray(tag) && tag[0] === 't' && typeof tag[1] === 'string') {
+          genres.push(tag[1]);
+        }
+      }
+    }
+
+    queue.push({
+      id: track.id || '',
+      title: track.title || 'Untitled',
+      url,
+      image: track.image || '',
+      artist: track.artist || 'Unknown Artist',
+      album: track.album || '',
+      duration: parseFloat(track.duration) || 0,
+      content: typeof track.content === 'string' ? track.content : '',
+      genres
+    });
+  }
+  return queue;
+}
+
+function renderMusicTracks(queue, containerId, indexes = Array.from(queue.keys())) {
   const container = document.getElementById(containerId);
   if (!container) return;
 
-  const indexes = Array.from(catalogue.keys());
   container.replaceChildren();
   if (indexes.length === 0) {
     container.textContent = 'No playable tracks available.';
@@ -163,8 +195,8 @@ function renderMusicTracks(catalogue, containerId) {
     return element;
   }
 
-  for (const index of shuffleArray(indexes).slice(0, 3)) {
-    const track = catalogue[index];
+  for (const index of indexes) {
+    const track = queue[index];
     const card = add(container, 'div', 'music-card clickable');
     const inner = add(card, 'div', 'music-card-inner');
     const imageWrapper = add(inner, 'div', 'music-image-wrapper');
@@ -207,16 +239,9 @@ function renderMusicTracks(catalogue, containerId) {
 
     card.addEventListener('click', event => {
       if (event.target.closest('.lyrics-toggle, .lyrics')) return;
-      openMusicLightbox(index, catalogue);
+      openMusicLightbox(index, queue);
     });
   }
-}
-
-function initMusicEventListeners() {
-  document.querySelectorAll('.lyrics-toggle').forEach(button => {
-    button.removeEventListener('click', handleLyricsToggle);
-    button.addEventListener('click', handleLyricsToggle);
-  });
 }
 
 function handleLyricsToggle(e) {
@@ -427,7 +452,7 @@ let activeMusicQueue = [];
 let currentMusicIndex = 0;
 let musicPlayer = null;
 
-function openMusicLightbox(index, queue = window.musicPlaylist) {
+function openMusicLightbox(index, queue) {
   if (!queue?.length || !Number.isInteger(index)) return;
   activeMusicQueue = queue;
   playMusicTrack(index);
@@ -641,7 +666,10 @@ function initMusicLightbox() {
 // ============================================
 
 function refreshMusic() {
-  if (window.allMusicData) renderMusicTracks(musicCatalogue, 'musicGrid');
+  if (window.allMusicData) {
+    const sample = shuffleArray(Array.from(musicCatalogue.keys())).slice(0, 3);
+    renderMusicTracks(musicCatalogue, 'musicGrid', sample);
+  }
 }
 
 function refreshPictures() {
@@ -650,6 +678,51 @@ function refreshPictures() {
 
 function refreshVideos() {
   if (window.allVideosData) renderRandomVideos(window.allVideosData, 'videoGrid', true);
+}
+
+function initPlaylistSharing() {
+  document.querySelectorAll('[data-share-playlist]').forEach(button => {
+    const status = button.parentElement.querySelector('[role="status"]');
+    const fallback = button.parentElement.querySelector('.playlist-share-url');
+
+    button.addEventListener('click', async () => {
+      const url = new URL(button.dataset.sharePlaylist, window.location.href).href;
+      try {
+        await navigator.clipboard.writeText(url);
+        fallback.hidden = true;
+        status.textContent = 'Playlist link copied.';
+      } catch {
+        fallback.value = url;
+        fallback.hidden = false;
+        status.textContent = 'Copy the playlist link below.';
+        fallback.focus();
+        fallback.select();
+      }
+    });
+  });
+}
+
+function initPlaylistPlayback() {
+  document.querySelectorAll('[data-play-playlist]').forEach(link => {
+    const queue = normalizePlaylistTracks(JSON.parse(link.dataset.playPlaylist));
+    if (!queue.length) {
+      link.querySelector('.home-playlist-action').textContent = 'View playlist';
+      return;
+    }
+    link.addEventListener('click', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      openMusicLightbox(0, queue);
+    });
+  });
+
+  const grid = document.getElementById('playlistTrackGrid');
+  if (!grid) return;
+  const queue = normalizePlaylistTracks(JSON.parse(grid.dataset.playlistTracks));
+  renderMusicTracks(queue, 'playlistTrackGrid');
+  const playAll = document.getElementById('playlistPlayAll');
+  playAll.hidden = queue.length === 0;
+  playAll.addEventListener('click', () => openMusicLightbox(0, queue));
 }
 
 // ============================================
@@ -679,6 +752,8 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   initPhotoLightbox();
+  initPlaylistSharing();
+  initPlaylistPlayback();
 
   // --- Initialize renderers ---
   if (window.allMusicData) {

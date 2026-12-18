@@ -1,0 +1,71 @@
+"""Build and check homepage playlist cards using cached fixtures."""
+
+import json
+import subprocess
+import sys
+import tempfile
+from html.parser import HTMLParser
+from pathlib import Path
+
+
+class Homepage(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.sections = []
+        self.cards = []
+        self.shares = []
+        self.tracks_by_page = {}
+        self.track_grid = None
+        self.feed(path.read_text(encoding="utf-8"))
+
+    def handle_starttag(self, tag, attributes):
+        attributes = dict(attributes)
+        if tag == "section":
+            self.sections.append(attributes.get("id"))
+        if tag == "a" and "data-play-playlist" in attributes:
+            self.cards.append(attributes["href"])
+            self.tracks_by_page[attributes["href"]] = json.loads(attributes["data-play-playlist"])
+        if attributes.get("id") == "playlistTrackGrid":
+            self.track_grid = json.loads(attributes["data-playlist-tracks"])
+        if tag == "button" and "data-share-playlist" in attributes:
+            assert attributes["type"] == "button"
+            self.shares.append(attributes["data-share-playlist"])
+
+
+root = Path.cwd()
+with tempfile.TemporaryDirectory(dir=sys.argv[1]) as tmp:
+    source = Path(tmp)
+    fixture = source / "data/playlists/playlists.json"
+    fixture.parent.mkdir(parents=True)
+    (source / "hugo.toml").write_bytes((root / "hugo.toml").read_bytes())
+    cached = json.loads((root / "data/playlists/playlists.json").read_text())
+    hostile = '</script><img src=x onerror="alert(1)">'
+    cached["playlists"][0]["tracks"][0]["content"] = hostile
+
+    for count in (2, 1, 0):
+        fixture.write_text(json.dumps({"playlists": cached["playlists"][:count]}))
+        destination = source / f"build-{count}"
+        subprocess.run(
+            ["hugo", "--source", str(source), "--themesDir", str(root / "themes"),
+             "--baseURL", "https://example.test/preview/", "--destination", str(destination)],
+            check=True,
+        )
+        homepage = destination / "index.html"
+        page = Homepage(homepage)
+        assert page.sections[page.sections.index("music") + 1] == "playlists"
+        assert page.sections[page.sections.index("playlists") + 1] == "pictures"
+        assert len(page.cards) == len(page.shares) == count
+        assert page.cards == page.shares
+        details = sorted((destination / "playlists").glob("*/index.html"))
+        paths = {f"/preview/{path.parent.relative_to(destination).as_posix()}/": path for path in details}
+        assert sorted(paths) == sorted(page.shares)
+        for href, detail in paths.items():
+            assert Homepage(detail).track_grid == page.tracks_by_page[href]
+            assert hostile not in detail.read_text()
+        assert hostile not in homepage.read_text()
+        if count:
+            assert any(tracks[0].get("content") == hostile for tracks in page.tracks_by_page.values())
+        assert (destination / "playlists/index.html").is_file()
+        if count == 0:
+            assert "No playlists are available yet." in homepage.read_text()
+        print(f"PASS: playlist cards and generated share routes for {count} playlists")

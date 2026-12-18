@@ -21,15 +21,32 @@ function element() {
     append(child) { this.children.push(child); },
     replaceChildren() { this.children = []; },
     addEventListener(event, callback) { handlers.set(event, callback); },
+    hasListener(event) { return handlers.has(event); },
     fire(event, payload) { handlers.get(event).call(this, payload); }
   };
 }
 
-function fixture(events, withPlayer = false) {
+function fixture(events, withPlayer = false, {homePlaylists = [], detailPlaylist} = {}) {
   const musicGrid = element();
   const navigation = element();
   navigation.offsetHeight = 48;
   const elements = {musicGrid};
+  const playlistLinks = homePlaylists.map(tracks => {
+    const action = {textContent: 'Play playlist'};
+    return {
+      ...element(),
+      dataset: {playPlaylist: JSON.stringify(tracks)},
+      querySelector: () => action,
+      action
+    };
+  });
+  if (detailPlaylist) {
+    elements.playlistTrackGrid = {
+      ...element(),
+      dataset: {playlistTracks: JSON.stringify(detailPlaylist)}
+    };
+    elements.playlistPlayAll = element();
+  }
   if (withPlayer) {
     for (const id of [
       'musicLightbox', 'musicLightboxBg', 'musicLightboxImage', 'musicLightboxTitle',
@@ -50,7 +67,7 @@ function fixture(events, withPlayer = false) {
   document.body = {...element(), appendChild(child) { elements[child.id] = child; }};
   document.documentElement = {style: {setProperty() {}}};
   document.querySelector = () => navigation;
-  document.querySelectorAll = () => [];
+  document.querySelectorAll = selector => selector === '[data-play-playlist]' ? playlistLinks : [];
   document.getElementById = id => elements[id] || null;
   document.createElement = element;
 
@@ -79,7 +96,7 @@ function fixture(events, withPlayer = false) {
   vm.runInContext(source, context);
   document.fire('DOMContentLoaded');
   return {
-    context, musicGrid, document, elements, audio, shares,
+    context, musicGrid, document, elements, audio, shares, playlistLinks,
     catalogue: () => vm.runInContext('musicCatalogue', context),
     setRoll(value) { roll = value; }
   };
@@ -97,6 +114,83 @@ function track(id, artist, url = `https://example.test/${id}.mp3`) {
 function cardTitles(grid) {
   return grid.children.map(card => card.children[0].children[1].children[0].textContent);
 }
+
+test('homepage playlist cards select independent queues and preserve duplicate tracks and wrap', () => {
+  const first = {id: 'same', title: 'First', url: 'https://example.test/first.mp3'};
+  const duplicate = {...first, title: 'Repeated'};
+  const last = {title: 'Last', url: 'https://example.test/last.mp3'};
+  const one = {title: 'Solo', url: 'https://example.test/solo.mp3'};
+  const unavailable = [{title: 'No URL'}, {url: 'javascript:void(0)'}, {url: 'bad URL'}];
+  const {musicGrid, playlistLinks, elements, audio} = fixture(
+    [track(1, 'One'), track(2, 'Two'), track(3, 'Three'), track(4, 'Four')], true,
+    {homePlaylists: [[...unavailable, first, duplicate, last], [one], unavailable]}
+  );
+  const title = () => elements.musicLightboxTitle.textContent;
+  const [multi, solo, empty] = playlistLinks;
+  let intercepted = 0;
+  const click = {preventDefault() { intercepted++; }};
+  multi.fire('click', {...click, ctrlKey: true});
+  assert.equal(empty.hasListener('click'), false);
+  assert.equal(empty.action.textContent, 'View playlist');
+  assert.equal(intercepted, 0);
+  assert.equal(audio.length, 0);
+
+  multi.fire('click', click);
+  assert.equal(audio.length, 1);
+  assert.equal(title(), first.title);
+  elements.musicLightboxPrev.fire('click', controlClick);
+  assert.equal(title(), last.title);
+  elements.musicLightboxNext.fire('click', controlClick);
+  assert.equal(title(), first.title);
+  audio.at(-1).fire('ended');
+  assert.equal(title(), duplicate.title);
+  assert.equal(audio.at(-1).src, duplicate.url);
+  audio.at(-1).fire('ended');
+  assert.equal(title(), last.title);
+  audio.at(-1).fire('ended');
+  assert.equal(title(), first.title);
+
+  solo.fire('click', click);
+  assert.equal(intercepted, 2);
+  assert.equal(title(), one.title);
+  audio.at(-1).fire('ended');
+  assert.equal(title(), one.title);
+  const [sampled] = cardTitles(musicGrid);
+  clickCard(musicGrid, sampled);
+  assert.equal(title(), sampled);
+  const seen = new Set([title()]);
+  for (let index = 0; index < 3; index++) {
+    audio.at(-1).fire('ended');
+    seen.add(title());
+  }
+  assert.deepEqual([...seen].sort(), ['Track 1', 'Track 2', 'Track 3', 'Track 4']);
+});
+
+test('playlist detail uses the same queue and renders track content as text', () => {
+  const hostile = '<img src=x onerror=alert(1)>';
+  const {elements, audio} = fixture(undefined, true, {detailPlaylist: [
+    {title: 'Unavailable'},
+    {title: hostile, content: hostile, tags: [hostile], url: 'https://example.test/first.mp3'},
+    {title: 'Second', url: 'https://example.test/second.mp3'}
+  ]});
+  assert.equal(elements.playlistPlayAll.hidden, false);
+  assert.deepEqual(cardTitles(elements.playlistTrackGrid), [hostile, 'Second']);
+  elements.playlistPlayAll.fire('click');
+  assert.equal(audio.at(-1).src, 'https://example.test/first.mp3');
+  assert.equal(elements.musicLightboxTitle.textContent, hostile);
+  assert.equal(elements.musicLightboxLyrics.textContent, hostile);
+  clickCard(elements.playlistTrackGrid, 'Second');
+  assert.equal(audio.at(-1).src, 'https://example.test/second.mp3');
+  audio.at(-1).fire('ended');
+  assert.equal(audio.at(-1).src, 'https://example.test/first.mp3');
+});
+
+test('a playlist detail with no playable URL has an empty state and no Play All action', () => {
+  const {elements, audio} = fixture(undefined, true, {detailPlaylist: [{url: 'data:audio/mpeg,x'}]});
+  assert.equal(elements.playlistPlayAll.hidden, true);
+  assert.equal(elements.playlistTrackGrid.textContent, 'No playable tracks available.');
+  assert.equal(audio.length, 0);
+});
 
 test('the homepage reports an empty catalogue when no track has a playable audio URL', () => {
   const {catalogue, musicGrid} = fixture([
