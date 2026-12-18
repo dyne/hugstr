@@ -130,12 +130,22 @@ h1 {
 }
 
 .main-header h1 {
+  z-index: 3;
+  pointer-events: none;
   margin: 0;
   font-size: min(20vw, 22vh);
   line-height: 1.08;
   word-break: break-all;
   text-align: center;
   color: rgb(255 255 255 / 55%);
+}
+
+@supports (mix-blend-mode: overlay) {
+  .main-header h1 {
+    /* Brighten midtones while preserving the contrast of controls beneath. */
+    mix-blend-mode: overlay;
+    color: rgb(255 243 192 / 95%);
+  }
 }
 
 .profile-about {
