@@ -1,0 +1,15 @@
+{{ $profile := dict "display_name" "" "name" "" "picture" "" "banner" "" "about" "" }}
+{{ range hugo.Data.profile }}
+  {{ range . }}
+    {{ range .tags }}
+      {{ if ge (len .) 2 }}
+        {{ $key := index . 0 }}
+        {{ if isset $profile $key }}
+          {{ $profile = merge $profile (dict $key (index . 1)) }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ $displayName := $profile.display_name | default $profile.name | default .Site.Title }}
+{{ return (merge $profile (dict "displayName" $displayName)) }}

@@ -1,0 +1,13 @@
+<nav class="site-nav" aria-label="Main navigation">
+  <a class="nav-brand" href="{{ site.Home.RelPermalink }}" aria-label="{{ .displayName }} home">
+    {{ with .picture }}<img src="{{ . }}" alt="" class="nav-avatar" width="40" height="40">{{ end }}
+    <span>{{ .displayName }}</span>
+  </a>
+  <div class="nav-links">
+    <a href="{{ site.Home.RelPermalink }}#blog">Now</a>
+    <a href="{{ site.Home.RelPermalink }}#music">Music</a>
+    {{ with site.GetPage "playlists" }}<a href="{{ .RelPermalink }}"{{ if eq $.page.RelPermalink .RelPermalink }} aria-current="page"{{ end }}>Playlists</a>{{ end }}
+    <a href="{{ site.Home.RelPermalink }}#pictures">Photos</a>
+    <a href="{{ site.Home.RelPermalink }}#videos">Videos</a>
+  </div>
+</nav>
