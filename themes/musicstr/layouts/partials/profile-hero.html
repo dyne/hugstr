@@ -1,8 +1,9 @@
 <header id="top" class="main-header">
-  {{ with .banner }}
-  <img id="bannerino" src="{{ . }}" alt="">
+  <div class="hero-slides" aria-hidden="true">
+    {{ with .banner }}<img id="bannerino" src="{{ . }}" alt="" fetchpriority="high">{{ end }}
+  </div>
   <div id="texture"></div>
-  {{ end }}
+  <button type="button" class="hero-toggle" hidden></button>
   <h1>{{ partial "fraktur.html" .displayName }}</h1>
   <div class="profile-about">
     {{ with .about }}

@@ -122,3 +122,45 @@ assert.equal(readMore.nextElementSibling.style.display, 'block');
 readMore.fire('click');
 assert.equal(readMore.nextElementSibling.style.display, 'none');
 console.log('PASS: article read-more toggle');
+
+const slides = element();
+slides.append({src: 'https://example.test/banner.jpg'});
+Object.defineProperties(slides, {
+  firstElementChild: {get: () => slides.children[0]},
+  childElementCount: {get: () => slides.children.length}
+});
+const toggle = element();
+toggle.hidden = true;
+const hero = {querySelector: selector => selector === '.hero-slides' ? slides : toggle};
+const motion = element();
+motion.matches = true;
+context.window.matchMedia = () => motion;
+let tick;
+let next;
+context.setInterval = callback => (tick = callback);
+context.clearInterval = () => { tick = null; };
+context.Image = class { constructor() { next = this; } };
+context.IntersectionObserver = class {
+  constructor(callback) { this.callback = callback; }
+  observe() { this.callback([{isIntersecting: true}]); }
+};
+
+context.initHeroSlideshow(hero, [photoUrl, photoUrl, alternateUrl].map(url => ({url})));
+assert.equal(toggle.hidden, false);
+assert.equal(tick, null, 'Reduced motion starts paused');
+toggle.fire('click');
+tick();
+assert.equal(next.src, photoUrl);
+assert.equal(slides.children.length, 1, 'Keep the banner while loading');
+next.onerror();
+tick();
+assert.equal(next.src, alternateUrl);
+next.onload();
+assert.equal(slides.children[1], next);
+tick();
+assert.equal(next.src, slides.firstElementChild.src, 'Loop back to the banner');
+toggle.fire('click');
+next.onload();
+assert.equal(slides.children[1].src, alternateUrl, 'Pause also blocks in-flight swaps');
+assert.equal(tick, null);
+console.log('PASS: hero slideshow order, duplicates, failed loads, reduced motion and pause');

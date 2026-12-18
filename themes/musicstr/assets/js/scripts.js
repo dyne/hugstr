@@ -733,6 +733,67 @@ function initPlaylistPlayback() {
   playAll.addEventListener('click', () => openMusicLightbox(0, queue, playAll));
 }
 
+function initHeroSlideshow(hero, pictures) {
+  const slides = hero.querySelector('.hero-slides');
+  const toggle = hero.querySelector('.hero-toggle');
+  const banner = slides.firstElementChild;
+  const urls = [...new Set([banner?.src, ...pictures.map(photo => httpMediaURL(photo.url))].filter(Boolean))];
+
+  if (!banner && urls.length) {
+    const first = new Image();
+    first.alt = '';
+    first.src = urls[0];
+    slides.append(first);
+  }
+  if (urls.length < 2) return;
+
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = motion.matches;
+  let visible = false;
+  let timer;
+  let index = 0;
+  let pending;
+
+  function advance() {
+    if (pending) return;
+    index = (index + 1) % urls.length;
+    const next = new Image();
+    pending = next;
+    next.alt = '';
+    next.onload = () => {
+      pending = null;
+      if (!timer) return;
+      // Keep the previous photo underneath until the incoming photo has faded in.
+      if (slides.childElementCount > 1) slides.firstElementChild.remove();
+      slides.append(next);
+    };
+    next.onerror = () => { pending = null; };
+    next.src = urls[index];
+  }
+
+  function update() {
+    clearInterval(timer);
+    timer = !paused && visible && !document.hidden ? setInterval(advance, 6000) : null;
+    toggle.textContent = paused ? 'Play slideshow' : 'Pause slideshow';
+  }
+
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => {
+    paused = !paused;
+    update();
+  });
+  motion.addEventListener('change', () => {
+    if (motion.matches) paused = true;
+    update();
+  });
+  document.addEventListener('visibilitychange', update);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    update();
+  }).observe(hero);
+  update();
+}
+
 // ============================================
 // 8. INIT
 // ============================================
@@ -798,6 +859,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   if (window.allPicturesData && window.allPicturesData.length > 0) {
     renderRandomPictures(window.allPicturesData, 'photoGrid', false);
+    if (hero) initHeroSlideshow(hero, allPicturesArray);
   }
   if (window.allVideosData && window.allVideosData.length > 0) {
     renderRandomVideos(window.allVideosData, 'videoGrid', false);
