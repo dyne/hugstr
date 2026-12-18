@@ -536,7 +536,7 @@ button {
 }
 
 /* Clean share button - smaller, no circle mask */
-.music-lightbox-share-btn {
+.share-button {
   background: none;
   border: 1.5px solid var(--accent-grey);
   color: white;
@@ -552,26 +552,26 @@ button {
   gap: 0.3rem;
 }
 
-.music-lightbox-share-btn:hover {
+.share-button:hover {
   opacity: 1;
   transform: scale(1.05);
   border-color: var(--accent-yellow);
   background: rgba(255, 215, 0, 0.1);
 }
 
-.music-lightbox-share-btn .share-icon {
+.share-button .share-icon {
   font-size: 0.9rem;
   line-height: 1;
 }
 
-.music-lightbox-share-btn .share-label {
+.share-button .share-label {
   font-size: 0.8rem;
   letter-spacing: 1.5px;
   opacity: 0.8;
   text-transform: uppercase;
 }
 
-/* Pop-out feedback for "✓ Copied!" */
+/* Shared copy confirmation */
 .share-feedback {
   position: fixed;
   bottom: 30px;
@@ -598,11 +598,6 @@ button {
 .share-feedback.visible {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
-}
-
-.share-feedback .checkmark {
-  color: #4caf50;
-  margin-right: 0.5rem;
 }
 
 /* Photo Grid */
@@ -1790,20 +1785,6 @@ button {
 
 .home-playlist-share {
   padding: 0 1.5rem 1.5rem;
-}
-
-.home-playlist-share button {
-  min-height: 44px;
-  padding: 0.4em 0.8em;
-  border: 1px solid var(--border-color);
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  font: inherit;
-  cursor: pointer;
-}
-
-.home-playlist-share button:hover {
-  border-color: var(--accent-yellow);
 }
 
 .playlist-share-status {

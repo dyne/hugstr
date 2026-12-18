@@ -495,20 +495,11 @@ function playMusicTrack(index) {
   const shareBtn        = document.getElementById('musicShareBtn');
 
   // --- Share button ---
-  let feedbackEl = document.getElementById('shareFeedbackPopout');
-  if (!feedbackEl) {
-    feedbackEl = document.createElement('div');
-    feedbackEl.id = 'shareFeedbackPopout';
-    feedbackEl.className = 'share-feedback';
-    feedbackEl.innerHTML = '<span class="checkmark">✓</span> Copied!';
-    lightbox.appendChild(feedbackEl);
-  }
+  const feedbackEl = document.getElementById('shareFeedbackPopout');
   if (shareBtn) {
     shareBtn.onclick = function() {
       if (!track.id) {
-        feedbackEl.textContent = '⚠️ No ID';
-        feedbackEl.classList.add('visible');
-        setTimeout(() => feedbackEl.classList.remove('visible'), 2000);
+        showShareFeedback(feedbackEl, '⚠️ No ID');
         return;
       }
       const shareUrl = `https://nostr.basspistol.org/notes/${track.id}`;
@@ -520,18 +511,14 @@ function playMusicTrack(index) {
           url: shareUrl
         }).catch(err => console.log('Share cancelled or failed:', err));
       } else {
-        const showCopied = () => {
-          feedbackEl.innerHTML = '<span class="checkmark">✓</span> Copied!';
-          feedbackEl.classList.add('visible');
-          setTimeout(() => feedbackEl.classList.remove('visible'), 2000);
-        };
+        const showCopied = () => showShareFeedback(feedbackEl);
         if (navigator.clipboard) {
           navigator.clipboard.writeText(shareUrl).then(showCopied).catch(() => {
             const ta = document.createElement('textarea');
             ta.value = shareUrl;
             lightbox.appendChild(ta);
             ta.select();
-            try { document.execCommand('copy'); showCopied(); } catch(e) {}
+            try { if (document.execCommand('copy')) showCopied(); } catch(e) {}
             lightbox.removeChild(ta);
           });
         }
@@ -705,7 +692,15 @@ function refreshVideos() {
   if (window.allVideosData) renderRandomVideos(window.allVideosData, 'videoGrid', true);
 }
 
+function showShareFeedback(element, message = '✅ Copied!') {
+  clearTimeout(element.hideTimer);
+  element.textContent = message;
+  element.classList.add('visible');
+  element.hideTimer = setTimeout(() => element.classList.remove('visible'), 2000);
+}
+
 function initPlaylistSharing() {
+  const feedback = document.getElementById('playlistShareFeedback');
   document.querySelectorAll('[data-share-playlist]').forEach(button => {
     const status = button.parentElement.querySelector('[role="status"]');
     const fallback = button.parentElement.querySelector('.playlist-share-url');
@@ -715,7 +710,8 @@ function initPlaylistSharing() {
       try {
         await navigator.clipboard.writeText(url);
         fallback.hidden = true;
-        status.textContent = 'Playlist link copied.';
+        status.textContent = '';
+        showShareFeedback(feedback);
       } catch {
         fallback.value = url;
         fallback.hidden = false;
