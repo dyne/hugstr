@@ -1,0 +1,26 @@
+baseURL = "https://setto.basspistol.com"
+locale = "en-us"
+title = "Settolino Malandrino"
+theme = "musicstr"
+disableKinds = ["taxonomy", "term"]
+
+[params]
+  sitename = "Settolino Malandrino"
+  description = "Set, Party, Gang 徒 setto セット"
+  headerImage = "/images/header.jpg"
+  publihser = "Basspistol"
+  relay = "wss://tortellino.basspistol.org"
+  footlinks1_name = "FOLLA ME"
+  footlinks1_url = "https://nostr.basspistol.org/users/nprofile1qqsr7ydtkt3rtk3dfhd96m0t9ufrzu68df695099dz26r58kx2jz7sqpz3mhxue69uhkyctnwdcxjum5dakzummjvuy2xely"
+  footlinks2_name = "Code"
+  footlinks2_url = "https://git.basspistol.org/setto/setto-nostr-web"
+  footlinks3_name = "BPIST"
+  footlinks3_url = "https://basspistol.com/"
+  footlinks4_name = "Dyne.org"
+  footlinks4_url = "https://dyne.org"
+
+
+
+[permalinks]
+  page = "/:contentbasename/"
+  playlists = "/playlists/:slug/"
