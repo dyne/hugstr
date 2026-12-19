@@ -11,13 +11,25 @@ window.blossomAlternates = function (url) {
   return blossomBases.slice(index + 1).map(server => server + match[2]);
 };
 
+// A hash filename alone does not guarantee that the author mirrored the file.
+const imageRetries = new WeakMap();
+
 function retryBlossomImage(event) {
   const image = event.target;
   if (!(image instanceof HTMLImageElement)) return;
-  const [next] = window.blossomAlternates(image.src);
+  let retry = imageRetries.get(image);
+  if (!retry || retry.current !== image.src) {
+    const urls = window.blossomAlternates(image.src);
+    const original = image.dataset.originalSrc;
+    if (original && original !== image.src && !urls.includes(original)) urls.unshift(original);
+    retry = { urls };
+  }
+  const next = retry.urls.shift();
   if (next) {
     event.stopImmediatePropagation();
     image.src = next;
+    retry.current = image.src;
+    imageRetries.set(image, retry);
   }
 }
 

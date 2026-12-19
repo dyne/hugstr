@@ -24,7 +24,7 @@
                         {{ else if eq (index . 0) "summary" }}
                             {{ $summary = index . 1 }}
                         {{ else if eq (index . 0) "image" }}
-                            {{ $image = index . 1 | partial "blossom.html" }}
+                            {{ $image = index . 1 }}
                         {{ else if eq (index . 0) "t" }}
                             {{ $tags = $tags | append (index . 1) }}
                         {{ else if eq (index . 0) "d" }}
@@ -34,7 +34,7 @@
 
                     <div class="blog-card">
                         {{ if $image }}
-                        <img src="{{ $image }}" alt="{{ $title }}" class="blog-header-image" loading="lazy">
+                        <img src="{{ partial "blossom.html" $image }}" data-original-src="{{ $image }}" alt="{{ $title }}" class="blog-header-image" loading="lazy">
                         {{ end }}
                         <div class="blog-content">
                             {{ $articlePath := printf "/blog/%s" (crypto.SHA256 (printf "30023:%s:%s" .pubkey $d)) }}
@@ -52,7 +52,7 @@
                             </div>
                             <button class="read-more-toggle">Read More</button>
                             <div class="blog-full-content" style="display: none;">
-                                {{ .content | partial "blossom.html" | markdownify }}
+                                {{ .content | markdownify }}
                             </div>
                         </div>
                     </div>

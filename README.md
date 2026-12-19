@@ -312,5 +312,7 @@ Hugo recognizes media by a 64-digit hexadecimal SHA-256 filename at the
 host root, with or without an extension. It rewrites those URLs in rendered
 content and player data, leaving source events intact. The browser tries
 the remaining servers in order on image or audio errors and uses native
-video source selection. Static previews use only the first URL.
+video source selection. Blog covers and Markdown images also retain their
+original URL and try it after the preferred server if it is outside the list.
+Static previews use only the first URL.
 Mirror the files before switching servers. This script does not copy blobs.

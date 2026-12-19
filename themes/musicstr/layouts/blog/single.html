@@ -1,7 +1,7 @@
 {{ define "main" }}
 <article class="section">
   {{ with .Params.article_image }}
-  <img src="{{ . }}" alt="{{ $.Title }}" class="blog-header-image" loading="lazy">
+  <img src="{{ partial "blossom.html" . }}" data-original-src="{{ . }}" alt="{{ $.Title }}" class="blog-header-image" loading="lazy">
   {{ end }}
   <h1>{{ .Title }}</h1>
   <time class="blog-meta" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>

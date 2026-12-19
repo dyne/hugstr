@@ -46,7 +46,12 @@ with tempfile.TemporaryDirectory() as tmp:
 
     name = 'a' * 64
     old = 'https://old.example/' + name
+    article_file = 'b' * 64 + '.svg'
+    original = base + '/' + article_file
     for folder, event in {
+        'longform': dict(kind=30023, created_at=1700000000, pubkey=name, id=name,
+                         tags=[['title', 'Article'], ['d', 'test'], ['image', original]],
+                         content=f'![Photo]({original})'),
         'profile': dict(tags=[['banner', old + '.svg?v=1'], ['picture', 'https://other.example/photo.jpg']]),
         'music': dict(kind=36787, tags=[['url', old + '.mp3']]),
         'videos': dict(kind=22, tags=[['imeta', 'url ' + old + '.mp4']]),
@@ -61,15 +66,23 @@ with tempfile.TemporaryDirectory() as tmp:
     assert old not in html and 'https://other.example/photo.jpg' in html
     for ext in ['svg?v=1', 'mp3', 'mp4', 'jpg']:
         assert servers[0] + '/' + name + '.' + ext in html
+    article = next(public.glob('blog/*/index.html')).read_text()
+    for rendered in [html, article]:
+        assert rendered.count(f'data-original-src="{original}"') == 2
+        assert rendered.count(f'src="{servers[0]}/{article_file}"') == 2
     print('PASS: ordered fetch, cache retention and Hugo media URLs')
 
     if '--chrome' in sys.argv:
         (public / 'last').mkdir()
         (public / 'last' / (name + '.svg')).write_text('<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17"/>')
+        (public / article_file).write_bytes((public / 'last' / (name + '.svg')).read_bytes())
         page.write_text(html.replace('https://other.example/photo.jpg', '/photo.jpg') + """
         <script>
         window.addEventListener('load', () => {
           const banner = document.querySelector('#bannerino');
+          const photo = document.querySelector('.blog-full-content img');
+          if (photo.naturalWidth === 17 && photo.src === photo.dataset.originalSrc)
+            document.body.dataset.article = 'yes';
           const video = document.querySelector('video');
           video.load();
           document.querySelector('#musicGrid button').click();
@@ -86,8 +99,11 @@ with tempfile.TemporaryDirectory() as tmp:
         assert result.returncode == 0, result.stderr[:600]
         server.shutdown()
         assert b'data-passed="yes"' in result.stdout, result.stderr[-500:]
+        assert b'data-article="yes"' in result.stdout
+        assert '/second/' + article_file not in Handler.requests
+        print('PASS: Chrome recovered the blog photo from its original host after a 404')
         for ext in ['svg', 'mp3', 'mp4']:
-            paths = [path for path in Handler.requests if path.endswith('.' + ext)]
+            paths = [path for path in Handler.requests if path.endswith(name + '.' + ext)]
             assert paths == [f'/{prefix}/{name}.{ext}' for prefix in ['first', 'second', 'last']], paths
         print('PASS: Chrome loaded the third image and tried all audio and video servers in order')
     server.server_close()
