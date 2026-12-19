@@ -171,10 +171,47 @@ function normalizePlaylistTracks(tracks) {
       album: track.album || '',
       duration: parseFloat(track.duration) || 0,
       content: typeof track.content === 'string' ? track.content : '',
-      genres
+      released: typeof track.released === 'string' ? track.released : '',
+      genres: [...new Set(genres.map(value => value.trim().toLowerCase())
+        .filter(value => value && value !== 'music'))]
     });
   }
   return queue;
+}
+
+function addMusicElement(parent, tag, className = '', text = '') {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.textContent = text;
+  parent.append(element);
+  return element;
+}
+
+function renderPlaylistSummary(queue) {
+  const count = document.getElementById('playlistCount');
+  count.textContent = String(queue.length).padStart(2, '0') + (queue.length === 1 ? ' track' : ' tracks');
+
+  const frequencies = new Map();
+  for (const track of queue) {
+    for (const genre of track.genres) frequencies.set(genre, (frequencies.get(genre) || 0) + 1);
+  }
+  const genres = document.getElementById('playlistGenres');
+  for (const [genre] of [...frequencies].sort((a, b) => b[1] - a[1]).slice(0, 3)) {
+    addMusicElement(genres, 'span', 'tag', genre);
+  }
+
+  if (!queue.length || queue.some(track => !Number.isFinite(track.duration) || track.duration <= 0)) return;
+  const total = queue.reduce((sum, track) => sum + track.duration, 0);
+  const runtime = document.getElementById('playlistRuntime');
+  runtime.textContent = 'Runtime // ' + String(Math.floor(total / 3600)).padStart(2, '0')
+    + ':' + formatTime(total % 3600).padStart(5, '0');
+  runtime.hidden = false;
+  const timeline = document.getElementById('playlistTimeline');
+  for (const track of queue) {
+    const segment = addMusicElement(timeline, 'span');
+    segment.style.flexGrow = track.duration;
+    segment.title = track.title + ' · ' + formatTime(track.duration);
+  }
 }
 
 function renderMusicTracks(queue, containerId, indexes = Array.from(queue.keys())) {
@@ -187,53 +224,60 @@ function renderMusicTracks(queue, containerId, indexes = Array.from(queue.keys()
     return;
   }
 
-  function add(parent, tag, className = '', text = '') {
-    const element = document.createElement(tag);
-    element.className = className;
-    element.textContent = text;
-    parent.append(element);
-    return element;
-  }
-
   for (const index of indexes) {
     const track = queue[index];
-    const card = add(container, 'div', 'music-card clickable');
-    const inner = add(card, 'div', 'music-card-inner');
-    const imageWrapper = add(inner, 'div', 'music-image-wrapper');
-    const playButton = add(imageWrapper, 'button', 'photo-trigger');
+    const card = addMusicElement(container, 'div', 'music-card clickable');
+    const inner = addMusicElement(card, 'div', 'music-card-inner');
+    const imageWrapper = addMusicElement(inner, 'div', 'music-image-wrapper');
+    const playButton = addMusicElement(imageWrapper, 'button', 'photo-trigger');
     playButton.type = 'button';
     playButton.setAttribute('aria-label', `Play ${track.title} by ${track.artist}`);
     playButton.setAttribute('aria-haspopup', 'dialog');
     if (track.image) {
-      const image = add(playButton, 'img', 'music-image');
+      const image = addMusicElement(playButton, 'img', 'music-image');
       image.src = track.image;
       image.alt = '';
       image.loading = 'lazy';
     } else {
-      add(playButton, 'span', 'music-image');
+      addMusicElement(playButton, 'span', 'music-image');
     }
-    const overlay = add(playButton, 'span', 'music-play-overlay');
+    const overlay = addMusicElement(playButton, 'span', 'music-play-overlay');
     overlay.setAttribute('aria-hidden', 'true');
-    add(overlay, 'span', 'music-play-btn', '▶');
+    addMusicElement(overlay, 'span', 'music-play-btn', '▶');
 
-    const info = add(inner, 'div', 'music-info-header');
-    add(info, 'h4', '', track.title);
-    add(info, 'p', 'music-artist', track.artist);
-    if (track.album) add(info, 'p', 'music-album', track.album);
+    const detail = containerId === 'playlistTrackGrid';
+    if (detail) {
+      addMusicElement(imageWrapper, 'span', 'track-position', '#' + String(index + 1).padStart(2, '0'));
+    }
+    if (track.duration > 0) {
+      addMusicElement(imageWrapper, 'span', 'track-duration', formatTime(track.duration).padStart(5, '0'));
+    }
+
+    const info = addMusicElement(inner, 'div', 'music-info-header');
+    addMusicElement(info, 'h4', '', track.title);
+    for (const [label, value] of [['Artist', track.artist], ['Album', track.album]]) {
+      if (!value) continue;
+      const row = addMusicElement(info, 'p', 'music-' + label.toLowerCase());
+      if (detail) addMusicElement(row, 'span', 'track-label', label);
+      addMusicElement(row, 'span', '', value);
+    }
+    if (detail && track.released) {
+      addMusicElement(info, 'p', 'track-release', 'Rel // ' + track.released.replaceAll('-', '.'));
+    }
 
     if (track.genres.length > 0) {
-      const tags = add(inner, 'div', 'music-tags');
+      const tags = addMusicElement(inner, 'div', 'music-tags');
       for (const genre of track.genres) {
-        add(add(tags, 'span', 'tag'), 'span', '', genre);
+        addMusicElement(addMusicElement(tags, 'span', 'tag'), 'span', '', genre);
       }
     }
 
     if (track.content) {
-      const toggle = add(inner, 'button', 'lyrics-toggle');
+      const toggle = addMusicElement(inner, 'button', 'lyrics-toggle');
       toggle.type = 'button';
-      add(toggle, 'span', '', 'Show Info');
+      addMusicElement(toggle, 'span', '', 'Show Info');
       toggle.addEventListener('click', handleLyricsToggle);
-      const lyrics = add(inner, 'div', 'lyrics', track.content);
+      const lyrics = addMusicElement(inner, 'div', 'lyrics', track.content);
       lyrics.style.display = 'none';
     }
 
@@ -752,6 +796,7 @@ function initPlaylistPlayback() {
   const grid = document.getElementById('playlistTrackGrid');
   if (!grid) return;
   const queue = normalizePlaylistTracks(JSON.parse(grid.dataset.playlistTracks));
+  renderPlaylistSummary(queue);
   renderMusicTracks(queue, 'playlistTrackGrid');
   const playAll = document.getElementById('playlistPlayAll');
   playAll.hidden = queue.length === 0;

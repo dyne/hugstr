@@ -5,6 +5,12 @@
   {{ $tracks := .Params.playlist_tracks | default slice }}
   {{ $created_at := .Params.playlist_created_at | default 0 }}
 
+  {{ with $image }}
+  <div class="playlist-backdrop">
+      <img src="{{ . }}" alt="">
+  </div>
+  {{ end }}
+
   <section class="section playlist-detail">
       <div class="playlist-header">
           <div class="playlist-header-content">
@@ -17,13 +23,15 @@
                   <p class="playlist-description">{{ $description }}</p>
                   {{ end }}
                   <div class="playlist-meta">
-                      <span class="playlist-track-count">🎵 {{ len $tracks }} {{ cond (eq (len $tracks) 1) "track" "tracks" }}</span>
-                      {{ if $created_at }}
-                      <span class="playlist-track-count">📅 {{ dateFormat "January 2, 2006" (time $created_at) }}</span>
-                      {{ end }}
+                      <span id="playlistCount">{{ printf "%02d" (len $tracks) }} {{ cond (eq (len $tracks) 1) "track" "tracks" }}</span>
+                      <strong id="playlistRuntime" hidden></strong>
+                      {{ with .Params.playlist_id }}<span>ID // {{ substr . 0 6 }}</span>{{ end }}
+                      {{ if $created_at }}<span>Created // {{ dateFormat "2006.01.02" (time $created_at) }}</span>{{ end }}
                   </div>
+                  <div class="music-tags" id="playlistGenres"></div>
               </div>
           </div>
+          <div class="playlist-timeline" id="playlistTimeline" aria-hidden="true"></div>
       </div>
 
       <div class="playlist-actions">

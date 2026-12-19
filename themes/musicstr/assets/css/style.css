@@ -1981,6 +1981,27 @@ button {
  *  PLAYLIST SINGLE PAGE
  *  ============================================ */
 
+body:has(.playlist-backdrop) {
+  min-height: 100vh;
+}
+
+.playlist-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.playlist-backdrop img {
+  position: absolute;
+  inset: -48px;
+  width: calc(100% + 96px);
+  height: calc(100% + 96px);
+  object-fit: cover;
+  filter: blur(24px) brightness(0.3);
+}
+
 .playlist-detail {
   padding-top: 2rem;
 }
@@ -2024,16 +2045,103 @@ button {
   margin: 0.5rem 0 1rem 0;
 }
 
-.playlist-meta {
-  display: flex;
-  gap: 1.5rem;
-  flex-wrap: wrap;
+.playlist-header-info {
+  flex: 1 1 22rem;
+  min-width: 0;
 }
 
-.playlist-meta span {
-  font-size: 0.85rem;
-  color: var(--bg-primary);
-  letter-spacing: 1px;
+.playlist-meta,
+.track-label,
+.track-release,
+.track-position,
+.track-duration,
+.playlist-detail .tag {
+  font: 600 0.75rem/1.5 ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.playlist-meta {
+  display: flex;
+  gap: 0.5rem 1.4rem;
+  flex-wrap: wrap;
+  color: var(--text-secondary);
+}
+
+.playlist-meta strong,
+.playlist-detail .tag {
+  color: var(--accent-yellow);
+}
+
+.playlist-detail .tag {
+  padding: 0.15rem 0.5rem;
+  border-color: rgb(232 200 91 / 55%);
+  background: rgb(232 200 91 / 5%);
+}
+
+.playlist-timeline:not(:empty) {
+  display: flex;
+  gap: 3px;
+  height: 0.65rem;
+  margin-top: 1.75rem;
+  box-shadow: 0 0 1rem var(--shadow-color);
+}
+
+.playlist-timeline span {
+  flex-basis: 0;
+  background: var(--accent-yellow);
+}
+
+.playlist-timeline span:nth-child(even) {
+  opacity: 0.65;
+}
+
+.track-position,
+.track-duration {
+  position: absolute;
+  top: 0.65rem;
+  padding: 0.2rem 0.55rem;
+  background: rgb(12 13 14 / 92%);
+  pointer-events: none;
+}
+
+.track-position {
+  left: 0.65rem;
+  color: var(--accent-yellow);
+}
+
+.track-duration {
+  right: 0.65rem;
+}
+
+.playlist-detail .music-card h4 {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: 0;
+  margin-bottom: 0.75rem;
+}
+
+.playlist-detail :is(.music-artist, .music-album) {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  align-items: baseline;
+  font-size: 1.1rem;
+}
+
+.playlist-detail .music-album {
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.track-label,
+.track-release {
+  color: var(--accent-grey);
+}
+
+.track-release {
+  border-top: 1px solid var(--border-color);
+  padding-top: 0.75rem;
+  margin-top: 1rem;
 }
 
 /* Track list */
@@ -2221,6 +2329,12 @@ button {
     height: 150px;
   }
 
+  .playlist-header-info {
+    flex: auto;
+    max-width: 100%;
+  }
+
+  .playlist-header-info .music-tags,
   .playlist-meta {
     justify-content: center;
   }
