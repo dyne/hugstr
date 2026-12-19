@@ -89,7 +89,7 @@ This should be present in your system already, but who knows... It is definitely
 │   └── fetch-blossom.sh
 ├── deploy.sh               # Deployment script
 ├── themes/
-│   └── one-pager/
+│   └── musicstr/
 └── public/                  # Built site (rsynced to webroot)
 ```
 
@@ -183,7 +183,7 @@ Hugo Configuration (hugo.toml) has some fallback values you might want to edit. 
 baseURL = "https://your-domain.com"
 locale = "en-us"
 title = "Your Site"
-theme = "one-pager"
+theme = "musicstr"
 disableKinds = ["sitemap", "taxonomy", "term"]
 
 [params]
@@ -212,8 +212,8 @@ hugo server
 ```
 
 Hugo resolves the ordered track references in `data/playlists/events.json`
-against `data/music/tracks.json` using `layouts/partials/resolve-playlists.html`.
-Both themes still read the older `data/playlists/playlists.json` until the first
+against `data/music/tracks.json` using `themes/musicstr/layouts/partials/resolve-playlists.html`.
+Musicstr still reads the older `data/playlists/playlists.json` until the first
 successful playlist refresh. Missing track references are skipped.
 
 ## 🔍 Troubleshooting

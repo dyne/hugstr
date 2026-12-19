@@ -71,7 +71,6 @@ if [[ -n "$FAIL" ]]; then exit 1; fi
             assert path.read_bytes() == before
     print('PASS: one request for six kinds, independent refresh, empty, malformed and failed responses')
 
-    shutil.copytree('layouts', root / 'layouts')
     shutil.copy('hugo.toml', root)
     subprocess.run(['hugo', '--source', tmp, '--themesDir', str(Path('themes').resolve())],
                    check=True, stdout=subprocess.DEVNULL)
