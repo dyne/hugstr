@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {{ partial "seo.html" . }}
+    {{ with hugo.Data.blossom }}
+      <script>window.blossomServers = {{ . }};</script>
+      {{ $blossom := resources.Get "js/blossom.js" | minify | fingerprint }}
+      <script src="{{ $blossom.RelPermalink }}"></script>
+    {{ end }}
     {{ $style := resources.Get "css/style.css" | resources.Minify | fingerprint }}
     <link rel="stylesheet" href="{{ $style.RelPermalink }}">
 </head>

@@ -15,7 +15,7 @@
                 {{ end }}
 
                 <!-- Store all videos data in a JSON array -->
-                {{ $videosData := jsonify $allVideos }}
+                {{ $videosData := jsonify $allVideos | partial "blossom.html" }}
                 <script>
                     window.allVideosData = {{ $videosData | safeJS }};
                 </script>

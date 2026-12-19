@@ -14,7 +14,7 @@
                     {{ end }}
                 {{ end }}
 
-                {{ $musicData := jsonify $allMusic }}
+                {{ $musicData := jsonify $allMusic | partial "blossom.html" }}
                 <script>
                     window.allMusicData = {{ $musicData | safeJS }};
                 </script>

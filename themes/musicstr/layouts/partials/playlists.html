@@ -11,7 +11,7 @@
         {{ range $index, $playlist := . }}
         {{ $tracks := .Params.playlist_tracks | default slice }}
         <article class="playlist-card"{{ if ge $index 3 }} hidden{{ end }}>
-            <a class="playlist-link" href="{{ .RelPermalink }}" data-play-playlist="{{ $tracks | jsonify }}" aria-labelledby="{{ .Path | anchorize }}-action {{ .Path | anchorize }}-title">
+            <a class="playlist-link" href="{{ .RelPermalink }}" data-play-playlist="{{ $tracks | jsonify | partial "blossom.html" }}" aria-labelledby="{{ .Path | anchorize }}-action {{ .Path | anchorize }}-title">
                 {{ with .Params.playlist_image }}
                 <img class="playlist-image" src="{{ . }}" alt="" loading="lazy">
                 {{ end }}

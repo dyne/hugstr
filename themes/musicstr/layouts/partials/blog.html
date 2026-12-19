@@ -24,7 +24,7 @@
                         {{ else if eq (index . 0) "summary" }}
                             {{ $summary = index . 1 }}
                         {{ else if eq (index . 0) "image" }}
-                            {{ $image = index . 1 }}
+                            {{ $image = index . 1 | partial "blossom.html" }}
                         {{ else if eq (index . 0) "t" }}
                             {{ $tags = $tags | append (index . 1) }}
                         {{ else if eq (index . 0) "d" }}
@@ -52,7 +52,7 @@
                             </div>
                             <button class="read-more-toggle">Read More</button>
                             <div class="blog-full-content" style="display: none;">
-                                {{ .content | markdownify }}
+                                {{ .content | partial "blossom.html" | markdownify }}
                             </div>
                         </div>
                     </div>

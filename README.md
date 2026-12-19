@@ -292,3 +292,25 @@ Regularly update Hugo and nak:
 hugo version
 nak --version
 ```
+
+### Blossom media
+
+Run `scripts/fetch-blossom.sh` from the site root before Hugo. For a local
+fetch script that already sets the account and relay, include this once:
+
+```bash
+PUBKEY="$PUBKEY" RELAY="$RELAY" DATA_DIR="$DATA_DIR" scripts/fetch-blossom.sh ||
+    echo "Blossom refresh failed, keeping previous servers." >&2
+```
+
+The script uses Bash, timeout, nak and jq. It saves the ordered HTTP(S)
+server tags from the newest kind 10063 event in `data/blossom.json`.
+Keep that file between builds. A failed or empty fetch preserves it.
+Without a cache Hugo uses the original URLs.
+
+Hugo recognizes media by a 64-digit hexadecimal SHA-256 filename at the
+host root, with or without an extension. It rewrites those URLs in rendered
+content and player data, leaving source events intact. The browser tries
+the remaining servers in order on image or audio errors and uses native
+video source selection. Static previews use only the first URL.
+Mirror the files before switching servers. This script does not copy blobs.

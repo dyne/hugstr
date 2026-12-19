@@ -40,7 +40,7 @@
         {{- $params := dict
           "playlist_id" (.id | default "")
           "playlist_description" (.description | default "" | replaceRE "[\n\r]" "")
-          "playlist_image" (.image | default "")
+          "playlist_image" (.image | default "" | partial "blossom.html")
           "playlist_tracks" $tracks
           "playlist_created_at" $createdAt
         -}}

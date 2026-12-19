@@ -413,10 +413,13 @@ function renderRandomVideos(videosData, containerId, randomize = false) {
       if (dimensions && Number(dimensions[2]) > Number(dimensions[1])) {
         video.className = 'portrait-video';
       }
-      const source = document.createElement('source');
-      source.src = url;
-      source.type = fields.get('m') || 'video/mp4';
-      video.appendChild(source);
+      // Native source selection tries each mirror before giving up.
+      for (const src of [url, ...(window.blossomAlternates?.(url) || [])]) {
+        const source = document.createElement('source');
+        source.src = src;
+        source.type = fields.get('m') || 'video/mp4';
+        video.appendChild(source);
+      }
       item.appendChild(video);
     }
 
@@ -531,6 +534,7 @@ function playMusicTrack(index) {
   if (track.image) img.src = track.image;
   else img.removeAttribute('src');
   bg.style.backgroundImage = track.image ? `url(${track.image})` : '';
+  img.onload = () => { bg.style.backgroundImage = `url("${img.src}")`; };
   title.textContent = track.title || 'Untitled';
   artist.textContent = track.artist || 'Unknown Artist';
   album.textContent = track.album || '';
@@ -550,6 +554,12 @@ function playMusicTrack(index) {
   // --- Audio player ---
   const player = new Audio(track.url);
   musicPlayer = player;
+  const mirrors = window.blossomAlternates?.(track.url) || [];
+  player.addEventListener('error', () => {
+    if (musicPlayer !== player || !mirrors.length) return;
+    player.src = mirrors.shift();
+    playMusic();
+  });
   player.preload = 'metadata';
 
   player.addEventListener('loadedmetadata', () => {
@@ -781,6 +791,8 @@ function initHeroSlideshow(hero, pictures) {
       if (slides.childElementCount > 1) slides.firstElementChild.remove();
       slides.append(next);
     };
+    // This preload is detached, so its errors never reach document.
+    if (window.blossomAlternates) next.addEventListener('error', retryBlossomImage);
     next.onerror = () => { pending = null; };
     next.src = urls[index];
   }

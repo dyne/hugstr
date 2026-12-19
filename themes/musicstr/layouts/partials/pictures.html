@@ -15,7 +15,7 @@
                 {{ end }}
 
                 <!-- Store all pictures data in a JSON array -->
-                {{ $picturesData := jsonify $allPictures }}
+                {{ $picturesData := jsonify $allPictures | partial "blossom.html" }}
                 <script>
                     window.allPicturesData = {{ $picturesData | safeJS }};
                 </script>
