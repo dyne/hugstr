@@ -1,4 +1,4 @@
-"""Build and check homepage playlist cards using cached fixtures."""
+"""Build and check homepage playlist cards using legacy playlist fixtures."""
 
 import json
 import subprocess
@@ -38,7 +38,11 @@ with tempfile.TemporaryDirectory(dir=sys.argv[1]) as tmp:
     fixture = source / "data/playlists/playlists.json"
     fixture.parent.mkdir(parents=True)
     (source / "hugo.toml").write_bytes((root / "hugo.toml").read_bytes())
-    cached = json.loads((root / "data/playlists/playlists.json").read_text())
+    cached = {"playlists": [
+        {"name": name, "id": name, "created_at": 1700000000,
+         "tracks": [{"id": name + str(i), "url": f"https://example.test/{i}.mp3"} for i in range(2)]}
+        for name in ("First", "Second")
+    ]}
     hostile = '</script><img src=x onerror="alert(1)">'
     cached["playlists"][0]["tracks"][0]["content"] = hostile
 

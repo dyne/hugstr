@@ -84,7 +84,9 @@ This should be present in your system already, but who knows... It is definitely
 │   ├── pictures/
 │   ├── videos/
 │   └── profile/
-├── fetch-and-convert.sh     # Data fetching script
+├── scripts/
+│   ├── fetch-and-convert.sh
+│   └── fetch-blossom.sh
 ├── deploy.sh               # Deployment script
 ├── themes/
 │   └── one-pager/
@@ -96,7 +98,6 @@ This should be present in your system already, but who knows... It is definitely
 First make a copy of the default files:
 
 ```bash
-cp example.fetch-and-convert.sh fetch-and-convert.sh
 cp example.deploy.sh deploy.sh
 cp example.hugo.toml hugo.toml
 ```
@@ -105,20 +106,21 @@ cp example.hugo.toml hugo.toml
 
 This script fetches data from Nostr and converts it to JSON for Hugo.
 
-You need to cusomize the top of the file yourself:
+Run `./scripts/fetch-and-convert.sh` from the site root before Hugo. Override
+`PUBKEY`, `RELAY` or `DATA_DIR` in the environment to change the defaults.
+Remove any separate fetch-playlist.sh invocation from deployment jobs.
 
-```bash
-#!/bin/bash
-# fetch-and-convert.sh
+The script fetches profile (0), photos (20), videos (22), articles (30023),
+tracks (36787) and playlists (34139) in one request with a 30-second
+timeout. A failed request preserves all files. Invalid or missing events leave that kind’s last good
+file in place. Other kinds still refresh. The script warns and exits 1 after
+the loop if any refresh failed. A deploy using `&& hugo` will then skip the build.
+A valid but incomplete nonempty response can still replace the cache.
 
-# Configuration
-PUBKEY="your_pubkey_here" <---- enter your pubkey
-RELAY="wss://relay.damus.io" <---- enter your principal relay
-DATA_DIR="data" <--- leave as is, useful if you are using a different SSG
-
-...
-
-```
+If you intentionally removed every photo, confirm the relay is working and run
+`./scripts/fetch-and-convert.sh --allow-empty 20` once. This accepts a successful
+empty response for photos only. Timeouts and errors still preserve the cache.
+Keep the data directory between builds.
 
 ### 2. deploy.sh
 
@@ -139,7 +141,7 @@ LOG_FILE="$HOME/nostr-site-deploy.log"
 ### 3. Make scripts executable
 
 ```bash
-chmod +x fetch-and-convert.sh
+chmod +x scripts/fetch-and-convert.sh
 chmod +x deploy.sh
 ```
 
@@ -204,15 +206,15 @@ cd /path/to/your-cloned-git
 To test fetching data without full deployment:
 ```bash
 cd /path/to/your-cloned-git
-./fetch-and-convert.sh
+./scripts/fetch-and-convert.sh
 hugo server 
 # Visit http://localhost:1313 to preview
 ```
 
-For playlists, run `./fetch-playlist.sh` before the normal Hugo build. Hugo's
-`content/playlists/_content.gotmpl` reads `data/playlists/playlists.json` and
-creates the pages directly; no Markdown generation step is needed. When upgrading,
-remove previously generated `content/playlists/*.md` files, keeping `_index.md`.
+Hugo resolves the ordered track references in `data/playlists/events.json`
+against `data/music/tracks.json` using `layouts/partials/resolve-playlists.html`.
+Both themes still read the older `data/playlists/playlists.json` until the first
+successful playlist refresh. Missing track references are skipped.
 
 ## 🔍 Troubleshooting
 Common Issues

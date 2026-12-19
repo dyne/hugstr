@@ -1,36 +1,61 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-# Configuration
-PUBKEY="setto@basspistol.org"
-RELAY="wss://tortellino.basspistol.org"
-DATA_DIR="data"
+PUBKEY=${PUBKEY:-setto@basspistol.org}
+RELAY=${RELAY:-wss://tortellino.basspistol.org}
+DATA_DIR=${DATA_DIR:-data}
 
-# Clean up old JSON files (optional)
-# rm -f data/*/*.json
+declare -A outputs=(
+    [0]=profile/profile [20]=pictures/photos [22]=videos/videos
+    [30023]=longform/blog [36787]=music/tracks [34139]=playlists/events
+)
 
-# Define kind mappings
-declare -A KINDS
-KINDS[0]="profile/profile"
-KINDS[30023]="longform/blog"
-KINDS[36787]="music/tracks"
-KINDS[20]="pictures/photos"
-KINDS[22]="videos/videos"
+allow_empty=
+if (( $# )); then
+    if [[ $# != 2 || $1 != --allow-empty || ! ${2:-} =~ ^(0|20|22|30023|36787|34139)$ ]]; then
+        echo "Usage: $0 [--allow-empty KIND]" >&2
+        exit 2
+    fi
+    allow_empty=$2
+fi
 
-# Fetch each kind
-for kind in "${!KINDS[@]}"; do
-    output="${KINDS[$kind]}"
-    echo "Fetching kind $kind..."
-
-    # Create directory if it doesn't exist
-    mkdir -p "$DATA_DIR/$(dirname "$output")"
-
-    # Fetch and convert to JSON
-    nak req -k "$kind" -a "$PUBKEY" "$RELAY" | jq -s '.' > "$DATA_DIR/$output.json"
-
-    echo "Saved to $DATA_DIR/$output.json"
+# One relay connection. Never publish a partial stream from a failed command.
+mkdir -p "$DATA_DIR"
+events=$(mktemp "$DATA_DIR/.events.XXXXXX")
+tmp=
+trap 'rm -f -- "$events" ${tmp:+"$tmp"}' EXIT
+filters=()
+for kind in "${!outputs[@]}"; do
+    filters+=(-k "$kind")
 done
+if ! timeout 30 nak req "${filters[@]}" -a "$PUBKEY" "$RELAY" </dev/null > "$events"; then
+    echo "Warning: relay request failed. All cached files left unchanged." >&2
+    exit 1
+fi
 
-echo "All data fetched and converted!"
-echo "JSONL files have been removed."
-
-echo "Building website"
+# Stage each kind beside its destination so a rename publishes the whole file.
+status=0
+for kind in "${!outputs[@]}"; do
+    output="$DATA_DIR/${outputs[$kind]}.json"
+    mkdir -p "$(dirname "$output")"
+    tmp=$(mktemp "${output%/*}/.fetch.XXXXXX")
+    if jq -se --argjson kind "$kind" --arg allow "$allow_empty" '
+            map(select(.kind == $kind)) |
+            select(length > 0 or ($kind | tostring) == $allow) |
+            select(all(.[]; (.tags | type == "array")
+                and all(.tags[]; type == "array" and all(.[]; type == "string"))
+                and (.id | type == "string" and length > 0)
+                and (.pubkey | type == "string" and length > 0)
+                and (.created_at | type == "number")
+                and (.content | type == "string")))
+        ' "$events" > "$tmp"; then
+        mv -- "$tmp" "$output"
+        echo "Saved kind $kind to $output"
+    else
+        rm -f -- "$tmp"
+        echo "Warning: kind $kind failed validation, was empty or could not be fetched. Left $output unchanged." >&2
+        status=1
+    fi
+    tmp=
+done
+exit "$status"

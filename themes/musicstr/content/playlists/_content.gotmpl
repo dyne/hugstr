@@ -9,8 +9,14 @@
 {{- end -}}
 {{- $pages := newScratch -}}
 {{- with hugo.Data.playlists -}}
-  {{- with .playlists -}}
-    {{- range .playlists -}}
+  {{- $items := slice -}}
+  {{- if isset . "events" -}}
+    {{- $items = partial "resolve-playlists.html" .events -}}
+  {{- else if .playlists -}}
+    {{- $items = .playlists.playlists -}}
+  {{- end -}}
+  {{- with $items -}}
+    {{- range . -}}
       {{- $name := "Untitled Playlist" -}}
       {{- if and (isset . "name") (ne .name nil) -}}
         {{- $name = .name -}}
