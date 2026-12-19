@@ -37,10 +37,25 @@
 }
 
 body {
+  --rise: min(2.6vw, 3rem);
+  position: relative;
+  isolation: isolate;
   font: 1rem / 1.65 var(--font-body);
   color: var(--text-primary);
   background: var(--bg-primary);
   overflow-wrap: anywhere;
+}
+
+/* One continuous layer above the alternating bands and below the content. */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: white;
+  mask: url('../images/texture.png') repeat;
+  opacity: 0.13;
 }
 
 a {
@@ -71,7 +86,7 @@ h1, h2, h3, h4 {
   height: 100dvh;
   padding: 2vmin;
   grid-template-columns: minmax(0, 1fr);
-  border-bottom: 1px solid var(--border-color);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - var(--rise)));
   background: var(--bg-secondary);
 }
 
@@ -99,6 +114,42 @@ h1, h2, h3, h4 {
   .hero-slides img + img {
     animation: hero-fade 1.2s ease-in-out;
   }
+
+  @supports (animation-timeline: view()) and (animation-range: entry 45%) {
+    .profile-about:not(:focus-within) {
+      animation: bio-arrive ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+
+  @supports (animation-timeline: scroll()) and (animation-range: 0 100dvh) {
+    .main-header {
+      overflow: clip;
+    }
+
+    /* Offset part of the scroll while the hero leaves the viewport. */
+    .hero-slides {
+      animation: hero-parallax linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100dvh;
+    }
+  }
+}
+
+@keyframes hero-parallax {
+  to { transform: translateY(30%); }
+}
+
+@keyframes bio-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes hero-fade {
@@ -121,7 +172,8 @@ h1, h2, h3, h4 {
 
 #texture {
   z-index: -1;
-  background: rgb(12 13 14 / 20%);
+  pointer-events: none;
+  background: rgb(12 13 14 / 20%) url('../images/texture.png') center / cover no-repeat;
 }
 
 h1 {
@@ -131,7 +183,7 @@ h1 {
 
 .main-header h1 {
   position: relative;
-  z-index: 100;
+  z-index: 0;
   pointer-events: none;
   margin: 0;
   font-size: min(20vw, 22vh);
@@ -142,20 +194,30 @@ h1 {
   -webkit-text-stroke: 1px rgb(255 243 192 / 65%);
 }
 
+.profile-row {
+  padding: clamp(3rem, 7vw, 7rem) 4%;
+}
+
 .profile-about {
-  position: absolute;
-  z-index: 1;
-  bottom: 4vmin;
-  left: 4vmin;
-  width: min(92%, 40rem);
-  max-height: calc(92% - 3.5rem);
-  overflow: auto;
-  padding: clamp(0.75rem, 2vmin, 1.5rem);
-  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  max-width: 32em;
+  margin-inline: auto;
+  font-size: clamp(1.25rem, 2vw, 1.5625rem);
   line-height: 1.35;
-  background: rgb(12 13 14 / 82%);
-  border-left: 1px solid var(--accent-yellow);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   color: var(--text-primary);
+}
+
+.profile-about::before {
+  content: "";
+  display: block;
+  width: 3.2em;
+  height: 0.36em;
+  margin: 0 auto 1.2em;
+  transform: skewX(-30deg);
+  background: repeating-linear-gradient(90deg, var(--accent-yellow) 0 12%, transparent 12% 16%);
+  filter: drop-shadow(0 0 5px rgb(232 200 91 / 45%));
 }
 
 .profile-about p + p {
@@ -164,6 +226,7 @@ h1 {
 
 .profile-links {
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.25em 1em;
@@ -192,6 +255,39 @@ h1 {
 .section:last-child {
   border-bottom: none;
 }
+
+/* Alternating diagonals on the homepage. Only the backgrounds are angled. */
+.main-header ~ section {
+  --shift: min(1.5vw, 1.5rem);
+  position: relative;
+  border-bottom: 0;
+}
+
+.main-header ~ .section {
+  --gutter: max(clamp(1rem, 4vw, 2rem), 50% - 568px);
+  max-width: none;
+  padding-inline: calc(var(--gutter) - var(--shift)) calc(var(--gutter) + var(--shift));
+}
+
+.main-header ~ section:nth-of-type(odd) {
+  --shift: max(-1.5vw, -1.5rem);
+}
+
+.main-header ~ section:nth-of-type(odd)::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: calc(var(--rise) / -2) 0;
+  background: #000;
+  clip-path: polygon(0 0, 100% var(--rise), 100% calc(100% - var(--rise)), 0 100%);
+}
+
+/* Extend the first black band behind the entire cut edge of the hero. */
+.main-header + section.profile-row::before {
+  top: calc(-1 * var(--rise));
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--rise)), 0 100%);
+}
+
 .section p {
   margin-bottom: 0.85em;
 }
@@ -895,7 +991,6 @@ button {
 /* ============ CYBERPUNK FOOTER ============ */
 
 .site-footer {
-  background: var(--bg-primary);
   padding: 3rem 2rem 2rem;
   margin-top: 3rem;
   position: relative;

@@ -5,6 +5,8 @@
   <div id="texture"></div>
   <button type="button" class="hero-toggle" hidden></button>
   <h1>{{ partial "fraktur.html" .displayName }}</h1>
+</header>
+<section class="profile-row" aria-label="Bio">
   <div class="profile-about">
     {{ with .about }}
       {{ . | markdownify }}
@@ -19,4 +21,4 @@
       </ul>
     {{ end }}
   </div>
-</header>
+</section>
