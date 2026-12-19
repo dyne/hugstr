@@ -20,7 +20,7 @@ function retryBlossomImage(event) {
   let retry = imageRetries.get(image);
   if (!retry || retry.current !== image.src) {
     const urls = window.blossomAlternates(image.src);
-    const original = image.dataset.originalSrc;
+    const original = image.dataset.originalSrc || window.photoOriginals?.[image.src];
     if (original && original !== image.src && !urls.includes(original)) urls.unshift(original);
     retry = { urls };
   }

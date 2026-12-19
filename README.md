@@ -103,7 +103,7 @@ The script saves the ordered server list from the newest event in `data/blossom.
 
 Hugo recognizes media URLs whose filename starts with a 64-character SHA-256 hash at the host root. It switches the host to your preferred server while keeping the filename, extension, query and fragment. The scripts don’t copy media files.
 
-If a file fails to load, the browser tries the remaining servers in order. Blog covers and embedded Markdown images also retain their original URL. If that URL is outside the list, the browser tries it immediately after the preferred server. Static link previews use the first URL only.
+If a file fails to load, the browser tries the remaining servers in order. Gallery photos, slideshow photos, blog covers and embedded Markdown images also retain their original URL. If that URL is outside the list, the browser tries it immediately after the preferred server. Static link previews use the first URL only.
 
 ## Build and publish
 

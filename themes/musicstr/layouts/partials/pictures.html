@@ -8,15 +8,28 @@
             </div>
             <div class="photo-grid" id="photoGrid">
                 {{ $allPictures := slice }}
+                {{ $originals := newScratch }}
                 {{ range $path, $entries := hugo.Data.pictures }}
                     {{ range $entries }}
                         {{ $allPictures = $allPictures | append . }}
+                        {{/* Keep the original host for photos missing from the published mirrors. */}}
+                        {{ range .tags }}
+                            {{ if or (not .) (ne (index . 0) "imeta") }}{{ continue }}{{ end }}
+                            {{ range . }}
+                                {{ if hasPrefix . "url " }}
+                                    {{ $url := strings.TrimSpace (strings.TrimPrefix "url " .) }}
+                                    {{ $primary := partial "blossom.html" $url }}
+                                    {{ if ne $url $primary }}{{ $originals.Set $primary $url }}{{ end }}
+                                {{ end }}
+                            {{ end }}
+                        {{ end }}
                     {{ end }}
                 {{ end }}
 
                 <!-- Store all pictures data in a JSON array -->
                 {{ $picturesData := jsonify $allPictures | partial "blossom.html" }}
                 <script>
+                    window.photoOriginals = {{ $originals.Values }};
                     window.allPicturesData = {{ $picturesData | safeJS }};
                 </script>
             </div>
