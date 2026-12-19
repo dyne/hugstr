@@ -5,9 +5,6 @@ PUBKEY="setto@basspistol.org"
 RELAY="wss://tortellino.basspistol.org"
 DATA_DIR="data"
 
-PUBKEY="$PUBKEY" RELAY="$RELAY" DATA_DIR="$DATA_DIR" bash "$(dirname "$0")/fetch-blossom.sh" ||
-    echo "Blossom refresh failed, keeping previous servers." >&2
-
 # Clean up old JSON files (optional)
 # rm -f data/*/*.json
 

@@ -295,13 +295,9 @@ nak --version
 
 ### Blossom media
 
-Run `scripts/fetch-blossom.sh` from the site root before Hugo. For a local
-fetch script that already sets the account and relay, include this once:
-
-```bash
-PUBKEY="$PUBKEY" RELAY="$RELAY" DATA_DIR="$DATA_DIR" scripts/fetch-blossom.sh ||
-    echo "Blossom refresh failed, keeping previous servers." >&2
-```
+Run `scripts/fetch-blossom.sh` independently from the site root whenever you
+want to refresh the server list. The next Hugo build uses the updated list.
+`scripts/fetch-and-convert.sh` leaves the Blossom cache untouched.
 
 The script uses Bash, timeout, nak and jq. It saves the ordered HTTP(S)
 server tags from the newest kind 10063 event in `data/blossom.json`.
