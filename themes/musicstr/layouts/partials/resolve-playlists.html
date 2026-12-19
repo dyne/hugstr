@@ -10,7 +10,7 @@
           {{- $key := index . 0 -}}
           {{- if eq $key "t" -}}
             {{- $track.SetInMap "fields" "tags" (($track.Get "fields").tags | append (index . 1)) -}}
-          {{- else if in (slice "d" "title" "artist" "album" "url" "image" "duration") $key -}}
+          {{- else if in (slice "d" "title" "artist" "album" "url" "image" "duration" "released") $key -}}
             {{- $track.SetInMap "fields" $key (index . 1) -}}
           {{- end -}}
         {{- end -}}
