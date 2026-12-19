@@ -10,27 +10,10 @@
     {{ if .Pages }}
     <div class="playlists-grid">
         {{ range .Pages }}
-        {{ $name := .Title }}
-        {{ $description := .Params.playlist_description | default "" }}
-        {{ $image := .Params.playlist_image | default "" }}
-        {{ $tracks := .Params.playlist_tracks | default slice }}
-        <div class="playlist-card">
-            <a href="{{ .RelPermalink }}" class="playlist-link">
-                {{ if $image }}
-                <img src="{{ $image }}" alt="{{ $name }}" class="playlist-image" loading="lazy">
-                {{ end }}
-                <div class="playlist-info">
-                    <h2>{{ $name }}</h2>
-                    {{ if $description }}<p class="playlist-description">{{ $description }}</p>{{ end }}
-                    {{ if $tracks }}<span class="playlist-track-count">{{ len $tracks }} tracks</span>{{ end }}
-                </div>
-                <div class="playlist-hover-overlay">
-                    <span class="playlist-view-btn">▶ View Playlist</span>
-                </div>
-            </a>
-        </div>
+        {{ partial "playlist-card.html" (dict "playlist" .) }}
         {{ end }}
     </div>
+    <div id="playlistShareFeedback" class="share-feedback" role="status"></div>
     {{ else }}
     <p class="no-tracks">No playlists found. Run <code>./scripts/fetch-and-convert.sh</code> and rebuild with Hugo.</p>
     {{ end }}

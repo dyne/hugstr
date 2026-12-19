@@ -107,6 +107,11 @@ function httpMediaURL(value) {
   return '';
 }
 
+function normalizeGenres(genres) {
+  return [...new Set(genres.map(value => value.trim().toLowerCase())
+    .filter(value => value && value !== 'music'))];
+}
+
 function normalizeMusicCatalogue(events) {
   const catalogue = [];
   const eventIds = new Set();
@@ -139,7 +144,8 @@ function normalizeMusicCatalogue(events) {
       duration: parseFloat(fields.get('duration')) || 0,
       created_at: event.created_at || 0,
       content: typeof event.content === 'string' ? event.content : '',
-      genres
+      released: fields.get('released') || '',
+      genres: normalizeGenres(genres)
     });
   }
 
@@ -172,8 +178,7 @@ function normalizePlaylistTracks(tracks) {
       duration: parseFloat(track.duration) || 0,
       content: typeof track.content === 'string' ? track.content : '',
       released: typeof track.released === 'string' ? track.released : '',
-      genres: [...new Set(genres.map(value => value.trim().toLowerCase())
-        .filter(value => value && value !== 'music'))]
+      genres: normalizeGenres(genres)
     });
   }
   return queue;
@@ -245,8 +250,7 @@ function renderMusicTracks(queue, containerId, indexes = Array.from(queue.keys()
     overlay.setAttribute('aria-hidden', 'true');
     addMusicElement(overlay, 'span', 'music-play-btn', '▶');
 
-    const detail = containerId === 'playlistTrackGrid';
-    if (detail) {
+    if (containerId === 'playlistTrackGrid') {
       addMusicElement(imageWrapper, 'span', 'track-position', '#' + String(index + 1).padStart(2, '0'));
     }
     if (track.duration > 0) {
@@ -258,10 +262,10 @@ function renderMusicTracks(queue, containerId, indexes = Array.from(queue.keys()
     for (const [label, value] of [['Artist', track.artist], ['Album', track.album]]) {
       if (!value) continue;
       const row = addMusicElement(info, 'p', 'music-' + label.toLowerCase());
-      if (detail) addMusicElement(row, 'span', 'track-label', label);
+      addMusicElement(row, 'span', 'track-label', label);
       addMusicElement(row, 'span', '', value);
     }
-    if (detail && track.released) {
+    if (track.released) {
       addMusicElement(info, 'p', 'track-release', 'Rel // ' + track.released.replaceAll('-', '.'));
     }
 
@@ -725,7 +729,7 @@ function initPlaylistRandomizer() {
   const grid = document.getElementById('homePlaylistGrid');
   if (!grid) return;
 
-  // Retain every card and its playback and sharing listeners between draws.
+  // Retain every card and its sharing listener between draws.
   const cards = Array.from(grid.children);
   const button = document.getElementById('randomizePlaylists');
   function refreshPlaylists() {
@@ -779,20 +783,6 @@ function initPlaylistSharing() {
 }
 
 function initPlaylistPlayback() {
-  document.querySelectorAll('[data-play-playlist]').forEach(link => {
-    const queue = normalizePlaylistTracks(JSON.parse(link.dataset.playPlaylist));
-    if (!queue.length) {
-      link.querySelector('.home-playlist-action').textContent = 'View playlist';
-      return;
-    }
-    link.setAttribute('aria-haspopup', 'dialog');
-    link.addEventListener('click', event => {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      event.preventDefault();
-      openMusicLightbox(0, queue, link);
-    });
-  });
-
   const grid = document.getElementById('playlistTrackGrid');
   if (!grid) return;
   const queue = normalizePlaylistTracks(JSON.parse(grid.dataset.playlistTracks));

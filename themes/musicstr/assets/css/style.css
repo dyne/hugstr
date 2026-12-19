@@ -476,23 +476,30 @@ button {
 .music-card h4 {
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 1.3rem;
-  letter-spacing: -1px;
-  margin-bottom: 0.3rem;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: 0;
+  margin-bottom: 0.75rem;
   color: var(--text-primary);
+}
+
+.music-card :is(.music-artist, .music-album) {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  align-items: baseline;
+  font-size: 1.1rem;
 }
 
 .music-artist {
   color: var(--accent-yellow);
   font-weight: 700;
-  font-size: 0.9rem;
   letter-spacing: 0.04em;
 }
 
 .music-album {
-  color: var(--accent-grey);
+  color: var(--text-secondary);
   font-weight: 400;
-  font-size: 0.85rem;
+  font-style: italic;
   margin-bottom: 1rem;
 }
 
@@ -1691,31 +1698,10 @@ button {
   filter: grayscale(0%);
 }
 
-.playlist-info h3 {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 1.3rem;
-  letter-spacing: -1px;
-  margin-bottom: 0.3rem;
-  color: var(--text-primary);
-}
-
 .playlist-description {
   color: var(--text-secondary);
   font-size: 0.9rem;
   margin-bottom: 0.5rem;
-}
-
-.playlist-track-count {
-  display: inline-block;
-  background: var(--accent-grey);
-  color: var(--accent-black);
-  padding: 0.2rem 0.8rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-  border-radius: 4px;
-  margin-top: 0.5rem;
 }
 
 .playlist-tracks {
@@ -1871,20 +1857,19 @@ button {
   color: inherit;
 }
 
-.home-playlists .playlist-info,
+.playlist-info,
 .playlist-share-url {
   overflow-wrap: anywhere;
 }
 
-.home-playlist-action {
-  display: block;
-  margin-block-start: 0.75rem;
-  color: var(--accent-yellow);
-  font-weight: 700;
+.playlist-card:not([hidden]) {
+  display: flex;
+  flex-direction: column;
 }
 
-.home-playlist-share {
-  padding: 0 1.5rem 1.5rem;
+.playlist-card-share {
+  margin-top: auto;
+  padding-top: 1rem;
 }
 
 .playlist-share-status {
@@ -1910,11 +1895,7 @@ button {
   filter: grayscale(0%);
 }
 
-.playlist-info {
-  padding: 1.5rem;
-}
-
-.playlist-info h2 {
+.playlist-info :is(h2, h3) {
   font-family: var(--font-body);
   font-weight: 700;
   font-size: 1.3rem;
@@ -1929,15 +1910,20 @@ button {
   margin-bottom: 0.5rem;
 }
 
-.playlist-track-count {
-  display: inline-block;
-  background: var(--accent-grey);
-  color: var(--bg-primary);
-  padding: 0.2rem 0.8rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-  border-radius: 4px;
+.playlist-cover {
+  position: relative;
+}
+
+.playlist-card .playlist-image {
+  display: block;
+}
+
+.playlist-info .playlist-meta {
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-color);
 }
 
 .playlist-hover-overlay {
@@ -2056,7 +2042,7 @@ body:has(.playlist-backdrop) {
 .track-release,
 .track-position,
 .track-duration,
-.playlist-detail .tag {
+:is(.music-card, .playlist-info) .tag {
   font: 600 0.75rem/1.5 ui-monospace, monospace;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -2070,11 +2056,11 @@ body:has(.playlist-backdrop) {
 }
 
 .playlist-meta strong,
-.playlist-detail .tag {
+:is(.music-card, .playlist-info) .tag {
   color: var(--accent-yellow);
 }
 
-.playlist-detail .tag {
+:is(.music-card, .playlist-info) .tag {
   padding: 0.15rem 0.5rem;
   border-color: rgb(232 200 91 / 55%);
   background: rgb(232 200 91 / 5%);
@@ -2113,25 +2099,6 @@ body:has(.playlist-backdrop) {
 
 .track-duration {
   right: 0.65rem;
-}
-
-.playlist-detail .music-card h4 {
-  font-size: 1.75rem;
-  line-height: 1.15;
-  letter-spacing: 0;
-  margin-bottom: 0.75rem;
-}
-
-.playlist-detail :is(.music-artist, .music-album) {
-  display: grid;
-  grid-template-columns: 4rem 1fr;
-  align-items: baseline;
-  font-size: 1.1rem;
-}
-
-.playlist-detail .music-album {
-  color: var(--text-secondary);
-  font-style: italic;
 }
 
 .track-label,

@@ -9,27 +9,7 @@
     </div>
     <div class="playlists-grid home-playlists" id="homePlaylistGrid">
         {{ range $index, $playlist := . }}
-        {{ $tracks := .Params.playlist_tracks | default slice }}
-        <article class="playlist-card"{{ if ge $index 3 }} hidden{{ end }}>
-            <a class="playlist-link" href="{{ .RelPermalink }}" data-play-playlist="{{ $tracks | jsonify | partial "blossom.html" }}" aria-labelledby="{{ .Path | anchorize }}-action {{ .Path | anchorize }}-title">
-                {{ with .Params.playlist_image }}
-                <img class="playlist-image" src="{{ . }}" alt="" loading="lazy">
-                {{ end }}
-                <div class="playlist-info">
-                    <h3 id="{{ .Path | anchorize }}-title">{{ .Title }}</h3>
-                    {{ with .Params.playlist_description }}
-                    <p class="playlist-description">{{ . }}</p>
-                    {{ end }}
-                    <span class="playlist-track-count">{{ len $tracks }} {{ cond (eq (len $tracks) 1) "track" "tracks" }}</span>
-                    <span class="home-playlist-action" id="{{ .Path | anchorize }}-action">{{ if $tracks }}Play playlist{{ else }}View playlist{{ end }}</span>
-                </div>
-            </a>
-            <div class="home-playlist-share">
-                {{ partial "share-button.html" (dict "playlist" .) }}
-                <p class="playlist-share-status" role="status"></p>
-                <input class="playlist-share-url" type="url" aria-label="Playlist link for {{ .Title }}" readonly hidden>
-            </div>
-        </article>
+        {{ partial "playlist-card.html" (dict "playlist" $playlist "home" true "hidden" (ge $index 3)) }}
         {{ end }}
     </div>
     <div id="playlistShareFeedback" class="share-feedback" role="status"></div>
