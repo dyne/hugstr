@@ -505,7 +505,8 @@ function playMusicTrack(index) {
         showShareFeedback(feedbackEl, '⚠️ No ID');
         return;
       }
-      const shareUrl = `https://nostr.basspistol.org/notes/${track.id}`;
+      const frontend = shareBtn.dataset.nostrFrontend.replace(/\/+$/, '');
+      const shareUrl = `${frontend}/notes/${track.id}`;
 
       if (navigator.share) {
         navigator.share({

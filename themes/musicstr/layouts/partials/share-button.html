@@ -1,6 +1,6 @@
 <button type="button" class="share-button"
     {{ if .playlist }}data-share-playlist="{{ .playlist.RelPermalink }}" aria-label="Share {{ .playlist.Title }}"
-    {{ else }}id="musicShareBtn" title="Share or interact with this track"{{ end }}>
+    {{ else }}id="musicShareBtn" data-nostr-frontend="{{ .frontend }}" title="Share or interact with this track"{{ end }}>
     <span class="share-icon" aria-hidden="true">🔗</span>
     <span class="share-label">Share</span>
 </button>

@@ -63,6 +63,7 @@ function fixture(events, withPlayer = false, {homePlaylists = [], detailPlaylist
     ]) {
       elements[id] = element();
     }
+    elements.musicShareBtn.dataset = {nostrFrontend: 'https://reader.example/app/'};
     elements.musicLightboxImage.parentElement = element();
   }
   const document = element();
@@ -376,7 +377,7 @@ test('one playable track loops and controls use its exact info, seek state and s
   assert.equal(elements.musicLightboxCurrentTime.textContent, '0:45');
   assert.equal(elements.musicLightboxDuration.textContent, '1:30');
   elements.musicShareBtn.onclick();
-  assert.equal(shares.at(-1).url, 'https://nostr.basspistol.org/notes/1');
+  assert.equal(shares.at(-1).url, 'https://reader.example/app/notes/1');
 
   const title = 'A long alternate title that uses the same audio URL';
   const alternate = {id: 'alternate', title, url: player.src, content: ''};
@@ -389,7 +390,7 @@ test('one playable track loops and controls use its exact info, seek state and s
   elements.musicLightboxNext.fire('click', controlClick);
   assert.equal(elements.musicLightboxTitle.textContent, title);
   elements.musicShareBtn.onclick();
-  assert.equal(shares.at(-1).url, 'https://nostr.basspistol.org/notes/alternate');
+  assert.equal(shares.at(-1).url, 'https://reader.example/app/notes/alternate');
 });
 
 test('player uses modal focus, preserves native buttons and seek keys, and restores its opener', () => {

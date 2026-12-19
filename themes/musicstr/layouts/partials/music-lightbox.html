@@ -29,7 +29,9 @@
             </div>
 
             <div class="music-lightbox-share-row">
-                {{ partial "share-button.html" dict }}
+                {{ with site.Params.nostrFrontend }}
+                    {{ partial "share-button.html" (dict "frontend" .) }}
+                {{ end }}
             </div>
 
             <div class="music-lightbox-lyrics" id="musicLightboxLyrics" style="display: none; white-space: pre-wrap;"></div>

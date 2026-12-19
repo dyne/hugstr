@@ -88,7 +88,7 @@
 <meta name="twitter:url" content="{{ $permalink }}" />
 <meta name="twitter:title" content="{{ $escapedTitle }}" />
 <meta name="twitter:description" content="{{ $escapedDescription }}" />
-<link rel="alternate" hreflang="x-default" href="https://setto.basspistol.com" />
+<link rel="alternate" hreflang="x-default" href="{{ .Site.BaseURL }}" />
 {{ if $picture }}
 <meta name="twitter:image" content="{{ $escapedPicture }}" />
 <meta name="twitter:image:alt" content="{{ $escapedTitle }}" />

@@ -5,6 +5,7 @@ theme = "musicstr"
 disableKinds = ["taxonomy", "term"]
 
 [params]
+  nostrFrontend = "https://nostr.basspistol.org"
   sitename = "Settolino Malandrino"
   description = "Set, Party, Gang 徒 setto セット"
   headerImage = "/images/header.jpg"

@@ -37,7 +37,8 @@ with tempfile.TemporaryDirectory(dir=sys.argv[1]) as tmp:
     source = Path(tmp)
     fixture = source / "data/playlists/playlists.json"
     fixture.parent.mkdir(parents=True)
-    (source / "hugo.toml").write_bytes((root / "hugo.toml").read_bytes())
+    config = (root / "hugo.toml").read_text()
+    (source / "hugo.toml").write_text(config)
     cached = {"playlists": [
         {"name": name, "id": name, "created_at": 1700000000,
          "tracks": [{"id": name + str(i), "url": f"https://example.test/{i}.mp3"} for i in range(2)]}
@@ -57,14 +58,22 @@ with tempfile.TemporaryDirectory(dir=sys.argv[1]) as tmp:
     ]))
 
     for count in (2, 1, 0):
+        frontend = "https://reader.example/app/" if count else ""
+        (source / "frontend.toml").write_text(f'[params]\nnostrFrontend = "{frontend}"\n')
         fixture.write_text(json.dumps({"playlists": cached["playlists"][:count]}))
         destination = source / f"build-{count}"
         subprocess.run(
-            ["hugo", "--source", str(source), "--themesDir", str(root / "themes"),
+            ["hugo", "--config", "hugo.toml,frontend.toml", "--source", str(source), "--themesDir", str(root / "themes"),
              "--baseURL", "https://example.test/preview/", "--destination", str(destination)],
             check=True,
         )
         homepage = destination / "index.html"
+        markup = homepage.read_text()
+        assert 'hreflang="x-default" href="https://example.test/preview/"' in markup
+        if frontend:
+            assert f'data-nostr-frontend="{frontend}"' in markup
+        else:
+            assert 'id="musicShareBtn"' not in markup
         page = Homepage(homepage)
         assert page.sections[page.sections.index("music") + 1] == "playlists"
         assert page.sections[page.sections.index("playlists") + 1] == "pictures"

@@ -42,7 +42,14 @@ Edit [hugo.toml](hugo.toml) before publishing.
 - Set `params.relay` to the address you want displayed in the footer. The scripts use the `RELAY` environment variable separately.
 - Keep `theme = "musicstr"`. The theme’s layouts, assets and page generators live in [themes/musicstr/](themes/musicstr/).
 
-Two links still use the example site’s domains. Review the default-language link in [seo.html](themes/musicstr/layouts/partials/seo.html) and the track sharing URL in [scripts.js](themes/musicstr/assets/js/scripts.js) if you use different services.
+Hugo uses `baseURL` for the default-language link. Set `nostrFrontend` under the existing `[params]` section to choose where shared tracks open.
+
+```toml
+[params]
+  nostrFrontend = "https://nostr.basspistol.org"
+```
+
+The frontend must support `/notes/<event-id>` links. Leave the setting empty to hide the track share button. Playlist sharing uses your own site’s playlist URLs.
 
 ## Refresh content
 
