@@ -5,3 +5,5 @@ data
 deploy.sh
 
 /.gestalt/
+
+/tests/
