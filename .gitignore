@@ -3,6 +3,5 @@ resources
 .hugo_build.lock
 data
 deploy.sh
-hugo.toml
 
 /.gestalt/
