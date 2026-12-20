@@ -557,7 +557,8 @@ function videoCaption(caption, text, frontend) {
 }
 
 // NIP-19 nevent with just the event ID (type 0, 32 bytes), encoded as Bech32.
-function videoNevent(id) {
+function encodeNevent(id) {
+  if (!/^[a-f0-9]{64}$/i.test(id)) return '';
   const bits = '0000000000100000' + Array.from(id, hex =>
     parseInt(hex, 16).toString(2).padStart(4, '0')).join('') + '000';
   const words = bits.match(/.{5}/g).map(word => parseInt(word, 2));
@@ -588,8 +589,7 @@ function videoActionIcon(control, label, path) {
 }
 
 function videoActions(info, frontend, id, url) {
-  const valid = /^[a-f0-9]{64}$/i.test(id);
-  const nevent = valid ? videoNevent(id) : '';
+  const nevent = encodeNevent(id);
   const note = frontend && nevent ? frontend + '/' + nevent : '';
   if (!note && !url) return;
   const actions = document.createElement('div');
@@ -622,7 +622,7 @@ function videoActions(info, frontend, id, url) {
         const local = document.createElement('a');
         local.href = URL.createObjectURL(blob);
         const extension = new URL(url).pathname.match(/\.(mp4|webm|mov|m4v|ogv)$/i)?.[1];
-        local.download = (valid ? id : 'video') + (extension ? '.' + extension : '');
+        local.download = (nevent ? id : 'video') + (extension ? '.' + extension : '');
         local.click();
         setTimeout(() => URL.revokeObjectURL(local.href), 60000);
         progress.textContent = '';
@@ -950,12 +950,13 @@ function playMusicTrack(index) {
   const feedbackEl = document.getElementById('shareFeedbackPopout');
   if (shareBtn) {
     shareBtn.onclick = function() {
-      if (!track.id) {
-        showShareFeedback(feedbackEl, '⚠️ No ID');
+      const nevent = encodeNevent(track.id);
+      if (!nevent) {
+        showShareFeedback(feedbackEl, '⚠️ Missing or invalid event ID');
         return;
       }
       const frontend = shareBtn.dataset.nostrFrontend.replace(/\/+$/, '');
-      const shareUrl = `${frontend}/notes/${track.id}`;
+      const shareUrl = `${frontend}/${nevent}`;
 
       if (navigator.share) {
         navigator.share({
@@ -1258,9 +1259,12 @@ function initHeroSlideshow(hero, pictures) {
   const slides = hero.querySelector('.hero-slides');
   const toggle = hero.querySelector('.hero-toggle');
   const banner = slides.firstElementChild;
-  const urls = [...new Set([banner?.src, ...pictures.map(photo => httpMediaURL(photo.url))].filter(Boolean))];
+  // The gallery is newest first. Keep the profile banner as the initial cover only.
+  const urls = [...new Set(pictures.map(photo => httpMediaURL(photo.url)).filter(Boolean))].slice(0, 7);
 
-  if (!banner && urls.length) {
+  if (banner && urls.length === 1) {
+    banner.src = urls[0];
+  } else if (!banner && urls.length) {
     const first = new Image();
     first.alt = '';
     first.src = urls[0];
@@ -1272,7 +1276,7 @@ function initHeroSlideshow(hero, pictures) {
   let paused = motion.matches;
   let visible = false;
   let timer;
-  let index = 0;
+  let index = banner && banner.src !== urls[0] ? -1 : 0;
   let pending;
 
   function advance() {
