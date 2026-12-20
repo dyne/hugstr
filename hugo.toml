@@ -27,14 +27,14 @@ disableKinds = ["taxonomy", "term"]
   playlists = "/playlists/:slug/"
 
 [params.podcast]
-  fundingURL = "" # Optional funding link for your site
+  fundingURL = "https://liberapay.com/setto/" # Optional funding link for your site
   license = "cc-by-nc-sa-4.0" # Fallback only for music without a Nostr license
   supportTheDev = true # Reserve 3% of podcast payments for Basspistol
   enabled = true
   language = "en"
   category = "Music"
-  location = "" # Used when kind 0 has no location
-  email = "" # Public podcast contact, defaults to the kind 0 email
+  location = "Stockholm" # Used when kind 0 has no location
+  email = "setto@basspistol.com" # Public podcast contact, defaults to the kind 0 email
   personGroup = "creative direction"
   personRole = "producer"
   publisherGroup = "cast"
