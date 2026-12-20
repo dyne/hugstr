@@ -12,31 +12,19 @@
     {{- $lists := partial "resolve-playlists.html" (hugo.Data.playlists.events | default slice) -}}
     {{- range $address, $release := $registry.releases -}}
       {{- if not $release.published }}{{ continue }}{{ end -}}
+      {{- if not (hasPrefix $address (printf "34139:%s:" $publisher.pubkey)) }}{{ continue }}{{ end -}}
+      {{- $matches := where $lists "address" $address -}}
+      {{- if not $matches }}{{ continue }}{{ end -}}
+      {{- if gt (len $matches) 1 }}{{ errorf "Duplicate playlist for %s" $address }}{{ continue }}{{ end -}}
       {{- if or (not $release.guid) (in $guids $release.guid) (in $filenames $release.filename) -}}
         {{- errorf "Missing or conflicting podcast identity for %s" $address -}}
       {{- end -}}
       {{- $filenames = $filenames | append $release.filename -}}
       {{- $guids = $guids | append $release.guid -}}
-      {{- $list := dict -}}
-      {{- $link := or $profile.website site.Home.Permalink -}}
-      {{- if $release.tracks -}}
-        {{/* A migrated release can predate its Nostr playlist. */}}
-        {{- $catalogue := partialCached "track-catalogue.html" . -}}
-        {{- $tracks := slice -}}
-        {{- range $release.tracks -}}
-          {{- with $catalogue.Get . }}{{ $tracks = $tracks | append . }}{{ end -}}
-        {{- end -}}
-        {{- if not $tracks }}{{ errorf "Missing tracks for %s" $address }}{{ continue }}{{ end -}}
-        {{- $first := index $tracks 0 -}}
-        {{- $list = dict "name" (or $first.album $first.title) "image" $first.image "tracks" $tracks "references" (len $release.tracks) -}}
-      {{- else -}}
-        {{- $matches := where $lists "address" $address -}}
-        {{- if ne (len $matches) 1 }}{{ errorf "Expected one podcast playlist for %s" $address }}{{ continue }}{{ end -}}
-        {{- $list = index $matches 0 -}}
-        {{- $pages := where site.RegularPages "Params.playlist_address" $address -}}
-        {{- if not $pages }}{{ errorf "No playlist page for %s" $address }}{{ continue }}{{ end -}}
-        {{- $link = (index $pages 0).Permalink -}}
-      {{- end -}}
+      {{- $list := index $matches 0 -}}
+      {{- $pages := where site.RegularPages "Params.playlist_address" $address -}}
+      {{- if not $pages }}{{ errorf "No playlist page for %s" $address }}{{ continue }}{{ end -}}
+      {{- $link := (index $pages 0).Permalink -}}
       {{- if or (not $list.tracks) (ne $list.references (len $list.tracks)) -}}
         {{- errorf "Incomplete podcast playlist %s" $address -}}
       {{- end -}}
@@ -65,7 +53,7 @@
   {{- end -}}
 {{- else if .Params.playlist_address -}}
   {{- with index $registry.releases .Params.playlist_address -}}
-    {{- if .published -}}
+    {{- if and .published (hasPrefix $.Params.playlist_address (printf "34139:%s:" $publisher.pubkey)) (where (hugo.Data.profile.profile | default slice) "pubkey" $publisher.pubkey) -}}
       <link rel="alternate" type="application/rss+xml" title="Music" href="{{ printf "podcast/%s" .filename | absURL }}">
     {{- end -}}
   {{- end -}}

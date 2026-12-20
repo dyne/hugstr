@@ -197,6 +197,18 @@ class Podcast(unittest.TestCase):
         expected = uuid.uuid5(namespace, "setto.basspistol.com/podcast/second.xml")
         self.assertEqual(album.findtext(P+"guid"), str(expected))
 
+    def test_missing_playlist(self):
+        # Even a published registry entry with cached tracks cannot create a feed.
+        release = next(iter(self.registry["releases"].values()))
+        release["tracks"] = [t[1] for t in self.playlist["tags"] if t[0] == "a"]
+        self.save("podcast", self.registry)
+        self.save("playlists/events", [])
+        subprocess.run([ROOT / "scripts/podcast.sh"], cwd=self.root, check=True)
+        output = self.build()
+        self.assertFalse((output / "podcast/darkweb.xml").exists())
+        pub = ET.parse(output / "podcast/setto-pubfeed.xml").find("channel")
+        self.assertEqual(pub.findall(P+"remoteItem"), [])
+
     def test_migration(self):
         registry = json.loads((ROOT / "data/podcast.json").read_text())
         self.save("podcast", registry)
@@ -233,8 +245,13 @@ class Podcast(unittest.TestCase):
         subprocess.run([helper], cwd=self.root, check=True)
         output = self.build()
         pub = ET.parse(output / "podcast/setto-pubfeed.xml").find("channel")
-        self.assertEqual(len(pub.findall(P+"remoteItem")), 6)
+        self.assertEqual(len(pub.findall(P+"remoteItem")), 3)
+        dormant = {"cybergranny.xml", "littlebug-ep.xml", "satoshi-mon-ami.xml"}
         for filename, (guid, items) in expected.items():
+            if filename in dormant:
+                self.assertFalse((output / "podcast" / filename).exists())
+                self.assertNotIn(guid, ET.tostring(pub, encoding="unicode"))
+                continue
             feed = ET.parse(output / "podcast" / filename).find("channel")
             self.assertEqual(feed.findtext(P+"guid"), guid)
             self.assertEqual([i.text for i in feed.findall("item/guid")], items)

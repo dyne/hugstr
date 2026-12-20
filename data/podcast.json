@@ -13,7 +13,7 @@
     "legacy:89faae20-abcd-5f1f-8300-7cfd03d0f00d": {
       "guid": "89faae20-abcd-5f1f-8300-7cfd03d0f00d",
       "filename": "littlebug-ep.xml",
-      "published": true,
+      "published": false,
       "tracks": [
         "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1768218717100-9yyirjx",
         "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1768218717500-06vv84q"
@@ -27,7 +27,7 @@
     "legacy:67d28ca5-280e-5071-9b86-665a25cd36f6": {
       "guid": "67d28ca5-280e-5071-9b86-665a25cd36f6",
       "filename": "cybergranny.xml",
-      "published": true,
+      "published": false,
       "tracks": [
         "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:-grand'ma-is-a-cyborg-now-1766867944868-0"
       ]
@@ -40,7 +40,7 @@
     "legacy:5de3c93e-b918-5aea-8c78-6cad01bfea00": {
       "guid": "5de3c93e-b918-5aea-8c78-6cad01bfea00",
       "filename": "satoshi-mon-ami.xml",
-      "published": true,
+      "published": false,
       "tracks": [
         "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:k'as-tu-fait-de-nous?-1766867811499-0",
         "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:rêve-de-toi-1766867813782-1"

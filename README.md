@@ -69,17 +69,22 @@ This refreshes `data/` every 15 minutes. To also rebuild after a successful refr
 ## Publish music feeds
 
 With `[params.podcast]` enabled in `hugo.toml`, Hugo builds the publisher
-feed at `/podcast/setto-pubfeed.xml` and all six registered music feeds.
+feed at `/podcast/setto-pubfeed.xml` and music feeds for eligible playlists.
 The homepage and matching playlist pages advertise the feeds. Hugo reads the
 local Nostr catalogue and [feed registry](data/podcast.json) offline. Keep the
 original XML files as migration fixtures. Keep the old feed URLs working or
 redirect each to its corresponding file under `/podcast/`.
 
-Only releases marked `"published": true` appear in the publisher feed.
-Darkweb, Cannelloni and Unmet Dependencies follow their Nostr playlists.
-Little Bug EP, Cyber Grany and Satoshi mon ami use ordered Nostr track
-addresses stored under `legacy:<feed-guid>` because the playlists were missing
-at migration. Until bound, they use the first track’s album name and image and link to the artist website.
+A music feed requires both `"published": true` and a matching kind 34139
+playlist from the publisher in the current local Nostr catalogue. Individual
+tracks alone never create an album feed. Darkweb, Cannelloni and Unmet
+Dependencies currently qualify. The registry reserves the original identities
+of Little Bug EP, Cyber Grany and Satoshi mon ami for later binding. Their
+track lists are used only to verify a bind.
+
+If a playlist disappears from the catalogue, Hugo omits its feed and publisher
+reference. Deploy a clean build and remove stale XML from the host. A failed
+Nostr fetch can leave the prior catalogue in place.
 
 ### Register and refresh
 
@@ -91,7 +96,7 @@ new feed IDs.
 When a missing playlist appears, use `--bind` with its d tag and the existing
 filename. For example, run `scripts/podcast.sh --bind 'your-playlist-d' cybergranny.xml`.
 The playlist must contain the same track addresses. The feed keeps its GUID,
-filename and item IDs and adopts the playlist order.
+filename and item IDs. Binding enables publication in playlist order.
 
 For a **new release**, after fetching
 Nostr data, list the playlist identifiers and register a new release once,

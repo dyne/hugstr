@@ -13,12 +13,13 @@ def refs($key):
 
 if $address != "" then
   ("legacy:" + $legacy) as $old |
-  if .releases[$address] then error("Playlist already registered")
+  if $lists[$address] == null then error("Missing playlist \($address)")
+  elif .releases[$address] then error("Playlist already registered")
   elif $legacy != "" then
     if (.releases[$old].tracks | sort) != (refs($address) | sort) then
       error("Playlist must contain the same tracks as the legacy feed")
     else
-      .releases[$address] = (.releases[$old] | del(.tracks)) | del(.releases[$old])
+      .releases[$address] = (.releases[$old] | del(.tracks) | .published = true) | del(.releases[$old])
     end
   else
     .releases[$address] = {filename:$filename,guid:$guid,published:true}
@@ -30,7 +31,8 @@ if ($feeds | group_by(.filename) + group_by(.guid) | any(length > 1)) then
 else . end |
 . as $registry |
 [.releases | to_entries[] | select(.value.published) |
-  (.value.tracks // refs(.key)) as $refs |
+  select((.key | startswith("34139:" + $author + ":")) and $lists[.key] != null) |
+  refs(.key) as $refs |
   if ($refs | length) == 0 or ($refs | unique | length) != ($refs | length)
   then error("Empty or repeated track in \(.key)") else $refs[] end
 ] | unique | map(. as $ref |
