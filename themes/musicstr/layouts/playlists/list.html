@@ -1,6 +1,6 @@
 {{ define "main" }}
 <section class="section playlists-list">
-    <h1>{{ .Title }}</h1>
+    <h1>{{ .Title }} <span class="section-count">{{ len .Pages }}</span></h1>
     {{ if .Content }}
       <div class="section-description">{{ .Content }}</div>
     {{ else }}

@@ -1,19 +1,18 @@
+{{ $allMusic := slice }}
+{{ range $path, $entries := hugo.Data.music }}
+    {{ range $entries }}
+        {{ $allMusic = $allMusic | append . }}
+    {{ end }}
+{{ end }}
 <!-- MUSIC SECTION -->
         <section id="music" class="section">
-            <h2>Music Traxxx</h2>
+            <h2>Music Traxxx <span class="section-count" id="musicCount">{{ len $allMusic }}</span></h2>
             <div style="text-align: right; margin-bottom: 1rem;">
                 <button onclick="refreshMusic()" class="refresh-button">
                     <span>🎲 Randomize</span>
                 </button>
             </div>
             <div class="music-grid" id="musicGrid">
-                {{ $allMusic := slice }}
-                {{ range $path, $entries := hugo.Data.music }}
-                    {{ range $entries }}
-                        {{ $allMusic = $allMusic | append . }}
-                    {{ end }}
-                {{ end }}
-
                 {{ $musicData := jsonify $allMusic | partial "blossom.html" }}
                 <script>
                     window.allMusicData = {{ $musicData | safeJS }};

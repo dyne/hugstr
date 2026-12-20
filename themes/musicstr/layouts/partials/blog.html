@@ -1,14 +1,13 @@
+{{ $blogPosts := slice }}
+{{ range $path, $entries := hugo.Data.longform }}
+    {{ range $entries }}
+        {{ $blogPosts = $blogPosts | append . }}
+    {{ end }}
+{{ end }}
 <!-- BLOG SECTION - Longform -->
         <section id="blog" class="section">
-            <h2>Now Log</h2>
+            <h2>Now Log <span class="section-count">{{ len $blogPosts }}</span></h2>
             <div class="blog-grid">
-                {{ $blogPosts := slice }}
-                {{ range $path, $entries := hugo.Data.longform }}
-                    {{ range $entries }}
-                        {{ $blogPosts = $blogPosts | append . }}
-                    {{ end }}
-                {{ end }}
-
                 {{ $sortedPosts := sort $blogPosts "created_at" "desc" }}
                 {{ range first 2 $sortedPosts }}
                     {{ $title := "" }}

@@ -1338,10 +1338,14 @@ document.addEventListener('DOMContentLoaded', function() {
   // --- Initialize renderers ---
   if (window.allMusicData) {
     musicCatalogue = normalizeMusicCatalogue(window.allMusicData);
+    const musicCount = document.getElementById('musicCount');
+    if (musicCount) musicCount.textContent = musicCatalogue.length;
     refreshMusic();
   }
   if (window.allPicturesData && window.allPicturesData.length > 0) {
     renderRandomPictures(window.allPicturesData, 'photoGrid', false);
+    const photoCount = document.getElementById('photoCount');
+    if (photoCount) photoCount.textContent = allPicturesArray.length;
     if (hero) initHeroSlideshow(hero, allPicturesArray);
   }
   if (window.allVideosData && window.allVideosData.length > 0) {

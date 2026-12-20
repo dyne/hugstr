@@ -1,6 +1,6 @@
 {{ $playlists := site.GetPage "playlists" }}
 <section id="playlists" class="section">
-    <h2>Playlists</h2>
+    <h2>Playlists <span class="section-count">{{ with $playlists }}{{ len .RegularPages }}{{ else }}0{{ end }}</span></h2>
     {{ with $playlists.RegularPages }}
     <div style="text-align: right; margin-bottom: 1rem;">
         <button type="button" id="randomizePlaylists" class="refresh-button" aria-label="Randomize playlists" aria-controls="homePlaylistGrid" hidden>
