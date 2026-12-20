@@ -332,7 +332,7 @@ function renderPhotoCaption(element, picture) {
   const text = picture.caption || picture.alt;
   element.textContent = text;
   if (!frontend) return;
-  const parts = nostrReferenceParts(text, frontend, true);
+  const parts = nostrReferenceParts(normalizeCaptionKeys(text), frontend, true);
   if (parts.length) element.replaceChildren(...parts);
 }
 
@@ -539,7 +539,15 @@ function nostrReferenceParts(text, frontend, compact = false) {
   return parts;
 }
 
+// Let both caption renderers handle bare public keys like explicit Nostr mentions.
+// Consume URLs whole so a profile link's path or query is never rewritten.
+function normalizeCaptionKeys(text) {
+  return text.replace(/https?:\/\/[^\s<>"']+|(?<!nostr:)(?<![\p{L}\p{N}_/#])npub1[023456789acdefghjklmnpqrstuvwxyz]{58}(?![\p{L}\p{N}_])/giu,
+    token => /^npub1/i.test(token) ? 'nostr:' + token.toLowerCase() : token);
+}
+
 function renderCaption(caption, text, frontend) {
+  if (frontend) text = normalizeCaptionKeys(text);
   const tokens = /https?:\/\/[^\s<>"']+|nostr:(?:npub1|nprofile1|nevent1)[a-z0-9]+|#[\p{L}\p{N}_]+/gu;
   let start = 0;
   for (const match of text.matchAll(tokens)) {
