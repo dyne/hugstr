@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Register releases and refresh enclosure metadata before an offline Hugo build.
+set -euo pipefail
+registry=data/podcast.json
+author=$(jq -er '.[0].pubkey | select(length > 0)' data/profile/profile.json)
+address= filename= guid= legacy= refresh=false
+fail() { echo "$*" >&2; exit 1; }
+
+make_guid() {
+    uuidgen --sha1 --namespace ead4c236-bf58-58c6-a2c6-a6b28d128cb6 --name "$1"
+}
+
+feed_guid() {
+    local base
+    base=$(hugo config --format json | jq -er '.baseurl | select(length > 0)')
+    base=${base%/}
+    make_guid "${base#*://}/podcast/$1"
+}
+
+while (( $# )); do
+    case $1 in
+        --refresh) refresh=true; shift ;;
+        --add|--bind)
+            [[ $# -ge 3 && -z $address && -n $2 ]] || fail "Expected playlist d and filename"
+            address="34139:$author:$2"
+            filename=$3
+            [[ $filename =~ ^[a-z0-9][a-z0-9_-]*\.xml$ ]] || fail "Invalid filename"
+            if [[ $1 == --bind ]]; then
+                legacy=$(jq -er --arg name "$filename" '.releases[] | select(.filename==$name and .tracks) | .guid' "$registry") ||
+                    fail "No standalone feed $filename"
+            else
+                guid=$(feed_guid "$filename")
+            fi
+            shift 3 ;;
+        *) fail "Usage: $0 [--refresh] [--add PLAYLIST_D FILE.xml | --bind PLAYLIST_D FILE.xml]" ;;
+    esac
+done
+
+work=$(mktemp -d data/.podcast.XXXXXXXX)
+trap 'rm -rf -- "$work"' EXIT
+if [[ -f $registry ]]; then
+    cp "$registry" "$work/current"
+else
+    publisher=$(feed_guid publisher.xml)
+    jq -n --arg key "$author" --arg guid "$publisher" \
+      '{publisher:{pubkey:$key,filename:"publisher.xml",guid:$guid}, releases:{}, tracks:{}}' > "$work/current"
+fi
+
+jq -e --slurpfile events data/playlists/events.json --slurpfile music data/music/tracks.json \
+   --arg author "$author" --arg address "$address" --arg filename "$filename" \
+   --arg guid "$guid" --arg legacy "$legacy" --argjson refresh "$refresh" \
+   -f "$(dirname "$0")/podcast.jq" "$work/current" > "$work/plan"
+jq -c '.items[] | select(.probe or (.guid|not))' "$work/plan" > "$work/queue"
+while IFS= read -r item; do
+    ref=$(jq -r .ref <<< "$item")
+    guid=$(jq -r '.guid // empty' <<< "$item")
+    if [[ -z $guid ]]; then guid=$(make_guid "$ref"); fi
+    if [[ $(jq .probe <<< "$item") == true ]]; then
+        url=$(jq -r .url <<< "$item")
+        headers=$(curl -fsSIL --proto '=https' --max-time 15 --globoff -o /dev/null \
+            -w '%header{content-length} %{content_type}' -- "$url")
+        [[ $headers =~ ^([1-9][0-9]*)[[:space:]]+(audio/[^\;[:space:]]+) ]] || fail "Missing audio size or type for $url"
+        jq -cn --arg ref "$ref" --arg guid "$guid" --arg url "$url" \
+            --argjson size "${BASH_REMATCH[1]}" --arg mime "${BASH_REMATCH[2]}" \
+            '{ref:$ref,fields:{guid:$guid,url:$url,size:$size,mime:$mime}}'
+    else
+        jq -cn --arg ref "$ref" --arg guid "$guid" '{ref:$ref,fields:{guid:$guid}}'
+    fi
+done < "$work/queue" > "$work/updates"
+jq -e --slurpfile updates "$work/updates" '
+  .registry | reduce $updates[] as $u (.; .tracks[$u.ref] += $u.fields)
+' "$work/plan" > "$work/next"
+mv "$work/next" "$registry"

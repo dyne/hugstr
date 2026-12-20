@@ -1,9 +1,9 @@
-"""Offline Hugo integration tests for the two reference feeds."""
+"""Offline Hugo integration tests for the reference feeds."""
 import json
 from pathlib import Path
 import shutil
 import subprocess
-import sys
+import uuid
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -20,6 +20,9 @@ class Podcast(unittest.TestCase):
         self.root = Path(tmp.name)
         shutil.copy(ROOT / "hugo.toml", self.root)
         self.registry = json.loads((ROOT / "data/podcast.json").read_text())
+        (self.root / "themes").symlink_to(ROOT / "themes", target_is_directory=True)
+        self.registry["releases"] = {key: feed for key, feed in self.registry["releases"].items()
+                                     if feed["filename"] == "darkweb.xml"}
         self.original = ET.parse(ROOT / "darkweb.xml").find("channel")
         author = self.registry["publisher"]["pubkey"]
         self.profile = dict(kind=0, pubkey=author, content=json.dumps(
@@ -91,7 +94,7 @@ class Podcast(unittest.TestCase):
         self.save("playlists/events", [self.playlist])
         self.tracks[0]["id"] = "c"*64
         self.save("music/tracks", self.tracks)
-        subprocess.run([sys.executable, ROOT / "scripts/podcast.py"], cwd=self.root, check=True)
+        subprocess.run([ROOT / "scripts/podcast.sh"], cwd=self.root, check=True)
         self.assertEqual(json.loads((self.root / "data/podcast.json").read_text()), self.registry)
         output = self.build("https://moved.test/")
         album = ET.parse(output / "podcast/darkweb.xml").find("channel")
@@ -119,13 +122,70 @@ class Podcast(unittest.TestCase):
         self.playlist["tags"][1][1] = "Second"
         first = json.loads((self.root / "data/playlists/events.json").read_text())[0]
         self.save("playlists/events", [first, self.playlist])
-        subprocess.run([sys.executable, ROOT / "scripts/podcast.py", "--add", "second", "second.xml"],
+        subprocess.run([ROOT / "scripts/podcast.sh", "--add", "second", "second.xml"],
                        cwd=self.root, check=True)
         output = self.build()
         pub = ET.parse(output / "podcast/setto-pubfeed.xml").find("channel")
         self.assertEqual(len(pub.findall(P+"remoteItem")), 2)
         album = ET.parse(output / "podcast/second.xml").find("channel")
-        self.assertNotEqual(album.findtext(P+"guid"), self.original.findtext(P+"guid"))
+        namespace = uuid.UUID("ead4c236-bf58-58c6-a2c6-a6b28d128cb6")
+        expected = uuid.uuid5(namespace, "setto.basspistol.com/podcast/second.xml")
+        self.assertEqual(album.findtext(P+"guid"), str(expected))
+
+    def test_migration(self):
+        registry = json.loads((ROOT / "data/podcast.json").read_text())
+        self.save("podcast", registry)
+        by_guid = {v["guid"]: k for k, v in registry["tracks"].items()}
+        publisher = ET.parse(ROOT / "example-pubfeed.xml").find("channel")
+        expected = {}
+        playlists, tracks = [], []
+        for remote in publisher.findall("{*}remoteItem"):
+            filename = remote.get("feedUrl").split("/")[-1]
+            original = ET.parse(ROOT / filename).find("channel")
+            guid = original.findtext("{*}guid")
+            self.assertEqual(guid, remote.get("feedGuid"))
+            key, = [k for k, v in registry["releases"].items() if v["filename"] == filename]
+            refs = []
+            for item in original.findall("item"):
+                ref = by_guid[item.findtext("guid")]
+                refs.append(["a", ref])
+                url = registry["tracks"][ref]["url"]
+                if item.findtext("title") != "Endorsement Paradox":
+                    self.assertEqual(url, item.find("enclosure").get("url"))
+                tracks.append(dict(self.tracks[0], id=f"{len(tracks):064x}", tags=[
+                    ["d", ref.split(":", 2)[2]], ["title", item.findtext("title")],
+                    ["url", url], ["released", "12/30/2025"]]))
+            if key.startswith("34139:"):
+                playlists.append(dict(self.playlist, id=f"{len(playlists):064x}", tags=[
+                    ["d", key.split(":", 2)[2]], ["title", original.findtext("title")], *refs]))
+            if filename == "cybergranny.xml":
+                cyber = dict(self.playlist, tags=[["d", "new"], ["title", "Cyber"], *refs])
+            expected[filename] = (guid, [i.text for i in original.findall("item/guid")])
+        self.assertEqual((len(expected), len(tracks)), (6, 15))
+        self.save("playlists/events", playlists)
+        self.save("music/tracks", tracks)
+        helper = ROOT / "scripts/podcast.sh"
+        subprocess.run([helper], cwd=self.root, check=True)
+        output = self.build()
+        pub = ET.parse(output / "podcast/setto-pubfeed.xml").find("channel")
+        self.assertEqual(len(pub.findall(P+"remoteItem")), 6)
+        for filename, (guid, items) in expected.items():
+            feed = ET.parse(output / "podcast" / filename).find("channel")
+            self.assertEqual(feed.findtext(P+"guid"), guid)
+            self.assertEqual([i.text for i in feed.findall("item/guid")], items)
+            self.assertEqual(feed.find(P+"publisher/"+P+"remoteItem").get("feedGuid"), pub.findtext(P+"guid"))
+            ref, = [i for i in pub.findall(P+"remoteItem") if i.get("feedGuid") == guid]
+            self.assertEqual(ref.get("feedUrl"), BASE+"podcast/"+filename)
+        self.save("playlists/events", playlists + [cyber])
+        failed = subprocess.run([helper, "--bind", "new", "littlebug-ep.xml"], cwd=self.root, capture_output=True)
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertEqual(json.loads((self.root / "data/podcast.json").read_text()), registry)
+        subprocess.run([helper, "--bind", "new", "cybergranny.xml"], cwd=self.root, check=True)
+        output = self.build()
+        feed = ET.parse(output / "podcast/cybergranny.xml").find("channel")
+        self.assertEqual(feed.findtext(P+"guid"), expected["cybergranny.xml"][0])
+        self.assertEqual(feed.findtext("title"), "Cyber")
+        self.assertIn("cybergranny.xml", (output / "playlists/cyber/index.html").read_text())
 
 
 if __name__ == "__main__":

@@ -68,32 +68,42 @@ This refreshes `data/` every 15 minutes. To also rebuild after a successful refr
 
 ## Publish music feeds
 
-With `[params.podcast]` enabled in `hugo.toml`, a matching kind 0 profile and
-the registered events, Hugo builds `/podcast/setto-pubfeed.xml` and
-`/podcast/darkweb.xml`. The homepage and album page advertise the feeds.
-The original XML files are migration fixtures. Hugo reads the live catalogue
-and [feed registry](data/podcast.json). A normal build needs no network access.
+With `[params.podcast]` enabled in `hugo.toml`, Hugo builds the publisher
+feed at `/podcast/setto-pubfeed.xml` and all six registered music feeds.
+The homepage and matching playlist pages advertise the feeds. Hugo reads the
+local Nostr catalogue and [feed registry](data/podcast.json) offline. Keep the
+original XML files as migration fixtures. Keep the old feed URLs working or
+redirect each to its corresponding file under `/podcast/`.
 
-Only playlists marked `"published": true` appear in the publisher feed. The
-example publisher listed six releases. **Only Darkweb has been migrated.**
-Before replacing an existing publisher feed, migrate the other releases and
-preserve their feed and item GUIDs. Keep the existing URLs working or redirect
-each old feed to its new URL. Set the production `baseURL` before registering
-new feeds.
+Only releases marked `"published": true` appear in the publisher feed.
+Darkweb, Cannelloni and Unmet Dependencies follow their Nostr playlists.
+Little Bug EP, Cyber Grany and Satoshi mon ami use ordered Nostr track
+addresses stored under `legacy:<feed-guid>` because the playlists were missing
+at migration. They use the original release links until a playlist exists.
 
 ### Register and refresh
 
-Run these commands from the site root with Python 3.11 or newer. After fetching
+Run the Bash helper from the site root. It uses jq and Hugo, plus curl 7.84+
+for enclosure headers and util-linux `uuidgen` for new IDs. Python is only
+used by the optional tests. Set the production `baseURL` before generating
+new feed IDs.
+
+When a missing playlist appears, use `--bind` with its d tag and the existing
+filename. For example, run `scripts/podcast.sh --bind 'your-playlist-d' cybergranny.xml`.
+The playlist must contain the same track addresses. The feed keeps its GUID,
+filename and item IDs and adopts the playlist order.
+
+For a **new release**, after fetching
 Nostr data, list the playlist identifiers and register a new release once,
 substituting its actual d tag and your chosen permanent filename.
 
 ```sh
 jq -r '.[] | [.tags[] | select(.[0]=="d" or .[0]=="title") | .[1]] | @tsv' data/playlists/events.json
-python3 scripts/podcast.py --add 'your-playlist-d' your-album.xml
+scripts/podcast.sh --add 'your-playlist-d' your-album.xml
 hugo
 ```
 
-For subsequent builds run `python3 scripts/podcast.py` after the fetch and
+For subsequent builds run `scripts/podcast.sh` after the fetch and
 before Hugo. The script checks new or changed audio URLs with HTTPS HEAD
 requests and saves their byte counts and audio MIME types. Review the URLs
 before running it. Use `--refresh` if audio changed at the same URL. If your

@@ -17,9 +17,24 @@
       {{- end -}}
       {{- $filenames = $filenames | append $release.filename -}}
       {{- $guids = $guids | append $release.guid -}}
-      {{- $matches := where $lists "address" $address -}}
-      {{- if ne (len $matches) 1 }}{{ errorf "Expected one podcast playlist for %s" $address }}{{ continue }}{{ end -}}
-      {{- $list := index $matches 0 -}}
+      {{- $list := dict -}}
+      {{- $link := $release.link -}}
+      {{- if $release.tracks -}}
+        {{/* A migrated release can predate its Nostr playlist. */}}
+        {{- $catalogue := partialCached "track-catalogue.html" . -}}
+        {{- $tracks := slice -}}
+        {{- range $release.tracks -}}
+          {{- with $catalogue.Get . }}{{ $tracks = $tracks | append . }}{{ end -}}
+        {{- end -}}
+        {{- $list = dict "name" $release.title "image" $release.image "tracks" $tracks "references" (len $release.tracks) -}}
+      {{- else -}}
+        {{- $matches := where $lists "address" $address -}}
+        {{- if ne (len $matches) 1 }}{{ errorf "Expected one podcast playlist for %s" $address }}{{ continue }}{{ end -}}
+        {{- $list = index $matches 0 -}}
+        {{- $pages := where site.RegularPages "Params.playlist_address" $address -}}
+        {{- if not $pages }}{{ errorf "No playlist page for %s" $address }}{{ continue }}{{ end -}}
+        {{- $link = (index $pages 0).Permalink -}}
+      {{- end -}}
       {{- if or (not $list.tracks) (ne $list.references (len $list.tracks)) -}}
         {{- errorf "Incomplete podcast playlist %s" $address -}}
       {{- end -}}
@@ -27,13 +42,11 @@
       {{- range $list.tracks -}}
         {{- $item := index $registry.tracks .address -}}
         {{- if or (not $item.guid) (in $items $item.guid) (ne $item.url .url) (le (int $item.size) 0) (not $item.mime) -}}
-          {{- errorf "Missing, duplicate or stale podcast item for %s. Run python3 scripts/podcast.py" .address -}}
+          {{- errorf "Missing, duplicate or stale podcast item for %s. Run scripts/podcast.sh" .address -}}
         {{- end -}}
         {{- $items = $items | append $item.guid -}}
       {{- end -}}
-      {{- $pages := where site.RegularPages "Params.playlist_address" $address -}}
-      {{- if not $pages }}{{ errorf "No playlist page for %s" $address }}{{ continue }}{{ end -}}
-      {{- $albums = $albums | append (dict "feed" $release "list" $list "link" (index $pages 0).Permalink) -}}
+      {{- $albums = $albums | append (dict "feed" $release "list" $list "link" $link) -}}
     {{- end -}}
     {{- $ctx := dict "publisher" $publisher "profile" $profile "albums" $albums "tracks" $registry.tracks "settings" site.Params.podcast "base" ("podcast/" | absURL) "home" site.Home.Permalink -}}
     {{- $template := resources.Get "podcast.xml" -}}

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:podcast="https://podcastindex.org/namespace/1.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" version="2.0">
+    <channel>
+        <title>Cannelloni</title>
+        <itunes:author>To Setto Setto</itunes:author>
+        <description>
+            Tubes of music filled with delicious stuff
+        </description>
+        <link>https://shop.basspistol.com/settoshi-tonami/</link>
+        <language>en</language>
+        <generator>MSP 2.0 - Music Side Project Studio</generator>
+        <pubDate>Tue, 30 Dec 2025 10:22:00 GMT</pubDate>
+        <lastBuildDate>Tue, 30 Dec 2025 10:22:00 GMT</lastBuildDate>
+        <podcast:guid>c9de4288-73ae-577e-a890-d5b306155ead</podcast:guid>
+        <itunes:category text="Music" />
+        <itunes:keywords>ciphercloud, cybersoul, r&amp;b, trap, soul, singles, beats, instrumentals</itunes:keywords>
+        <managingEditor>info+podcast@basspistol.com</managingEditor>
+        <image>
+            <url>https://media.basspistol.com/setto.basspistol.com/settobert.webp</url>
+            <title>Cannelloni</title>
+            <link>https://shop.basspistol.com/settoshi-tonami/</link>
+            <description>Tubes of music filled with delicious stuff</description>
+        </image>
+        <itunes:image href="https://media.basspistol.com/setto.basspistol.com/settobert.webp" />
+        <podcast:medium>music</podcast:medium>
+        <itunes:explicit>false</itunes:explicit>
+        <itunes:owner>
+            <itunes:name>徒 Setto セット</itunes:name>
+            <itunes:email>setto@basspistol.com</itunes:email>
+        </itunes:owner>
+        <podcast:person href="https://setto.basspistol.com" img="https://shop.basspistol.com/bpist-ep002/cover_1280.jpg" group="creative direction" role="producer">徒 Setto セット</podcast:person>
+        <podcast:value type="lightning" method="lnaddress" suggested="1">
+            <podcast:valueRecipient name="Sovereign Feeds" address="steven@getalby.com" split="3" type="lnaddress" />
+            <podcast:valueRecipient name="To Setto Setto" address="setto@basspistol.com" split="97" type="lnaddress" />
+        </podcast:value>
+        <podcast:funding url="https://shop.basspistol.com/settoshi-tonami/">Support To Setto Setto</podcast:funding>
+        <podcast:publisher>
+            <podcast:remoteItem medium="publisher" feedGuid="103cc025-e811-5182-b22a-daeef58a6073" feedUrl="https://pc2.basspistol.com/setto/setto-pubfeed.xml" />
+        </podcast:publisher>
+        <podcast:complete>no</podcast:complete>
+        <podcast:block>no</podcast:block>
+        <podcast:license url="">cc-by-nc-sa-4.0</podcast:license>
+        <podcast:podroll>
+            <podcast:remoteItem feedGuid="173b3ddf-ca9b-5f7e-a97b-f409dd973097" feedUrl="https://pirate.mxtthxw.art/@thekalimerashow/feed.xml" />
+            <podcast:remoteItem feedGuid="3504ad08-3b92-5af4-b2ab-6cd60a2c8b3b" feedUrl="https://pirate.mxtthxw.art/@splonk/feed.xml" />
+            <podcast:remoteItem feedGuid="aa1402e1-8e07-5ccf-b2f3-e485d15aa1cb" feedUrl="https://pc2.basspistol.com/sakrecoer/WaitingGame.xml" />
+            <podcast:remoteItem feedGuid="a6654f7f-57a5-51af-9d52-6704ae9c4f57" feedUrl="https://pc2.basspistol.com/tfb/tfb-otk.xml" />
+            <podcast:remoteItem feedGuid="009d6a63-0008-5525-83a0-96de6550ae0a" feedUrl="https://pc2.basspistol.com/synapset/musicaltourism.xml" />
+            <podcast:remoteItem feedGuid="326667af-6f6c-5199-83e0-9f914ccf26c1" feedUrl="https://pc2.basspistol.com/SethyBowoy/AcidAlertEP.xml" />
+            <podcast:remoteItem feedGuid="575604d4-efdc-5aa1-a8bd-598798b65553" feedUrl="https://pc2.basspistol.com/setto/darkweb.xml" />
+        </podcast:podroll>
+        <category>Music</category>
+        <category></category>
+        <item>
+            <title>Endorsement Paradox</title>
+            <description>&lt;p&gt;Everything hand made by 徒 Setto セット&lt;/p&gt;</description>
+            <pubDate>Tue, 30 Dec 2025 10:02:03 GMT</pubDate>
+            <guid isPermaLink="false">96c09123-8588-422a-ac64-ea9eb610a4d6</guid>
+            <itunes:image href="https://shop.basspistol.com/bpist-s004/cover_480.jpg" />
+            <podcast:images srcset="https://shop.basspistol.com/bpist-s004/cover_480.jpg" />
+            <enclosure url="https://media.basspistol.com/setto.basspistol.com/01_Settoshi_Tonami_-_Endorsement_Paradox.mp3" length="7882731" type="audio/mpeg"/>
+            <itunes:duration>286</itunes:duration>
+            <podcast:season>1</podcast:season>
+            <podcast:episode>1</podcast:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <podcast:person href="https://setto.basspistol.com" img="https://shop.basspistol.com/bpist-ep002/cover_1280.jpg" group="creative direction" role="producer">徒 Setto セット</podcast:person>
+            <podcast:value type="lightning" method="lnaddress" suggested="1">
+                <podcast:valueRecipient name="Sovereign Feeds" address="steven@getalby.com" split="3" type="lnaddress" />
+                <podcast:valueRecipient name="To Setto Setto" address="setto@basspistol.com" split="97" type="lnaddress" />
+            </podcast:value>
+            <podcast:funding url="https://shop.basspistol.com/settoshi-tonami/">Support To Setto Setto</podcast:funding>
+            <podcast:socialInteract uri="https://v.basspistol.org/a/setto" protocol="activitypub" accountId="@setto@v.basspistol.org" accountUrl="https://v.basspistol.org/a/setto" />
+            <podcast:license url="">cc-by-nc-sa-4.0</podcast:license>
+            <itunes:subtitle>Endorsement Paradox</itunes:subtitle>
+            <link>https://shop.basspistol.com/bpist-s004/</link>
+            <itunes:keywords>ciphercloud, cybersoul, trap, hiphop, instrumental, beats</itunes:keywords>
+            <itunes:summary>&lt;p&gt;Everything hand made by 徒 Setto セット&lt;/p&gt;</itunes:summary>
+            <author>徒 Setto セット</author>
+            <itunes:author>徒 Setto セット</itunes:author>
+        </item>
+        <item>
+            <title>Vincent Van Basquiat</title>
+            <description>&lt;p&gt;Everything hand made by 徒 Setto セット&lt;/p&gt;</description>
+            <pubDate>Tue, 30 Dec 2025 10:12:53 GMT</pubDate>
+            <guid isPermaLink="false">91cc57dd-4e30-4f3d-a2d5-e629e8c4f672</guid>
+            <itunes:image href="https://shop.basspistol.com/bpist-s002/cover_800.jpg" />
+            <podcast:images srcset="https://shop.basspistol.com/bpist-s002/cover_800.jpg" />
+            <enclosure url="https://media.basspistol.com/setto.basspistol.com/2022-Settoshi%20Tonami-Vincent%20Van%20Basquiat.mp3" length="6482233" type="audio/mpeg"/>
+            <itunes:duration>222</itunes:duration>
+            <podcast:season>1</podcast:season>
+            <podcast:episode>2</podcast:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <podcast:person href="https://setto.basspistol.com" img="https://shop.basspistol.com/bpist-ep002/cover_1280.jpg" group="creative direction" role="producer">徒 Setto セット</podcast:person>
+            <podcast:value type="lightning" method="lnaddress" suggested="1">
+                <podcast:valueRecipient name="Sovereign Feeds" address="steven@getalby.com" split="3" type="lnaddress" />
+                <podcast:valueRecipient name="To Setto Setto" address="setto@basspistol.com" split="97" type="lnaddress" />
+            </podcast:value>
+            <podcast:funding url="https://shop.basspistol.com/settoshi-tonami/">Support To Setto Setto</podcast:funding>
+            <podcast:socialInteract uri="https://v.basspistol.org/a/setto" protocol="activitypub" accountId="@setto@v.basspistol.org" accountUrl="https://v.basspistol.org/a/setto" />
+            <podcast:license url="">cc-by-nc-sa-4.0</podcast:license>
+            <itunes:subtitle>Vincent Van Basquiat</itunes:subtitle>
+            <link>https://shop.basspistol.com/bpist-s002/</link>
+            <itunes:keywords>ciphercloud, cybersoul, trap, hiphop, instrumental, beats</itunes:keywords>
+            <itunes:summary>&lt;p&gt;Everything hand made by 徒 Setto セット&lt;/p&gt;</itunes:summary>
+            <author>徒 Setto セット</author>
+            <itunes:author>徒 Setto セット</itunes:author>
+        </item>
+        <item>
+            <title>Tu-Wang Twang</title>
+            <description>&lt;p&gt;Everything hand made by 徒 Setto セット&lt;/p&gt;</description>
+            <pubDate>Tue, 30 Dec 2025 10:15:50 GMT</pubDate>
+            <guid isPermaLink="false">d911d0bf-447e-48c4-b57d-88565b76256f</guid>
+            <itunes:image href="https://media.basspistol.com/setto.basspistol.com/2023-Settoshi%20Tonami-Tu-Wang%20Twang.png" />
+            <podcast:images srcset="https://media.basspistol.com/setto.basspistol.com/2023-Settoshi%20Tonami-Tu-Wang%20Twang.png" />
+            <enclosure url="https://media.basspistol.com/setto.basspistol.com/2023-Settoshi%20Tonami-Tu-Wang%20Twang.mp3" length="5555264" type="audio/mpeg"/>
+            <itunes:duration>195</itunes:duration>
+            <podcast:season>1</podcast:season>
+            <podcast:episode>3</podcast:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <podcast:person href="https://setto.basspistol.com" img="https://shop.basspistol.com/bpist-ep002/cover_1280.jpg" group="creative direction" role="producer">徒 Setto セット</podcast:person>
+            <podcast:value type="lightning" method="lnaddress" suggested="1">
+                <podcast:valueRecipient name="Sovereign Feeds" address="steven@getalby.com" split="3" type="lnaddress" />
+                <podcast:valueRecipient name="To Setto Setto" address="setto@basspistol.com" split="97" type="lnaddress" />
+            </podcast:value>
+            <podcast:funding url="https://shop.basspistol.com/settoshi-tonami/">Support To Setto Setto</podcast:funding>
+            <podcast:socialInteract uri="https://v.basspistol.org/a/setto" protocol="activitypub" accountId="@setto@v.basspistol.org" accountUrl="https://v.basspistol.org/a/setto" />
+            <podcast:license url="">cc-by-nc-sa-4.0</podcast:license>
+            <itunes:subtitle>Tu-Wang Twang</itunes:subtitle>
+            <link>https://shop.basspistol.com/bpist-s003/</link>
+            <itunes:keywords>ciphercloud, cybersoul, trap, hiphop, instrumental, beats</itunes:keywords>
+            <itunes:summary>&lt;p&gt;Everything hand made by 徒 Setto セット&lt;/p&gt;</itunes:summary>
+            <author>徒 Setto セット</author>
+            <itunes:author>徒 Setto セット</itunes:author>
+        </item>
+        <item>
+            <title>88 Miaumi</title>
+            <description>&lt;p&gt;Everything hand made by 徒 Setto セット&lt;/p&gt;</description>
+            <pubDate>Tue, 30 Dec 2025 10:19:02 GMT</pubDate>
+            <guid isPermaLink="false">74c3becf-4baa-4514-8ebf-01e8815730e1</guid>
+            <itunes:image href="https://media.basspistol.com/setto.basspistol.com/2025-To%20Setto%20Setto-88%20Miaumi.jpg" />
+            <podcast:images srcset="https://media.basspistol.com/setto.basspistol.com/2025-To%20Setto%20Setto-88%20Miaumi.jpg" />
+            <enclosure url="https://media.basspistol.com/setto.basspistol.com/2025-To%20Setto%20Setto-88%20Miaumi.mp3" length="5596032" type="audio/mpeg"/>
+            <itunes:duration>230</itunes:duration>
+            <podcast:season>1</podcast:season>
+            <podcast:episode>4</podcast:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <podcast:person href="https://setto.basspistol.com" img="https://shop.basspistol.com/bpist-ep002/cover_1280.jpg" group="creative direction" role="producer">徒 Setto セット</podcast:person>
+            <podcast:value type="lightning" method="lnaddress" suggested="1">
+                <podcast:valueRecipient name="Sovereign Feeds" address="steven@getalby.com" split="3" type="lnaddress" />
+                <podcast:valueRecipient name="To Setto Setto" address="setto@basspistol.com" split="97" type="lnaddress" />
+            </podcast:value>
+            <podcast:funding url="https://shop.basspistol.com/settoshi-tonami/">Support To Setto Setto</podcast:funding>
+            <podcast:socialInteract uri="https://v.basspistol.org/a/setto" protocol="activitypub" accountId="@setto@v.basspistol.org" accountUrl="https://v.basspistol.org/a/setto" />
+            <podcast:license url="">cc-by-nc-sa-4.0</podcast:license>
+            <itunes:subtitle>88 Miaumi</itunes:subtitle>
+            <link>https://shop.basspistol.com</link>
+            <itunes:keywords>ciphercloud, cybersoul, trap, hiphop, instrumental, beats</itunes:keywords>
+            <itunes:summary>&lt;p&gt;Everything hand made by 徒 Setto セット&lt;/p&gt;</itunes:summary>
+            <author>徒 Setto セット</author>
+            <itunes:author>徒 Setto セット</itunes:author>
+        </item>
+    </channel>
+</rss>
