@@ -5,9 +5,9 @@
   </a>
   <div class="nav-links">
     {{ with site.GetPage "blog" }}<a href="{{ .RelPermalink }}"{{ if eq $.page.RelPermalink .RelPermalink }} aria-current="page"{{ end }}>Weblog</a>{{ end }}
-    <a href="{{ site.Home.RelPermalink }}#music">Music</a>
+    <a href="{{ site.Home.RelPermalink }}#music">Trax</a>
     {{ with site.GetPage "playlists" }}<a href="{{ .RelPermalink }}"{{ if eq $.page.RelPermalink .RelPermalink }} aria-current="page"{{ end }}>Playlists</a>{{ end }}
-    <a href="{{ site.Home.RelPermalink }}#pictures">Photos</a>
-    <a href="{{ site.Home.RelPermalink }}#videos">Videos</a>
+    <a href="{{ site.Home.RelPermalink }}#pictures">Pix</a>
+    <a href="{{ site.Home.RelPermalink }}#videos">Vidz</a>
   </div>
 </nav>
