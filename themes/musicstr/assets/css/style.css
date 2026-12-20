@@ -191,8 +191,19 @@ h1 {
   line-height: 1.08;
   word-break: break-all;
   text-align: center;
-  color: rgb(255 243 192 / 36%);
-  -webkit-text-stroke: 1px rgb(255 243 192 / 65%);
+  letter-spacing: 0.045em;
+  --hero-ink: 12 13 14;
+  color: rgb(var(--hero-ink) / 36%);
+  -webkit-text-stroke: 0.035em rgb(var(--hero-ink) / 46%);
+  paint-order: stroke fill;
+}
+
+.main-header h1.glass-title {
+  color: transparent;
+  -webkit-text-stroke-color: transparent;
+  mask-size: 100% 100%;
+  backdrop-filter: blur(16px);
+  background: rgb(var(--hero-ink) / 24%);
 }
 
 .profile-row {

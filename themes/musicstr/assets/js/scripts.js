@@ -1169,6 +1169,49 @@ function initPlaylistPlayback() {
   playAll.addEventListener('click', () => openMusicLightbox(0, queue, playAll));
 }
 
+// Use the browser's line breaks and font runs to mask the moving backdrop.
+function maskHeroTitle(title) {
+  if (!CSS.supports('backdrop-filter', 'blur(1px)') || !CSS.supports('mask-image', 'url("")')) return;
+  title.classList.remove('glass-title');
+  title.style.removeProperty('mask-image');
+  const box = title.getBoundingClientRect();
+  if (!box.width || !box.height) return;
+
+  const canvas = document.createElement('canvas');
+  const scale = Math.min(window.devicePixelRatio, 2);
+  canvas.width = Math.ceil(box.width * scale);
+  canvas.height = Math.ceil(box.height * scale);
+  const ctx = canvas.getContext?.('2d');
+  if (!ctx || !('fontBoundingBoxAscent' in ctx.measureText('M'))) return;
+  ctx.scale(scale, scale);
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = parseFloat(getComputedStyle(title).webkitTextStrokeWidth);
+  const nodes = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  while (nodes.nextNode()) {
+    const node = nodes.currentNode;
+    const style = getComputedStyle(node.parentElement);
+    ctx.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+    let offset = 0;
+    for (const glyph of node.data) {
+      range.setStart(node, offset);
+      offset += glyph.length;
+      if (!glyph.trim()) continue;
+      range.setEnd(node, offset);
+      const rect = range.getBoundingClientRect();
+      const metrics = ctx.measureText(glyph);
+      const x = rect.left - box.left;
+      const y = rect.top - box.top + (rect.height + metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2;
+      ctx.strokeText(glyph, x, y);
+      ctx.fillText(glyph, x, y);
+    }
+  }
+  const mask = canvas.toDataURL();
+  if (!mask.startsWith('data:image/png')) return;
+  title.style.maskImage = 'url(' + mask + ')';
+  title.classList.add('glass-title');
+}
+
 function initHeroSlideshow(hero, pictures) {
   const slides = hero.querySelector('.hero-slides');
   const toggle = hero.querySelector('.hero-toggle');
@@ -1267,6 +1310,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
       }
       name.style.fontSize = low + 'px';
+      maskHeroTitle(name);
     };
     new ResizeObserver(fitName).observe(hero);
     document.fonts.ready.then(fitName);
