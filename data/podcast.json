@@ -1,0 +1,54 @@
+{
+  "publisher": {
+    "pubkey": "3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40",
+    "guid": "103cc025-e811-5182-b22a-daeef58a6073",
+    "filename": "setto-pubfeed.xml"
+  },
+  "releases": {
+    "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:darkweb-1765800968679": {
+      "guid": "575604d4-efdc-5aa1-a8bd-598798b65553",
+      "filename": "darkweb.xml",
+      "published": true,
+      "explicit": false,
+      "complete": true,
+      "license": "cc-by-nc-sa-4.0",
+      "date": "2025-12-27T14:06:50Z",
+      "funding": "https://shop.basspistol.com/bpist-ep002/",
+      "description": "As dystopian as the present might seem on-line, there is always room for the strange in the cypher. At the end of the tunnel through the flashy but controlled cyberspace we call the \"Internet\", there is a light of hope for the underground.\n\nMusic, lyrics, production mix and mastering by 徒 Setto セット\n\nCover art by Ritarn\n\nLicensed: CC-BY-SA-NC"
+    }
+  },
+  "tracks": {
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:swipe-1765800260815-0": {
+      "guid": "b285584f-b438-4876-94b7-90fdd725fd78",
+      "image": "https://media.basspistol.com/setto.basspistol.com/darkweb/1-swipe.jpeg",
+      "funding": "https://shop.basspistol.com/bpist-ep002/1/",
+      "url": "https://media.basspistol.com/setto.basspistol.com/darkweb/1-swipe.mp3",
+      "size": 4594520,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:darkweb-1765800261415-1": {
+      "guid": "0cf45d74-2d8e-41d7-9040-f91f5fca9bcc",
+      "image": "https://media.basspistol.com/setto.basspistol.com/darkweb/4-darkweb-instrumental-.jpeg",
+      "funding": "https://shop.basspistol.com/bpist-ep002/2/",
+      "url": "https://media.basspistol.com/setto.basspistol.com/darkweb/2-darkweb.mp3",
+      "size": 4659885,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:swipe-(instrumental)-1765800261815-2": {
+      "guid": "8b29b5b4-4c4d-45f2-bf25-309cf768e994",
+      "image": "https://media.basspistol.com/setto.basspistol.com/darkweb/1-swipe.jpeg",
+      "funding": "https://shop.basspistol.com/bpist-ep002/3/",
+      "url": "https://media.basspistol.com/setto.basspistol.com/darkweb/3-swipe-instrumental-.mp3",
+      "size": 4608961,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:darkweb-(instrumental)-1765800262198-3": {
+      "guid": "0146ddd0-04ae-44ee-8181-84bfbbe29f20",
+      "image": "https://media.basspistol.com/setto.basspistol.com/darkweb/4-darkweb-instrumental-.jpeg",
+      "funding": "https://shop.basspistol.com/bpist-ep002/4/",
+      "url": "https://media.basspistol.com/setto.basspistol.com/darkweb/4-darkweb-instrumental-.mp3",
+      "size": 4598447,
+      "mime": "audio/mpeg"
+    }
+  }
+}
