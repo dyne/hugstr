@@ -8,6 +8,11 @@
     {{- warnf "Skipping podcast feeds: no matching publisher profile" -}}
   {{- else -}}
     {{- $profile := transform.Unmarshal (index $profiles 0).content -}}
+    {{- $refs := hugo.Data.podcastrefs | default dict -}}
+    {{- if ne $refs.pubkey $key -}}
+      {{- warnf "Run scripts/podcast.sh to generate Nostr feed references" -}}
+      {{- $refs = dict -}}
+    {{- end -}}
     {{- $albums := slice -}}
     {{- $filenames := slice $publisher.filename -}}
     {{- $guids := slice $publisher.guid -}}
@@ -39,14 +44,21 @@
         {{- end -}}
         {{- $items = $items | append $item.guid -}}
       {{- end -}}
-      {{- $albums = $albums | append (dict "feed" $release "list" $list "link" $link) -}}
+      {{- $discussion := "" -}}
+      {{- with site.Params.nostrFrontend -}}
+        {{- $frontend := strings.TrimSuffix "/" . -}}
+        {{- with index ($refs.events | default dict) $list.id -}}
+          {{- $discussion = printf "%s/%s" $frontend . -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $albums = $albums | append (dict "discussion" $discussion "feed" $release "list" $list "link" $link) -}}
     {{- end -}}
     {{- $published := "" -}}
     {{- range (index $profiles 0).tags -}}
       {{- if and (ge (len .) 2) (eq (index . 0) "published_at") }}{{ $published = index . 1 }}{{ end -}}
     {{- end -}}
     {{- $funding := or site.Params.podcast.fundingurl (index (site.Params.podcast.fundingbypubkey | default dict) $key) -}}
-    {{- $ctx := dict "funding" $funding "payees" $registry.payees "published" $published "publisher" $publisher "profile" $profile "albums" $albums "tracks" $registry.tracks "settings" site.Params.podcast "base" ("podcast/" | absURL) "home" site.Home.Permalink -}}
+    {{- $ctx := dict "npub" $refs.npub "funding" $funding "payees" $registry.payees "published" $published "publisher" $publisher "profile" $profile "albums" $albums "tracks" $registry.tracks "settings" site.Params.podcast "base" ("podcast/" | absURL) "home" site.Home.Permalink -}}
     {{- $template := resources.Get "podcast.xml" -}}
     {{- range $album := $albums | append (dict "feed" $publisher) -}}
       {{- $path := printf "podcast/%s" $album.feed.filename -}}

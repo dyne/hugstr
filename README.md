@@ -43,7 +43,7 @@ Edit [hugo.toml](hugo.toml) before publishing.
 | `title`, `locale` | Set the site title and language. |
 | `[params]` | Update `sitename`, `description`, the header image and the four footer link names and URLs. |
 | `params.relay` | Set the relay displayed in the footer. The fetch script reads `RELAY` separately. |
-| `params.nostrFrontend` | Choose a frontend that supports `/notes/<event-id>` for track sharing. Set it to `""` to hide the button. Playlists use your own site’s URLs. |
+| `params.nostrFrontend` | Choose a frontend that supports `/<nevent>` for track sharing and playlist discussions. Set it to `""` to omit the discussion links and hide the track sharing button. |
 
 Keep `theme = "musicstr"`. To enable **Support me**, add a Lightning address to the `lud16` field of your Nostr profile and refresh the site. Hugo generates the QR code locally.
 
@@ -195,16 +195,41 @@ Edit the artist profile, playlists and songs on Nostr, then refresh the local
 events and rebuild Hugo. Kind 0 supplies the publisher name, biography, website
 and picture. Kind 34139 supplies the playlist title, description, cover and
 track order. Kind 36787 supplies each song’s title, artist, lyrics, artwork,
-audio URL, release date and license. A playlist’s `released` or `published_at`
-tag takes priority over a shared track date. Without either, differing track
-dates leave the album date unset.
+audio URL, release date and license. The album date uses the playlist’s
+`published_at`, then `released`, then the event timestamp. Without a publication
+tag, editing a playlist can change this date. Dates use GMT. Each album is
+season 1 and episodes follow playlist order starting at 1. Durations use
+`HH:MM:SS`.
+
+The fetcher uses nak to encode the public key from the fetched profile as an
+npub and each playlist event ID as an nevent. It saves these in the local
+`data/podcastrefs.json` cache. Run `scripts/podcast.sh` after updating event
+files manually. The publisher and albums expose the npub in `podcast:txt`.
+Albums and tracks share a `podcast:socialInteract` link to the current
+playlist event on `params.nostrFrontend`. Editing the playlist changes this
+discussion link while keeping the feed GUID.
 
 Set these options under the existing `[params.podcast]` in `hugo.toml`.
 
 ```toml
 fundingURL = ""
 license = "cc-by-nc-sa-4.0"
+email = ""
+location = ""
+personGroup = "creative direction"
+personRole = "producer"
+publisherGroup = "cast"
+publisherRole = "host"
+explicit = false
 ```
+
+The email address is public. It overrides the kind 0 `email` field for
+`managingEditor`, `itunes:owner` and RSS item authors. If both are blank,
+these tags are omitted. The profile’s `location` takes precedence over the
+configured location. The person settings apply to album credits and the
+publisher settings to the publisher feed. Both use the profile’s name,
+website and picture. A Nostr `content-warning` marks a track and its album
+explicit. A playlist warning applies to every track.
 
 The funding link appears on the publisher, albums and tracks. Use an empty
 string to fall back to the matching `fundingByPubkey` entry, if any. A track uses its own license, then the playlist license,

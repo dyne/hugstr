@@ -100,4 +100,20 @@ jq -e --slurpfile ids "$work/ids" --slurpfile payees "$work/payees" --slurpfile 
   (if ($payees | length) > 0 then .payees += ($payees | from_entries) else . end) |
   reduce $updates[] as $u (.; .tracks[$u.ref] += $u.fields)
 ' "$work/plan" > "$work/next"
+# NIP-19 references change when a playlist is edited. Keep them out of the GUID registry.
+npub=$(nak encode npub "$author")
+declared=${NPUB:-${PUBKEY:-}}
+if [[ $declared == npub1* && $declared != "$npub" ]]; then
+    fail "Configured npub does not match the cached kind 0 profile"
+fi
+jq -r --arg key "$author" '.[] | select(.kind == 34139 and .pubkey == $key) | .id' \
+    data/playlists/events.json > "$work/events"
+while IFS= read -r id; do
+    [[ $id =~ ^[0-9a-f]{64}$ ]] || fail "Invalid playlist event ID"
+    nevent=$(nak encode nevent "$id")
+    jq -cn --arg id "$id" --arg nevent "$nevent" '{key:$id,value:$nevent}'
+done < "$work/events" > "$work/nevents"
+jq -s --arg key "$author" --arg npub "$npub" \
+    '{pubkey:$key,npub:$npub,events:from_entries}' "$work/nevents" > "$work/refs"
 mv "$work/next" "$registry"
+mv "$work/refs" data/podcastrefs.json

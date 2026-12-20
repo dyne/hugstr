@@ -10,7 +10,9 @@
   {{- $metadata := newScratch -}} -}}
   {{- $tracks := slice -}}
   {{- range .tags -}}
-    {{- if ge (len .) 2 -}}
+    {{- if and (gt (len .) 0) (eq (index . 0) "content-warning") -}}
+      {{- $metadata.Set "explicit" true -}}
+    {{- else if ge (len .) 2 -}}
       {{- $value := index . 1 -}}
       {{- if eq (index . 0) "d" -}}{{- $d = $value -}}
       {{- else if eq (index . 0) "t" -}}{{- $tags = $tags | append $value -}}

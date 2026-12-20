@@ -7,6 +7,12 @@
 {{ end }}
 {{- end -}}
 {{- $author := or .profile.display_name .profile.name .publisher.pubkey -}}
+{{- $email := or .settings.email .profile.email -}}
+{{- $location := or .profile.location .settings.location -}}
+{{- $group := .settings.publishergroup -}}
+{{- $role := .settings.publisherrole -}}
+{{- $explicit := .settings.explicit | default false -}}
+{{- $albumExplicit := $explicit -}}
 {{- $title := $author -}}
 {{- $image := .profile.picture -}}
 {{- $link := or .profile.website .home -}}
@@ -17,22 +23,24 @@
 {{- $license := "" -}}
 {{- if .list -}}
   {{- $licenses := slice -}}
-  {{- $dates := slice -}}
+  {{- $group = .settings.persongroup -}}
+  {{- $role = .settings.personrole -}}
+  {{- $explicit = or .list.metadata.explicit $explicit -}}
+  {{- $albumExplicit = $explicit -}}
   {{- range .list.tracks -}}
     {{- $licenses = $licenses | append (partial "podcast/license.html" (or .license $.settings.license)) -}}
-    {{- $dates = $dates | append (.released | default "") -}}
+    {{- if .explicit }}{{ $albumExplicit = true }}{{ end -}}
   {{- end -}}
   {{- $license = partial "podcast/license.html" .list.metadata.license -}}
   {{- if and (not $license) (eq (len (uniq $licenses)) 1) }}{{ $license = index $licenses 0 }}{{ end -}}
-  {{- $published = or .list.metadata.released .list.metadata.published_at -}}
-  {{- if and (not $published) (eq (len (uniq $dates)) 1) }}{{ $published = index $dates 0 }}{{ end -}}
+  {{- $published = or .list.metadata.published_at .list.metadata.released (int .list.created_at) -}}
   {{- $medium = "music" -}}
   {{- $title = .list.name -}}
   {{- $image = or .list.image $image -}}
   {{- $link = .link -}}
   {{- $description = or .list.description $title -}}
 {{- end -}}
-{{- $date := "Mon, 02 Jan 2006 15:04:05 -0700" -}}
+{{- $date := "Mon, 02 Jan 2006 15:04:05 GMT" -}}
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:podcast="https://podcastindex.org/namespace/1.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
@@ -46,10 +54,18 @@
   <category>{{ or .settings.category "Music" | htmlEscape }}</category>
   <itunes:category text="{{ or .settings.category "Music" | htmlEscape }}"/>
   <podcast:guid>{{ .feed.guid }}</podcast:guid>
+  {{ with .npub }}<podcast:txt purpose="npub">{{ . | htmlEscape }}</podcast:txt>{{ end }}
+  {{ with $email }}
+  <managingEditor>{{ . | htmlEscape }} ({{ $author | htmlEscape }})</managingEditor>
+  <itunes:owner><itunes:name>{{ $author | htmlEscape }}</itunes:name><itunes:email>{{ . | htmlEscape }}</itunes:email></itunes:owner>
+  {{ end }}
+  <podcast:person{{ with .profile.website }} href="{{ . | htmlEscape }}"{{ end }}{{ with .profile.picture }} img="{{ . | htmlEscape }}"{{ end }}{{ with $group }} group="{{ . | htmlEscape }}"{{ end }}{{ with $role }} role="{{ . | htmlEscape }}"{{ end }}>{{ $author | htmlEscape }}</podcast:person>
+  {{ with $location }}<podcast:location>{{ . | htmlEscape }}</podcast:location>{{ end }}
+  <itunes:explicit>{{ $albumExplicit }}</itunes:explicit>
   <podcast:medium>{{ $medium }}</podcast:medium>
   <podcast:block>no</podcast:block>
   {{ partial "podcast/date.html" $published }}
-  <lastBuildDate>{{ time.Format $date now }}</lastBuildDate>
+  <lastBuildDate>{{ time.Format $date now.UTC }}</lastBuildDate>
   {{ with $image }}
   <itunes:image href="{{ . | htmlEscape }}"/>
   <image><url>{{ . | htmlEscape }}</url><title>{{ $title | htmlEscape }}</title><link>{{ $link | htmlEscape }}</link></image>
@@ -61,6 +77,7 @@
     <podcast:remoteItem medium="music" feedGuid="{{ .feed.guid }}" feedUrl="{{ $.base }}{{ .feed.filename }}"{{ with or .list.image }} feedImg="{{ . | htmlEscape }}"{{ end }}>{{ .list.name | htmlEscape }}</podcast:remoteItem>
     {{ end }}
   {{ else }}
+  {{ with .discussion }}<podcast:socialInteract protocol="nostr" uri="{{ . | htmlEscape }}"/>{{ end }}
   <podcast:publisher>
     <podcast:remoteItem medium="publisher" feedGuid="{{ .publisher.guid }}" feedUrl="{{ .base }}{{ .publisher.filename }}"/>
   </podcast:publisher>
@@ -73,11 +90,17 @@
       <guid isPermaLink="false">{{ $item.guid }}</guid>
       <link>{{ $.link | htmlEscape }}</link>
       <description>{{ or .content .title | htmlEscape }}</description>
+      {{ with or .summary .content .title }}<itunes:summary>{{ . | htmlEscape }}</itunes:summary>{{ end }}
+      {{ with or .subtitle .title }}<itunes:subtitle>{{ . | htmlEscape }}</itunes:subtitle>{{ end }}
+      {{ with $email }}<author>{{ . | htmlEscape }} ({{ or $track.artist $author | htmlEscape }})</author>{{ end }}
+      <itunes:explicit>{{ or .explicit $explicit }}</itunes:explicit>
+      {{ with $.discussion }}<podcast:socialInteract protocol="nostr" uri="{{ . | htmlEscape }}"/>{{ end }}
+      {{ with $location }}<podcast:location rel="creator">{{ . | htmlEscape }}</podcast:location>{{ end }}
       {{ partial "podcast/date.html" .released }}
       <itunes:author>{{ or .artist $author | htmlEscape }}</itunes:author>
       {{ with or .image $image }}<itunes:image href="{{ . | htmlEscape }}"/><podcast:images srcset="{{ . | htmlEscape }}"/>{{ end }}
       <enclosure url="{{ .url | htmlEscape }}" length="{{ int $item.size }}" type="{{ $item.mime | htmlEscape }}"/>
-      {{ with .duration }}<itunes:duration>{{ . | htmlEscape }}</itunes:duration>{{ end }}
+      {{ with .duration }}{{ partial "podcast/duration.html" . }}{{ end }}
       <podcast:season>1</podcast:season>
       <podcast:episode>{{ add $i 1 }}</podcast:episode>
       {{ with .tags }}<itunes:keywords>{{ delimit . ", " | htmlEscape }}</itunes:keywords>{{ end }}
