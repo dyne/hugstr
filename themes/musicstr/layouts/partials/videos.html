@@ -7,16 +7,10 @@
 
 <section id="videos" class="section">
     <h2>Vidz <span class="section-count">{{ len $allVideos }}</span></h2>
-    {{ if gt (len $allVideos) 1 }}
-        <div class="video-order" role="group" aria-label="Video order">
-            <button type="button" class="refresh-button" id="videoLatest" aria-controls="videoGrid" aria-pressed="true">Latest</button>
-            <button type="button" class="refresh-button" id="videoShuffle" aria-controls="videoGrid" aria-pressed="false">Shuffle</button>
-        </div>
-    {{ end }}
+    {{ $controls := dict "id" "video" "grid" "videoGrid" "label" "Video" }}
+    {{ partial "catalogue-order.html" $controls }}
     <div class="video-grid" id="videoGrid" data-nostr-frontend="{{ site.Params.nostrFrontend | default "" }}" data-poster="{{ "images/videoposter.png" | relURL }}"></div>
-    <div class="video-more">
-        <button type="button" class="refresh-button" id="videoMore" aria-controls="videoGrid" hidden>Show more</button>
-    </div>
+    {{ partial "catalogue-more.html" $controls }}
     <dialog id="videoLightbox" class="custom-lightbox video-lightbox" aria-label="Video player">
         <button id="videoClose" class="custom-lightbox-close" aria-label="Close video">✕</button>
         <button id="videoPrev" class="custom-lightbox-prev" aria-label="Previous video" aria-keyshortcuts="ArrowLeft">❮</button>

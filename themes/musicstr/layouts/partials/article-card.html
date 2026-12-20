@@ -1,0 +1,7 @@
+<article class="blog-card">
+  {{ partial "article-header.html" (dict "page" . "preview" true) }}
+  <div class="blog-content">
+    {{ partial "article-summary.html" . }}
+    <a class="read-more-link" href="{{ .RelPermalink }}" aria-label="Read More — {{ .Title }}">Read More</a>
+  </div>
+</article>

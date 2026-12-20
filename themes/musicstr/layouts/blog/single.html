@@ -1,15 +1,9 @@
 {{ define "main" }}
-<article class="section">
-  {{ with .Params.article_image }}
-  <img src="{{ partial "blossom.html" . }}" data-original-src="{{ . }}" alt="{{ $.Title }}" class="blog-header-image" loading="lazy">
-  {{ end }}
-  <h1>{{ .Title }}</h1>
-  <time class="blog-meta" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
-  {{ with .Description }}<p class="blog-description">{{ . }}</p>{{ end }}
-  <div class="blog-tags">
-    {{ range .Params.article_topics }}<span class="tag"><span>{{ . }}</span></span>{{ end }}
+<article class="blog-article" data-article-frontend="{{ site.Params.nostrFrontend | default "" }}">
+  {{ partial "article-header.html" (dict "page" . "preview" false) }}
+  <div class="section">
+    <div id="article-body" class="blog-full-content" tabindex="-1">{{ .Content }}</div>
+    <p><a href="{{ .Parent.RelPermalink }}">← Back to Weblog</a></p>
   </div>
-  <div class="blog-full-content">{{ .Content }}</div>
-  <p><a href="{{ site.Home.RelPermalink }}#blog">← Back to articles</a></p>
 </article>
 {{ end }}

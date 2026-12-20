@@ -4,7 +4,7 @@
     <span>{{ .displayName }}</span>
   </a>
   <div class="nav-links">
-    <a href="{{ site.Home.RelPermalink }}#blog">Now</a>
+    {{ with site.GetPage "blog" }}<a href="{{ .RelPermalink }}"{{ if eq $.page.RelPermalink .RelPermalink }} aria-current="page"{{ end }}>Weblog</a>{{ end }}
     <a href="{{ site.Home.RelPermalink }}#music">Music</a>
     {{ with site.GetPage "playlists" }}<a href="{{ .RelPermalink }}"{{ if eq $.page.RelPermalink .RelPermalink }} aria-current="page"{{ end }}>Playlists</a>{{ end }}
     <a href="{{ site.Home.RelPermalink }}#pictures">Photos</a>

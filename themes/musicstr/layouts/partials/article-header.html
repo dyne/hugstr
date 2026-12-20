@@ -1,0 +1,32 @@
+{{ $page := .page }}
+{{ $profile := partial "profile.html" (dict "Site" $page.Site "author" $page.Params.article_author) }}
+<header class="article-header">
+  {{ $cover := $page.Params.article_image }}
+  {{ if not .preview }}{{ $cover = $cover | default $profile.banner }}{{ end }}
+  {{ with $cover }}
+    <img src="{{ partial "blossom.html" . }}" data-original-src="{{ . }}" alt="" class="blog-header-image" {{ if $.preview }}loading="lazy"{{ else }}fetchpriority="high"{{ end }}>
+  {{ end }}
+  <div class="article-heading">
+    {{ if .preview }}
+      <h3><a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a></h3>
+    {{ else }}
+      <h1>{{ $page.Title }}</h1>
+    {{ end }}
+    <div class="article-byline">
+      {{ with $profile.picture }}<img src="{{ . }}" alt="" width="44" height="44">{{ end }}
+      <div>
+        <strong>{{ $profile.displayName }}</strong>
+        <time class="blog-meta" datetime="{{ $page.Date.Format "2006-01-02" }}">{{ $page.Date.Format "January 2, 2006" }}</time>
+      </div>
+    </div>
+    {{ if not .preview }}{{ partial "article-summary.html" $page }}{{ end }}
+  </div>
+  {{ if not .preview }}
+    <a class="article-scroll" href="#article-body">
+      Scroll to read
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v17m-7-7 7 7 7-7"/>
+      </svg>
+    </a>
+  {{ end }}
+</header>

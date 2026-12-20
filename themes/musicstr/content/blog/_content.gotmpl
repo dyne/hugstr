@@ -28,12 +28,13 @@
     {{- $seen.Set $path true -}}
     {{- $.AddPage (dict
       "path" $path
-      "url" (printf "/blog/%s/" $path)
+      "url" (printf "/weblog/%s/" $path)
+      "aliases" (slice (printf "/blog/%s/" $path))
       "title" $title
       "description" $summary
       "dates" (dict "date" (time.AsTime (int .created_at)))
       "content" (dict "mediaType" "text/markdown" "value" .content)
-      "params" (dict "article_address" $address "article_id" .id "article_image" $image "article_topics" $topics)
+      "params" (dict "article_author" .pubkey "article_address" $address "article_id" .id "article_image" $image "article_topics" $topics)
     ) -}}
   {{- end -}}
 {{- end -}}

@@ -1,0 +1,13 @@
+{{ with .Description }}<p class="blog-description">{{ . }}</p>{{ end }}
+{{ with .Params.article_topics }}
+  <div class="blog-tags">
+    {{ range . }}
+      {{ $tag := strings.TrimPrefix "#" . }}
+      {{ with site.Params.nostrFrontend }}
+        <a class="tag" href="{{ strings.TrimRight "/" . }}/search?t=notes&amp;q={{ printf "#%s" $tag | urlquery }}">{{ $tag }}</a>
+      {{ else }}
+        <span class="tag">{{ $tag }}</span>
+      {{ end }}
+    {{ end }}
+  </div>
+{{ end }}

@@ -219,11 +219,7 @@ function renderPlaylistSummary(queue) {
   }
 }
 
-function renderMusicTracks(queue, containerId, indexes = Array.from(queue.keys())) {
-  const container = document.getElementById(containerId);
-  if (!container) return;
-
-  container.replaceChildren();
+function appendMusicTracks(container, queue, indexes = Array.from(queue.keys())) {
   if (indexes.length === 0) {
     container.textContent = 'No playable tracks available.';
     return;
@@ -250,7 +246,7 @@ function renderMusicTracks(queue, containerId, indexes = Array.from(queue.keys()
     overlay.setAttribute('aria-hidden', 'true');
     addMusicElement(overlay, 'span', 'music-play-btn', '▶');
 
-    if (containerId === 'playlistTrackGrid') {
+    if (container === document.getElementById('playlistTrackGrid')) {
       addMusicElement(imageWrapper, 'span', 'track-position', '#' + String(index + 1).padStart(2, '0'));
     }
     if (track.duration > 0) {
@@ -306,90 +302,32 @@ function handleLyricsToggle(e) {
 // 4. PICTURES RENDERER
 // ============================================
 
-function renderRandomPictures(picturesData, containerId, randomize = false) {
-  const container = document.getElementById(containerId);
-  if (!container) return;
-
-  let allPictures = [];
-  let allEvents = [];
-
-  picturesData.forEach(event => {
-    const imetaTags = event.tags.filter(tag => tag[0] === 'imeta');
-
-    if (imetaTags.length > 0) {
-      let firstImage = null;
-
-      imetaTags.forEach(imetaTag => {
-        let imageUrl = '';
-        let alt = event.content || '';
-
-        imetaTag.forEach(item => {
-          if (typeof item === 'string') {
-            if (item.startsWith('url ')) imageUrl = item.replace('url ', '').trim();
-            if (item.startsWith('alt ')) alt = item.replace('alt ', '').trim();
-          }
-        });
-
-        if (imageUrl) {
-          const pictureData = {
-            url: imageUrl, alt,
-            created_at: event.created_at,
-            pubkey: event.pubkey,
-            event_id: event.id
-          };
-          allPictures.push(pictureData);
-          if (!firstImage) firstImage = pictureData;
-        }
-      });
-
-      if (firstImage) {
-        allEvents.push({
-          event_id: event.id,
-          created_at: event.created_at,
-          firstImage
-        });
-      }
-    } else {
-      let imageUrl = '', alt = event.content || '';
-      event.tags.forEach(tag => {
-        if (tag[0] === 'imeta') {
-          const imetaStr = tag[1];
-          const urlMatch = imetaStr.match(/url ([^\s]+)/);
-          if (urlMatch) imageUrl = urlMatch[1];
-          const altMatch = imetaStr.match(/alt ([^\s]+)/);
-          if (altMatch) alt = altMatch[1];
-        }
-      });
-      if (imageUrl) {
-        const pictureData = {
-          url: imageUrl, alt,
-          created_at: event.created_at,
-          pubkey: event.pubkey,
-          event_id: event.id
-        };
-        allPictures.push(pictureData);
-        allEvents.push({
-          event_id: event.id,
-          created_at: event.created_at,
-          firstImage: pictureData
-        });
-      }
+function normalizePictures(events) {
+  const pictures = [];
+  for (const event of events) {
+    for (const tag of event.tags || []) {
+      if (tag[0] !== 'imeta') continue;
+      const fields = tag.filter(value => typeof value === 'string');
+      const url = httpMediaURL(fields.find(value => value.startsWith('url '))?.slice(4));
+      if (!url) continue;
+      const alt = fields.find(value => value.startsWith('alt '))?.slice(4).trim();
+      pictures.push({url, alt: alt || event.content || '', created_at: event.created_at || 0});
     }
+  }
+  return pictures.sort((a, b) => b.created_at - a.created_at);
+}
+
+function initPhotoCatalogue(events) {
+  const grid = document.getElementById('photoGrid');
+  if (!grid) return;
+  initCatalogue('photo', grid, normalizePictures(events), 6, (batch, order) => {
+    allPicturesArray = order;
+    appendPictures(grid, batch);
   });
+}
 
-  allPicturesArray = allPictures;
-
-  const sortedEvents = [...allEvents].sort((a, b) => b.created_at - a.created_at);
-  const displayEvents = randomize
-    ? shuffleArray([...sortedEvents]).slice(0, 6)
-    : sortedEvents.slice(0, 6);
-
-  container.innerHTML = '';
-
-  displayEvents.forEach(event => {
-    const picture = event.firstImage;
-    if (!picture) return;
-
+function appendPictures(container, pictures) {
+  pictures.forEach(picture => {
     const item = document.createElement('div');
     item.className = 'photo-item';
 
@@ -485,6 +423,86 @@ function videoLink(label, href) {
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   return link;
+}
+
+function initArticles(root) {
+  root.querySelectorAll('[data-article-frontend]').forEach(linkArticleReferences);
+}
+
+function initWeblog() {
+  const older = document.getElementById('olderPosts');
+  if (!older || !('IntersectionObserver' in window)) return;
+  const grid = document.querySelector('#weblog .blog-grid');
+  const observer = new IntersectionObserver(async entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    const href = older.href;
+    older.textContent = 'Loading older posts…';
+    try {
+      const response = await fetch(href);
+      if (!response.ok) throw new Error('Archive request failed');
+      const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const cards = page.querySelectorAll('#weblog .blog-grid > .blog-card');
+      if (!cards.length) throw new Error('Missing archive cards');
+      initArticles(page);
+      grid.append(...cards);
+      const next = page.getElementById('olderPosts');
+      if (!next) {
+        older.parentElement.remove();
+        return;
+      }
+      older.href = new URL(next.getAttribute('href'), response.url).href;
+      observer.observe(older);
+    } catch {
+      // Keep the existing link usable for manual navigation on failure.
+    } finally {
+      older.textContent = 'Older posts →';
+    }
+  }, {rootMargin: '0px 0px 400px'});
+  observer.observe(older);
+}
+
+function articleReferenceURL(token, frontend) {
+  if (/^nostr:(?:npub1|nevent1)[a-z0-9]+$/i.test(token)) {
+    return frontend + '/' + token.slice(6);
+  }
+  if (token.startsWith('#')) return frontend + '/search?t=notes&q=' + encodeURIComponent(token);
+  return '';
+}
+
+function linkArticleReferences(section) {
+  const frontend = httpMediaURL(section.dataset.articleFrontend).replace(/\/+$/, '');
+  if (!frontend) return;
+  for (const body of section.querySelectorAll('.blog-full-content, .blog-description')) {
+    for (const link of body.querySelectorAll('a[href^="nostr:" i]')) {
+      const url = articleReferenceURL(link.getAttribute('href'), frontend);
+      if (url) link.href = url;
+    }
+
+    // Work on text nodes so Markdown markup, code and existing links stay intact.
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) {
+      if (!walker.currentNode.parentElement.closest('a, code, pre, kbd, samp, script, style')) {
+        nodes.push(walker.currentNode);
+      }
+    }
+    const tokens = /https?:\/\/[^\s<>]+|\bnostr:(?:npub1|nevent1)[a-z0-9]+|(?<![\p{L}\p{N}_/#])#[\p{L}\p{M}\p{N}_]+/giu;
+    for (const node of nodes) {
+      const parts = [];
+      let start = 0;
+      for (const match of node.data.matchAll(tokens)) {
+        const url = articleReferenceURL(match[0], frontend);
+        if (!url) continue;
+        const link = document.createElement('a');
+        link.href = url;
+        link.textContent = match[0];
+        parts.push(node.data.slice(start, match.index), link);
+        start = match.index + match[0].length;
+      }
+      if (parts.length) node.replaceWith(...parts, node.data.slice(start));
+    }
+  }
 }
 
 function videoCaption(caption, text, frontend) {
@@ -777,37 +795,11 @@ function initVideoLightbox(grid) {
 function initVideoCatalogue(events) {
   const grid = document.getElementById('videoGrid');
   if (!grid) return;
-  const latest = document.getElementById('videoLatest');
-  const shuffle = document.getElementById('videoShuffle');
-  const more = document.getElementById('videoMore');
   const newest = [...events].sort((a, b) => b.created_at - a.created_at).map(videoEntry);
   const open = initVideoLightbox(grid);
-  let order = newest;
-
-  function showNext() {
-    const start = grid.children.length;
-    appendVideoCards(grid, order.slice(start, start + 2), (clip, button) => open(order, clip, button));
-    more.hidden = grid.children.length >= order.length;
-    if (start) {
-      const first = grid.children[start];
-      first.tabIndex = -1;
-      first.focus({preventScroll: true});
-      first.scrollIntoView({block: 'start'});
-    }
-  }
-
-  function changeOrder(randomize) {
-    order = randomize ? shuffleArray(newest) : newest;
-    latest.setAttribute('aria-pressed', String(!randomize));
-    shuffle.setAttribute('aria-pressed', String(randomize));
-    grid.replaceChildren();
-    showNext();
-  }
-
-  latest?.addEventListener('click', () => changeOrder(false));
-  shuffle?.addEventListener('click', () => changeOrder(true));
-  more.addEventListener('click', showNext);
-  showNext();
+  initCatalogue('video', grid, newest, 2, (batch, order) => {
+    appendVideoCards(grid, batch, (clip, button) => open(order, clip, button));
+  });
 }
 
 function setVideoPoster(item, clip, fallback) {
@@ -1095,36 +1087,57 @@ function initMusicLightbox() {
 }
 
 // ============================================
-// 7. REFRESH / RANDOMIZE HELPERS
+// 7. HOMEPAGE CATALOGUES
 // ============================================
 
-function refreshMusic() {
-  if (window.allMusicData) {
-    const sample = shuffleArray(Array.from(musicCatalogue.keys())).slice(0, 3);
-    renderMusicTracks(musicCatalogue, 'musicGrid', sample);
+function initCatalogue(id, grid, newest, batchSize, appendBatch) {
+  const controls = document.getElementById(id + 'Order');
+  const latest = document.getElementById(id + 'Latest');
+  const shuffle = document.getElementById(id + 'Shuffle');
+  const more = document.getElementById(id + 'More');
+  let order = newest;
+  let shown = 0;
+
+  function showNext() {
+    const start = shown;
+    const batch = order.slice(start, start + batchSize);
+    appendBatch(batch, order);
+    shown += batch.length;
+    more.hidden = shown >= order.length;
+    if (start && batch.length) {
+      const first = grid.children[start];
+      first.tabIndex = -1;
+      first.focus({preventScroll: true});
+      first.scrollIntoView({block: 'start'});
+    }
   }
+
+  function changeOrder(randomize) {
+    order = randomize ? shuffleArray(newest) : newest;
+    shown = 0;
+    latest.setAttribute('aria-pressed', String(!randomize));
+    shuffle.setAttribute('aria-pressed', String(randomize));
+    grid.replaceChildren();
+    showNext();
+  }
+
+  controls.hidden = newest.length < 2;
+  latest.addEventListener('click', () => changeOrder(false));
+  shuffle.addEventListener('click', () => changeOrder(true));
+  more.addEventListener('click', showNext);
+  changeOrder(false);
 }
 
-function initPlaylistRandomizer() {
+function initPlaylistCatalogue() {
   const grid = document.getElementById('homePlaylistGrid');
   if (!grid) return;
-
-  // Retain every card and its sharing listener between draws.
-  const cards = Array.from(grid.children);
-  const button = document.getElementById('randomizePlaylists');
-  function refreshPlaylists() {
-    const sample = shuffleArray(cards).slice(0, 3);
-    grid.replaceChildren(...sample);
-    sample.forEach(card => { card.hidden = false; });
-  }
-
-  button.hidden = cards.length < 2;
-  button.addEventListener('click', refreshPlaylists);
-  refreshPlaylists();
-}
-
-function refreshPictures() {
-  if (window.allPicturesData) renderRandomPictures(window.allPicturesData, 'photoGrid', true);
+  // Reuse the date-sorted Hugo cards and their sharing listeners.
+  initCatalogue('playlist', grid, Array.from(grid.children), 3, batch => {
+    for (const card of batch) {
+      card.hidden = false;
+      grid.append(card);
+    }
+  });
 }
 
 function showShareFeedback(element, message = '✅ Copied!') {
@@ -1163,7 +1176,7 @@ function initPlaylistPlayback() {
   if (!grid) return;
   const queue = normalizePlaylistTracks(JSON.parse(grid.dataset.playlistTracks));
   renderPlaylistSummary(queue);
-  renderMusicTracks(queue, 'playlistTrackGrid');
+  appendMusicTracks(grid, queue);
   const playAll = document.getElementById('playlistPlayAll');
   playAll.hidden = queue.length === 0;
   playAll.addEventListener('click', () => openMusicLightbox(0, queue, playAll));
@@ -1254,7 +1267,7 @@ function initHeroSlideshow(hero, pictures) {
 
   function update() {
     clearInterval(timer);
-    timer = !paused && visible && !document.hidden ? setInterval(advance, 6000) : null;
+    timer = !paused && visible && !document.hidden ? setInterval(advance, 3000) : null;
     toggle.textContent = paused ? 'Play slideshow' : 'Pause slideshow';
   }
 
@@ -1288,11 +1301,13 @@ document.addEventListener('DOMContentLoaded', function() {
   new ResizeObserver(updateScrollPadding).observe(navigation);
 
   const hero = document.getElementById('top');
-  if (hero) {
+  if (hero || document.getElementById('article-body')) {
     const updateNavigation = () => navigation.classList.toggle('scrolled', window.scrollY > 0);
     updateNavigation();
     window.addEventListener('scroll', updateNavigation, { passive: true });
+  }
 
+  if (hero) {
     // Measure real line breaks, including mixed Latin and Japanese glyphs.
     const name = hero.querySelector('h1');
     const fitName = () => {
@@ -1316,34 +1331,28 @@ document.addEventListener('DOMContentLoaded', function() {
     document.fonts.ready.then(fitName);
   }
 
-  // --- Read more toggles ---
-  document.querySelectorAll('.read-more-toggle').forEach(button => {
-    button.addEventListener('click', function() {
-      const content = this.nextElementSibling;
-      if (content.style.display === 'none') {
-        content.style.display = 'block';
-        this.innerHTML = '<span>Read Less</span>';
-      } else {
-        content.style.display = 'none';
-        this.innerHTML = '<span>Read More</span>';
-      }
-    });
-  });
-
+  initArticles(document);
+  initWeblog();
   initPhotoLightbox();
   initPlaylistSharing();
   initPlaylistPlayback();
-  initPlaylistRandomizer();
+  initPlaylistCatalogue();
 
   // --- Initialize renderers ---
   if (window.allMusicData) {
     musicCatalogue = normalizeMusicCatalogue(window.allMusicData);
     const musicCount = document.getElementById('musicCount');
     if (musicCount) musicCount.textContent = musicCatalogue.length;
-    refreshMusic();
+    const grid = document.getElementById('musicGrid');
+    if (grid) {
+      // Shuffle the cards without changing the full playback queue.
+      initCatalogue('music', grid, Array.from(musicCatalogue.keys()), 3, indexes => {
+        appendMusicTracks(grid, musicCatalogue, indexes);
+      });
+    }
   }
   if (window.allPicturesData && window.allPicturesData.length > 0) {
-    renderRandomPictures(window.allPicturesData, 'photoGrid', false);
+    initPhotoCatalogue(window.allPicturesData);
     const photoCount = document.getElementById('photoCount');
     if (photoCount) photoCount.textContent = allPicturesArray.length;
     if (hero) initHeroSlideshow(hero, allPicturesArray);

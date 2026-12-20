@@ -105,6 +105,10 @@ Hugo recognizes media URLs whose filename starts with a 64-character SHA-256 has
 
 If a file fails to load, the browser tries the remaining servers in order. Gallery photos, slideshow photos, blog covers and embedded Markdown images also retain their original URL. If that URL is outside the list, the browser tries it immediately after the preferred server. Static link previews use the first URL only.
 
+## Weblog URLs
+
+Each post under `/weblog/` uses the SHA-256 hash of its Nostr address, `30023:<author pubkey>:<d tag>`. Editing the title or body changes the event ID but preserves the URL as long as the address stays the same. Old `/blog/` links redirect to `/weblog/`.
+
 ## Build and publish
 
 Run `hugo` from the repository root to generate the site in `public/`. Publish the **contents** of that directory with your preferred static host. Use a clean output directory for release builds so pages removed from the source don’t linger on the published site.

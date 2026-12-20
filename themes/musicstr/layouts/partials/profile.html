@@ -1,9 +1,21 @@
 {{ $profile := dict "display_name" "" "name" "" "picture" "" "banner" "" "about" "" }}
 {{ $links := slice }}
+{{ $author := "" }}
+{{ if reflect.IsMap . }}{{ $author = .author | default "" }}{{ end }}
 {{ range hugo.Data.profile }}
   {{ range . }}
+    {{ if and $author .pubkey (ne .pubkey $author) }}{{ continue }}{{ end }}
     {{ with .content }}
       {{ with (try (transform.Unmarshal .)).Value }}
+        {{ if reflect.IsMap . }}
+          {{ $metadata := . }}
+          {{ range slice "display_name" "name" "picture" }}
+            {{ $key := . }}
+            {{ with index $metadata $key }}
+              {{ $profile = merge $profile (dict $key (partial "blossom.html" .)) }}
+            {{ end }}
+          {{ end }}
+        {{ end }}
         {{ if and (reflect.IsMap .) (reflect.IsSlice .fields) }}
           {{ range .fields }}
             {{ if and (reflect.IsSlice .) (ge (len .) 2) }}
@@ -31,5 +43,5 @@
     {{ end }}
   {{ end }}
 {{ end }}
-{{ $displayName := $profile.display_name | default $profile.name | default .Site.Title }}
+{{ $displayName := $profile.display_name | default $profile.name | default $author | default .Site.Title }}
 {{ return (merge $profile (dict "displayName" $displayName "links" $links)) }}
