@@ -8,21 +8,24 @@
     "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:darkweb-1765800968679": {
       "guid": "575604d4-efdc-5aa1-a8bd-598798b65553",
       "filename": "darkweb.xml",
-      "published": true
-    },
-    "legacy:89faae20-abcd-5f1f-8300-7cfd03d0f00d": {
-      "guid": "89faae20-abcd-5f1f-8300-7cfd03d0f00d",
-      "filename": "littlebug-ep.xml",
-      "published": false,
-      "tracks": [
-        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1768218717100-9yyirjx",
-        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1768218717500-06vv84q"
+      "published": true,
+      "members": [
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:darkweb-(instrumental)-1765800262198-3",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:darkweb-1765800261415-1",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:swipe-(instrumental)-1765800261815-2",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:swipe-1765800260815-0"
       ]
     },
     "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:cannelloni-1767097197637": {
       "guid": "c9de4288-73ae-577e-a890-d5b306155ead",
       "filename": "cannelloni.xml",
-      "published": true
+      "published": true,
+      "members": [
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1767010361983-08tngfc",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1767090871593-8rbh3yv",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1767090873827-5wylbdk",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1767090874227-nsbtlgz"
+      ]
     },
     "legacy:67d28ca5-280e-5071-9b86-665a25cd36f6": {
       "guid": "67d28ca5-280e-5071-9b86-665a25cd36f6",
@@ -35,51 +38,142 @@
     "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:unmet-dependencies-1767019268295": {
       "guid": "fcf75475-d752-5a31-9b5e-bdde6472ead9",
       "filename": "unmetdependencies.xml",
-      "published": true
-    },
-    "legacy:5de3c93e-b918-5aea-8c78-6cad01bfea00": {
-      "guid": "5de3c93e-b918-5aea-8c78-6cad01bfea00",
-      "filename": "satoshi-mon-ami.xml",
-      "published": false,
-      "tracks": [
-        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:k'as-tu-fait-de-nous?-1766867811499-0",
-        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:rêve-de-toi-1766867813782-1"
+      "published": true,
+      "members": [
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1767018942272-x5uwirw",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1767018942905-rim57vx"
       ]
     },
     "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:acid-alert-1765801046831": {
       "filename": "acid-alert.xml",
       "published": true,
-      "guid": "eef0eef1-8c1d-55c0-8064-e80550806f24"
+      "guid": "eef0eef1-8c1d-55c0-8064-e80550806f24",
+      "members": [
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:acid-alert-1765799903158-0",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:acid-bench-1765799903558-1",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:acid-ocean-1765799903908-2",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:chasing-devils-out-of-space-1765799904291-3"
+      ]
     },
     "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:house-of-set-1765800839810": {
       "filename": "house-of-set.xml",
       "published": true,
-      "guid": "6ab1e4f3-43c8-5661-80ae-687d9fc49268"
+      "guid": "6ab1e4f3-43c8-5661-80ae-687d9fc49268",
+      "members": [
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:-saint-fragle-day-1765800669340-7",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:acid-forest-1765800668290-4",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:ask-me-1765800668573-5",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:everyday-is-a-life-1765800667490-1",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:mossos-de-chicago-1765800667757-2",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:quasi-lucid-1765800668023-3",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:subway-1765800665973-0",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:transcend-hip-hop-1765800669057-6"
+      ]
     },
     "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:internet-ven-1767276183783": {
       "filename": "internet-ven.xml",
       "published": true,
-      "guid": "83a4d300-1e26-5cdb-846d-632736c2b000"
+      "guid": "83a4d300-1e26-5cdb-846d-632736c2b000",
+      "members": [
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1767275905577-7z4jjk3",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1767275905994-jfc5fl0"
+      ]
     },
     "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:psykedelisk-pop-1766831432788": {
       "filename": "psykedelisk-pop.xml",
       "published": true,
-      "guid": "78704c0e-1912-5315-994c-c9b4e07665c7"
+      "guid": "78704c0e-1912-5315-994c-c9b4e07665c7",
+      "members": [
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1766831172283-bx41f72",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1766831175466-lprjgad",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1766831175850-51wi506",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1766831176233-mcab0f7",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1766831176616-oy9brzk",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1766831176983-phdn0me",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1766831177383-dl0ejba",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1766831177833-higu4ko",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1766831178216-6b8yfcl",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1766831178583-b6fnhf8"
+      ]
     },
     "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:the-lonely-hearts-club-techno-band-1766774820456": {
       "filename": "the-lonely-hearts-club-techno-band.xml",
       "published": true,
-      "guid": "ba9ca781-d392-50d0-bad8-811bc45db5c9"
+      "guid": "ba9ca781-d392-50d0-bad8-811bc45db5c9",
+      "members": [
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:birthday-voltures-1766774385881-1",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:bizarfeeling-1766774386347-7",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:enfermo-1766774386264-6",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:fuck-dishit-1766774382397-0",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:love-de-ma-life-1766774386047-3",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:para-las-chicas-1766774386131-4",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:weed-buddy-1766774386197-5",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:ya-eyes-1766774385964-2"
+      ]
     },
     "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:the-sakrecoer-singles-1773165651170": {
       "filename": "the-sakrecoer-singles.xml",
       "published": true,
-      "guid": "8277d94d-8d9a-5b3b-930b-08288bd405e9"
+      "guid": "8277d94d-8d9a-5b3b-930b-08288bd405e9",
+      "members": [
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1773164648183-texlbsb",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1773164648633-9qol766",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1773164649050-yiap2kw",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1773164649433-2p0fysw",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1773164649767-605ethz",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1773164650100-gbmdip3",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:track-8b1q4wmw3",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:track-p2l7hqs2d"
+      ]
     },
     "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:waiting-game-1768219004606": {
       "filename": "waiting-game.xml",
       "published": true,
-      "guid": "650bd247-a873-51b1-b6fe-99aff1dde10d"
+      "guid": "650bd247-a873-51b1-b6fe-99aff1dde10d",
+      "members": [
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:-getting-to-the-club-1765734222794-7",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:-syndrom-99-1765734228544-22",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:avide-du-tempo-1765734227061-19",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:battlezoo-1765734225894-16",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:blackmail-1765734215044-1",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:cafard-du-sonar-1765734200927-0",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:contemple-le-temps-1765734227444-20",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:dance-of-life-1765734221461-2",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:dumb-bum-1765734221744-3",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:feeling-4-u-1765734221994-4",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:fly-1765734222228-5",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:fragle-mudge-1765734223044-8",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:fresh-root-1765734222494-6",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:mes-sentiments-pour-toi-1765734224028-11",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:now-future-1765734223278-9",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:petit-coeur-1765734223661-10",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:reset-the-dance-1765734224378-12",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:secrets-1765734225028-14",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:siii-pola-1765734224728-13",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:sueka-de-puta-1765734225544-15",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:supernova-1765734228078-21",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:un-barcelones-en-carib-malmö-1765734229228-23",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:waiting-game-1765734226244-17",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:where-is-your-antenna-1765734226611-18"
+      ]
+    },
+    "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:181d954f": {
+      "guid": "89faae20-abcd-5f1f-8300-7cfd03d0f00d",
+      "filename": "littlebug-ep.xml",
+      "published": true,
+      "members": [
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1768218717100-9yyirjx",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1768218717500-06vv84q"
+      ]
+    },
+    "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:6fcb16e1": {
+      "guid": "5de3c93e-b918-5aea-8c78-6cad01bfea00",
+      "filename": "satoshi-mon-ami.xml",
+      "published": true,
+      "members": [
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:k'as-tu-fait-de-nous?-1766867811499-0",
+        "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:rêve-de-toi-1766867813782-1"
+      ]
     }
   },
   "tracks": {

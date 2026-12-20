@@ -137,8 +137,19 @@ Use separate checkouts for different artists because the other event caches
 share one directory.
 
 A fresh site gets `/podcast/publisher.xml` and album filenames derived from
-playlist d tags. Keep your registry
-between builds to preserve identities, including any disambiguated filenames.
+playlist titles. For example, “Satoshi mon ami” becomes `satoshi-mon-ami.xml`.
+If the name is taken, the helper adds `-2`, `-3` and so on. If no ASCII letters
+or digits remain, it uses the first 12 characters of the event ID. Keep your
+registry between builds. Changing the title does not rename a registered feed.
+
+The helper saves the last known track addresses in `members` for identity
+matching only. Playback order always comes from Nostr. If a playlist disappears
+and a new d tag has exactly the same tracks, the helper transfers the old
+filename, GUID and publication setting when the match is unique on both sides.
+An existing registration takes priority. Older registries without `members`
+need one refresh with the original playlist present to record membership.
+For an already registered replacement or an ambiguous match, use the
+[manual migration steps](#existing-feeds-and-migration).
 The homepage and playlist pages advertise their feeds. Empty playlists and
 those marked `public=false` are skipped. To opt out a single release, set its
 `published` field to `false` in the registry.

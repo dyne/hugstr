@@ -25,28 +25,46 @@ if $address != "" then
     .releases[$address] = {filename:$filename,guid:$guid,published:true}
   end
 else . end |
-# Discover the publisher's playlists. Match migrations only by complete membership.
-[$lists | keys[] | select(startswith("34139:" + $author + ":")) |
+# Only choose a filename on first registration. Mirror Hugo's ASCII playlist slug.
+def new_filename($key):
+  ([$lists[$key][] | select(.[0]=="title") | .[1]] | last // "" |
+    gsub("[^a-zA-Z0-9]+";"-") | ascii_downcase | .[:100] | gsub("^-|-$";"")) as $title |
+  (if $title != "" then $title else
+    ([$events[0][] | select(.kind == 34139 and .pubkey == $author) |
+       select(any(.tags[]; .[0]=="d" and "34139:\($author):\(.[1])" == $key))]
+     | max_by(.created_at).id[:12])
+   end) as $slug |
+  [.publisher.filename, .releases[].filename] as $taken |
+  first(range(1; ($taken | length)+2) |
+    (if .==1 then $slug else "\($slug)-\(.)" end) + ".xml" |
+    . as $file | select($taken | index($file) | not));
+
+# Compare complete address sets independently of playback order. A private or
+# empty playlist still exists, so never transfer its identity to another one.
+("34139:" + $author + ":") as $prefix |
+[$lists | keys[] | select(startswith($prefix)) |
   select(($lists[.] | any(.[0]=="public" and .[1]=="false")) | not) |
   select((refs(.) | length) > 0)] as $active |
+[.releases | to_entries[] |
+  select((.key | startswith("legacy:")) or
+         ((.key | startswith($prefix)) and $lists[.key] == null)) |
+  {key, members:((.value.members // .value.tracks // []) | sort)}] as $missing |
 reduce $active[] as $key (.;
-  if .releases[$key] then .
-  else
-    (refs($key) | sort) as $members |
-    [.releases | to_entries[] | select(.key | startswith("legacy:")) |
-      select((.value.tracks | sort) == $members)] as $matches |
-    if ($matches | length) == 1 and ([$active[] | select((refs(.) | sort) == $members)] | length) == 1 then
-      .releases[$key] = ($matches[0].value | del(.tracks) | .published = true) |
-      del(.releases[$matches[0].key])
-    else
-      ($key | split(":")[2:] | join("-") | ascii_downcase | sub("-[0-9]{13}$";"") |
-        gsub("[^a-z0-9]+";"-") | gsub("^-|-$";"") | .[:100] | if length==0 then "playlist" else . end) as $slug |
-      [.publisher.filename, .releases[].filename] as $taken |
-      (first(range(1; ($taken | length)+2) | (if .==1 then $slug else "\($slug)-\(.)" end) + ".xml" |
-        . as $file | select($taken | index($file) | not))) as $file |
-      .releases[$key] = {filename:$file,published:true}
-    end
-  end) |
+  (refs($key) | sort) as $members |
+  (if .releases[$key] then .
+   else
+     [$missing[] | select(.members == $members) | .key] as $matches |
+     if ($matches | length) == 1 and
+        ([$active[] | select((refs(.) | sort) == $members)] | length) == 1 then
+       $matches[0] as $old |
+       .releases[$key] = (.releases[$old] |
+         if ($old | startswith("legacy:")) then del(.tracks) | .published = true else . end) |
+       del(.releases[$old])
+     else
+       .releases[$key] = {filename:new_filename($key),published:true}
+     end
+   end) |
+  .releases[$key].members = $members) |
 [.publisher, .releases[]] as $feeds |
 if ($feeds | group_by(.filename) + (map(select(.guid)) | group_by(.guid)) | any(length > 1)) then
   error("Duplicate feed filename or GUID")
