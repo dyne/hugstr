@@ -21,4 +21,5 @@
       </ul>
     {{ end }}
   </div>
+  {{ with hugo.Data.notes.notes }}{{ partial "meanwhile.html" . }}{{ end }}
 </section>

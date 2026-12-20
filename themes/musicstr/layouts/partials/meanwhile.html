@@ -1,0 +1,32 @@
+<aside class="meanwhile" aria-label="Recent Nostr notes" data-frontend="{{ site.Params.nostrFrontend }}">
+  <div class="note-heading">
+    <h2>Meanwhile...</h2>
+    {{ if gt (len .) 1 }}
+      <div hidden>
+        <button type="button" data-step="-1" aria-label="Previous note">←</button>
+        <button type="button" data-step="1" aria-label="Next note">→</button>
+      </div>
+    {{ end }}
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    {{ range $i, $note := . }}
+      {{ $date := time.AsTime (int .created_at) }}
+      {{ $text := .content }}
+      <article data-id="{{ .id }}" {{ if $i }}hidden{{ end }}>
+        {{ range findRE `(?i)https?://[^\s<>"']+\.(jpe?g|png|gif|webp|avif|mp3|ogg|wav|flac|m4a|mp4|webm|mov)\b([?#][^\s<>"']*)?` .content 1 }}
+          {{ $text = replace $text . "" }}
+          {{ $src := partial "blossom.html" . }}
+          {{ if findRE `(?i)\.(mp3|ogg|wav|flac|m4a)\b` . }}
+            <audio controls preload="none" src="{{ $src }}" data-original-src="{{ . }}"></audio>
+          {{ else if findRE `(?i)\.(mp4|webm|mov)\b` . }}
+            <video controls playsinline preload="none" src="{{ $src }}" data-original-src="{{ . }}"></video>
+          {{ else }}
+            <a href="{{ . }}"><img loading="lazy" src="{{ $src }}" data-original-src="{{ . }}" alt="View attached image"></a>
+          {{ end }}
+        {{ end }}
+        <p>{{ strings.TrimSpace $text }}</p>
+        <time datetime="{{ $date.Format "2006-01-02" }}">{{ $date.Format "Jan 2, 2006" }}</time>
+      </article>
+    {{ end }}
+  </div>
+</aside>

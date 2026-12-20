@@ -534,14 +534,17 @@ function nostrReferenceParts(text, frontend, compact = false) {
   return parts;
 }
 
-function videoCaption(caption, text, frontend) {
-  const tokens = /https?:\/\/[^\s<>"']+|nostr:(?:npub1|nprofile1)[a-z0-9]+|#[\p{L}\p{N}_]+/gu;
+function renderCaption(caption, text, frontend) {
+  const tokens = /https?:\/\/[^\s<>"']+|nostr:(?:npub1|nprofile1|nevent1)[a-z0-9]+|#[\p{L}\p{N}_]+/gu;
   let start = 0;
   for (const match of text.matchAll(tokens)) {
     const token = match[0].replace(/[.,!?;:)]+$/, '');
     let label = token;
     let href = httpMediaURL(token);
-    if (frontend && token.startsWith('nostr:')) {
+    if (frontend && token.startsWith('nostr:nevent1')) {
+      href = articleReferenceURL(token, frontend);
+      label = 'Quoted note ↗';
+    } else if (frontend && token.startsWith('nostr:')) {
       const key = token.slice(6);
       href = frontend + '/users/' + key;
       label = '@' + key.slice(0, 10) + '…' + key.slice(-5);
@@ -850,7 +853,7 @@ function videoInfo(clip, container, inDialog = false) {
   const caption = document.createElement('p');
   caption.className = 'video-caption';
   if (inDialog) caption.id = 'videoCaption';
-  videoCaption(caption, clip.caption, frontend);
+  renderCaption(caption, clip.caption, frontend);
   const meta = document.createElement('div');
   meta.className = 'video-meta';
 
@@ -1399,3 +1402,45 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 console.log('✅ Site initialized successfully!');
+
+// Keep the first note readable without JavaScript.
+function initMeanwhile(panel) {
+  const notes = panel.querySelectorAll('article');
+  const frontend = httpMediaURL(panel.dataset.frontend).replace(/\/+$/, '');
+  for (const note of notes) {
+    const body = note.querySelector('p');
+    const text = body.textContent;
+    body.replaceChildren();
+    renderCaption(body, text, frontend);
+    const id = encodeNevent(note.dataset.id);
+    if (frontend && id) {
+      const date = note.querySelector('time');
+      const link = videoLink('', frontend + '/' + id);
+      date.replaceWith(link);
+      link.append(date, ' ↗');
+    }
+    const media = note.querySelector('audio, video');
+    if (media) {
+      const mirrors = new Set([media.dataset.originalSrc, ...(window.blossomAlternates?.(media.src) || [])]);
+      mirrors.delete(media.src);
+      const urls = mirrors.values();
+      media.addEventListener('error', () => {
+        const next = urls.next();
+        if (!next.done) media.src = next.value;
+      });
+    }
+  }
+
+  let current = 0;
+  for (const button of panel.querySelectorAll('button[data-step]')) {
+    button.parentElement.hidden = false;
+    button.addEventListener('click', () => {
+      notes[current].querySelector('audio, video')?.pause();
+      notes[current].hidden = true;
+      current = (current + Number(button.dataset.step) + notes.length) % notes.length;
+      notes[current].hidden = false;
+    });
+  }
+}
+
+document.querySelectorAll('.meanwhile').forEach(initMeanwhile);

@@ -53,11 +53,12 @@ The frontend must support `/notes/<event-id>` links. Leave the setting empty to 
 
 ## Refresh content
 
-Run `./scripts/fetch-and-convert.sh` whenever you want to pick up changes. It requests all six event kinds over one relay connection and saves each kind separately.
+Run `./scripts/fetch-and-convert.sh` whenever you want to pick up changes. It requests the latest 20 kind 1 events separately so the limit does not affect the catalogue. Meanwhile... shows standalone notes newest first, including quotes. Replies are filtered out after the limit. The panel disappears if none qualify.
 
 | Content | Nostr kind | File under `data/` |
 | --- | ---: | --- |
 | Profile | 0 | `profile/profile.json` |
+| Standalone notes | 1 | `notes/notes.json` |
 | Photos | 20 | `pictures/photos.json` |
 | Videos | 22 | `videos/videos.json` |
 | Articles | 30023 | `longform/blog.json` |

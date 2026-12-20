@@ -2972,3 +2972,74 @@ body:has(.custom-lightbox[open], .music-lightbox[open]) {
     transition-duration: 0.01ms !important;
   }
 }
+
+.profile-row:has(.meanwhile) {
+  display: grid;
+  gap: 2rem 6vw;
+  justify-content: center;
+}
+
+@media (min-width: 52rem) {
+  .profile-row:has(.meanwhile) {
+    grid-template-columns: minmax(0, 40rem) minmax(0, 26rem);
+    align-items: start;
+  }
+}
+
+.meanwhile {
+  width: min(100%, 26rem);
+  min-width: 0;
+  margin-inline: auto;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+
+.note-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: .6rem;
+}
+
+.note-heading h2 {
+  font: normal 2rem/1 'Jacquard 12', var(--font-body);
+  color: var(--text-primary);
+}
+
+.note-heading button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  font-size: 1.35rem;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.meanwhile p {
+  white-space: pre-line;
+  margin-bottom: .6rem;
+}
+
+.meanwhile a {
+  color: inherit;
+  text-underline-offset: .15em;
+}
+
+.meanwhile time {
+  font-size: .95rem;
+}
+
+.meanwhile :is(a, button):is(:hover, :focus-visible) {
+  color: var(--accent-yellow);
+}
+
+.meanwhile :is(img, audio, video) {
+  display: block;
+  max-width: 100%;
+  max-height: 9rem;
+  margin-bottom: .65rem;
+  object-fit: contain;
+}
