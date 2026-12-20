@@ -113,6 +113,57 @@ If a playlist disappears from the catalogue, Hugo omits its feed and publisher
 reference. Deploy a clean build and remove stale XML from the host. A failed
 Nostr fetch can leave the prior catalogue in place.
 
+### Using `scripts/podcast.sh`
+
+Run the helper from the repository root. It reads the local kind 0 profile,
+playlists and tracks, updates `data/podcasts/<hex-pubkey>.json` and regenerates
+`data/podcastrefs.json`. Run Hugo afterward to write the XML. To fetch new
+Nostr posts or playlist edits, use `./scripts/fetch-and-convert.sh` first.
+It normally runs the helper for you.
+
+| Command | When to use it |
+| --- | --- |
+| `./scripts/podcast.sh` | Discover playlists and fill missing metadata from an existing local catalogue. Reuse cached audio headers for unchanged URLs. |
+| `./scripts/podcast.sh --refresh` | Recheck audio sizes, MIME types and collaborator Lightning addresses for published tracks, even when URLs are unchanged. Existing GUIDs and filenames stay the same. |
+| `./scripts/podcast.sh --add PLAYLIST_D FILE.xml` | Choose a filename for an unregistered playlist. This generates a new feed GUID. |
+| `./scripts/podcast.sh --bind PLAYLIST_D FILE.xml` | Attach an unregistered playlist to an existing migration reservation by its stored filename. This preserves the reserved GUID and enables publication. |
+
+After replacing an MP3 at the same URL, refresh the cache and rebuild.
+
+```sh
+./scripts/podcast.sh --refresh && hugo
+```
+
+For `--add` and `--bind`, use the exact playlist `d` tag. This command lists titles and
+identifiers from the local cache.
+
+```sh
+jq -r '.[] | select(.kind == 34139) | [.tags[] | select(.[0] == "title" or .[0] == "d")] | map({key: .[0], value: .[1]}) | from_entries | [.title, .d] | @tsv' data/playlists/events.json
+```
+
+Choose **one** of the following examples. Replace the identifier and filename
+with your own values. You can combine either command with `--refresh`.
+
+```sh
+# New release with a custom filename
+./scripts/podcast.sh --add 'my-album-1765800968679' my-album.xml
+
+# Existing feed with a matching legacy reservation
+./scripts/podcast.sh --bind 'my-album-1765800968679' original-album.xml
+```
+
+Both commands require a playlist already present in the local event cache.
+Use a filename beginning with a lowercase letter or digit, followed by
+lowercase letters, digits, hyphens or underscores and ending in `.xml`.
+For `--bind`, the track addresses must match the reservation exactly, in any
+order. The filename identifies a registry entry. The script never reads an
+XML file from that path.
+
+**Already registered?** The normal fetch may have discovered your playlist
+already. Both commands then return `Playlist already registered`. Keep the
+entry and follow [the migration steps](#existing-feeds-and-migration) to
+transfer existing IDs before deployment.
+
 ### Existing feeds and migration
 
 Skip this section if you’re starting from scratch. Migration preserves the
@@ -124,9 +175,8 @@ are unnecessary once you have recorded the identities.
    `podcast:guid`, feed URL and filename, plus each item’s `guid` and enclosure
    URL. Set the production `baseURL` in `hugo.toml`. Keep the old feeds live
    while you prepare the new site.
-2. Run `./scripts/fetch-and-convert.sh` locally. For a different artist, start
-   with a fresh data directory after backing up the example registry. The
-   fetcher creates a registry for the kind 0 public key. Wait to deploy until
+2. Run `./scripts/fetch-and-convert.sh` locally. The fetcher creates a
+   registry for the kind 0 public key. Leave other artists’ registries in place. Wait to deploy until
    you’ve checked the identities below.
 3. Edit your registry in [data/podcasts/](data/podcasts/). Replace the generated
    `publisher.guid` and `publisher.filename` with the original values. Under
@@ -164,6 +214,10 @@ feed GUID and all the track addresses. Preserve each track’s item GUID in
   }
 }
 ```
+
+If a track has no registry entry yet, add its address under `tracks` with
+`{"guid": "original-item-guid"}` as its value, substituting the original
+item GUID. The helper fills in enclosure metadata once the release is active.
 
 A reservation alone never publishes a feed. When exactly one new playlist
 matches exactly one reservation by its complete set of track addresses, the
