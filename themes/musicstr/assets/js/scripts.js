@@ -1331,7 +1331,27 @@ function initHeroSlideshow(hero, pictures) {
 // 8. INIT
 // ============================================
 
+function initSupport() {
+  const dialog = document.getElementById('support-dialog');
+  if (!dialog) return;
+  const address = dialog.querySelector('.support-address').textContent;
+  const status = dialog.querySelector('[role="status"]');
+  document.querySelector('.support-button').addEventListener('click', () => {
+    status.textContent = '';
+    dialog.showModal();
+  });
+  dialog.querySelector('.support-copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(address);
+      status.textContent = 'Address copied!';
+    } catch {
+      window.prompt('Copy Lightning address', address);
+    }
+  });
+}
+
 document.addEventListener('DOMContentLoaded', function() {
+  initSupport();
   const navigation = document.querySelector('.site-nav');
   const updateScrollPadding = () => {
     document.documentElement.style.setProperty('--nav-height', navigation.offsetHeight + 'px');

@@ -8,7 +8,7 @@ Two independent scripts fetch content and Blossom server preferences. Hugo build
 
 ## Quick start
 
-Install [Hugo](https://gohugo.io/), [nak](https://github.com/fiatjaf/nak), [jq](https://jqlang.org/), Bash 4 or newer and the `timeout` command. The scripts only read public events. You don’t need a private key.
+Install [Hugo](https://gohugo.io/) v0.141.0 or later, [nak](https://github.com/fiatjaf/nak), [jq](https://jqlang.org/), Bash 4 or newer and the `timeout` command. The scripts only read public events. You don’t need a private key.
 
 ```bash
 git clone https://github.com/Sakrecoer/hugstr.git
@@ -53,7 +53,7 @@ The frontend must support `/notes/<event-id>` links. Leave the setting empty to 
 
 ## Refresh content
 
-Run `./scripts/fetch-and-convert.sh` whenever you want to pick up changes. It requests the latest 20 kind 1 events separately so the limit does not affect the catalogue. Meanwhile... shows standalone notes newest first, including quotes. Replies are filtered out after the limit. The panel disappears if none qualify. The card shows the Lightning address from the kind 0 profile’s `lud16` field when available.
+Run `./scripts/fetch-and-convert.sh` whenever you want to pick up changes. It requests the latest 20 kind 1 events separately so the limit does not affect the catalogue. Meanwhile... shows standalone notes newest first, including quotes. Replies are filtered out after the limit. The panel disappears if none qualify. The card shows the Lightning address from the kind 0 profile’s `lud16` field when available. That address also enables the **Support me** button below the bio, even without notes. Hugo generates the QR code locally when building the site.
 
 | Content | Nostr kind | File under `data/` |
 | --- | ---: | --- |

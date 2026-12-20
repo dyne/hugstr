@@ -13,6 +13,7 @@
     {{ else }}
       <p>{{ .page.Site.Params.description }}</p>
     {{ end }}
+    {{ with .lud16 }}{{ partial "support.html" . }}{{ end }}
     {{ with .links }}
       <ul class="profile-links">
         {{ range . }}
