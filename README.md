@@ -96,12 +96,65 @@ Nostr fetch can leave the prior catalogue in place.
 
 ### Existing feeds and migration
 
-The example publisher retains `/podcast/setto-pubfeed.xml`. The XML files at
-the project root are test fixtures only. A reserved `legacy:<feed-guid>` entry
-cannot create a feed by itself. When one new playlist uniquely matches one
-reserved set of track addresses, the helper automatically reuses its filename
-and GUID in Nostr playlist order. Other new playlists receive new identities.
-Keep old URLs working or redirect them to the new feeds.
+Skip this section if you’re starting from scratch. Migration preserves the
+identities of feeds and tracks that listeners already subscribe to. Copying
+XML files into the project does **not** import them. The XML files at the
+project root are test fixtures.
+
+1. Back up the old feeds and `data/podcast.json`. Record each channel’s
+   `podcast:guid`, feed URL and filename, plus each item’s `guid` and enclosure
+   URL. Set the production `baseURL` in `hugo.toml`. Keep the old feeds live
+   while you prepare the new site.
+2. Run `./scripts/fetch-and-convert.sh` locally. For a different artist, start
+   with a fresh data directory after backing up the example registry. The
+   fetcher creates a registry for the kind 0 public key. Wait to deploy until
+   you’ve checked the identities below.
+3. Edit [data/podcast.json](data/podcast.json). Replace the generated
+   `publisher.guid` and `publisher.filename` with the original values. Under
+   `releases`, find each playlist by its full `34139:<pubkey>:<d>` address and
+   replace its `guid` and `filename`. For example, Darkweb keeps
+   `575604d4-efdc-5aa1-a8bd-598798b65553` and `darkweb.xml`. Keep filenames
+   and feed GUIDs unique.
+4. Under `tracks`, match each old enclosure to its `36787:<pubkey>:<d>` address
+   and copy the original item GUID into `guid`. Check the recording when URLs
+   differ. Track order and title alone can change. One track address has one
+   shared GUID across playlists.
+5. Run `./scripts/podcast.sh` and build into a clean destination with
+   `hugo --destination public-preview`. In `public-preview/podcast/`, compare
+   the channel and item GUIDs with the originals. Check that the publisher
+   lists each album and that each album links back using the correct
+   `feedGuid` and `feedUrl`.
+6. Commit the registry. Deploy the verified build and keep old URLs working
+   or redirect each one permanently to its new URL. For example, the Setto
+   publisher now lives at `/podcast/setto-pubfeed.xml`.
+
+#### When the Nostr playlist does not exist yet
+
+If the tracks already exist on Nostr, reserve the release under `releases`
+using the following structure. Replace the placeholders with the original
+feed GUID and all the track addresses. Preserve each track’s item GUID in
+`tracks` as described above.
+
+```json
+{
+  "legacy:<feed-guid>": {
+    "guid": "<feed-guid>",
+    "filename": "album.xml",
+    "published": false,
+    "tracks": ["36787:<pubkey>:<track-d>"]
+  }
+}
+```
+
+A reservation alone never publishes a feed. When exactly one new playlist
+matches exactly one reservation by its complete set of track addresses, the
+next refresh reuses the original GUID and filename, enables the feed and
+follows Nostr track order. If the match is ambiguous or membership differs,
+the helper generates a new identity. Before deploying, verify the match
+manually, transfer the correct GUID and filename to the generated playlist
+entry and remove the corresponding reservation to avoid duplicates.
+
+### Refresh enclosure metadata
 
 The helper checks new or changed audio URLs with HTTPS HEAD
 requests and saves their byte counts and audio MIME types. Review the URLs
