@@ -779,6 +779,15 @@ button,
   filter: grayscale(0%);
 }
 
+.photo-caption {
+  padding: .8rem 1rem 0;
+}
+
+.photo-caption,
+#lightboxCaption {
+  overflow-wrap: anywhere;
+}
+
 .photo-date {
   padding: 0.6rem 1rem;
   color: var(--text-secondary);

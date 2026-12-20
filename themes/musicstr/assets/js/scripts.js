@@ -42,7 +42,7 @@ function openPhotoLightbox(index) {
   const photo = allPicturesArray[currentPhotoIndex];
   lightboxImage.src = photo.url;
   lightboxImage.alt = photo.alt;
-  lightboxCaption.textContent = photo.alt;
+  renderPhotoCaption(lightboxCaption, photo);
 
   let metaText = '';
   const date = new Date(photo.created_at * 1000);
@@ -311,7 +311,8 @@ function normalizePictures(events) {
       const url = httpMediaURL(fields.find(value => value.startsWith('url '))?.slice(4));
       if (!url) continue;
       const alt = fields.find(value => value.startsWith('alt '))?.slice(4).trim();
-      pictures.push({url, alt: alt || event.content || '', created_at: event.created_at || 0});
+      const content = event.content?.trim() || '';
+      pictures.push({url, alt: alt || content, caption: content || alt, created_at: event.created_at || 0});
     }
   }
   return pictures.sort((a, b) => b.created_at - a.created_at);
@@ -324,6 +325,15 @@ function initPhotoCatalogue(events) {
     allPicturesArray = order;
     appendPictures(grid, batch);
   });
+}
+
+function renderPhotoCaption(element, picture) {
+  const frontend = httpMediaURL(document.getElementById('photoGrid').dataset.nostrFrontend).replace(/\/+$/, '');
+  const text = picture.caption || picture.alt;
+  element.textContent = text;
+  if (!frontend) return;
+  const parts = nostrReferenceParts(text, frontend, true);
+  if (parts.length) element.replaceChildren(...parts);
 }
 
 function appendPictures(container, pictures) {
@@ -349,10 +359,17 @@ function appendPictures(container, pictures) {
     image.loading = 'lazy';
     trigger.appendChild(image);
 
-    const caption = document.createElement('div');
-    caption.className = 'photo-date';
-    caption.textContent = dateStr;
-    item.append(trigger, caption);
+    item.append(trigger);
+    if (picture.caption) {
+      const caption = document.createElement('div');
+      caption.className = 'photo-caption';
+      renderPhotoCaption(caption, picture);
+      item.append(caption);
+    }
+    const timestamp = document.createElement('div');
+    timestamp.className = 'photo-date';
+    timestamp.textContent = dateStr;
+    item.append(timestamp);
     container.appendChild(item);
   });
 }
@@ -487,22 +504,34 @@ function linkArticleReferences(section) {
         nodes.push(walker.currentNode);
       }
     }
-    const tokens = /https?:\/\/[^\s<>]+|\bnostr:(?:npub1|nevent1)[a-z0-9]+|(?<![\p{L}\p{N}_/#])#[\p{L}\p{M}\p{N}_]+/giu;
     for (const node of nodes) {
-      const parts = [];
-      let start = 0;
-      for (const match of node.data.matchAll(tokens)) {
-        const url = articleReferenceURL(match[0], frontend);
-        if (!url) continue;
-        const link = document.createElement('a');
-        link.href = url;
-        link.textContent = match[0];
-        parts.push(node.data.slice(start, match.index), link);
-        start = match.index + match[0].length;
-      }
-      if (parts.length) node.replaceWith(...parts, node.data.slice(start));
+      const parts = nostrReferenceParts(node.data, frontend);
+      if (parts.length) node.replaceWith(...parts);
     }
   }
+}
+
+function nostrReferenceParts(text, frontend, compact = false) {
+  const tokens = /https?:\/\/[^\s<>]+|\bnostr:(?:npub1|nevent1)[a-z0-9]+|(?<![\p{L}\p{N}_/#])#[\p{L}\p{M}\p{N}_]+/giu;
+  const parts = [];
+  let start = 0;
+  for (const match of text.matchAll(tokens)) {
+    const token = match[0];
+    const url = articleReferenceURL(token, frontend);
+    if (!url) continue;
+    const link = document.createElement('a');
+    link.href = url;
+    link.textContent = token;
+    if (compact && !token.startsWith('#')) {
+      const key = token.slice(6);
+      link.title = token;
+      link.textContent = key.length > 18 ? key.slice(0, 10) + '…' + key.slice(-5) : key;
+    }
+    parts.push(text.slice(start, match.index), link);
+    start = match.index + token.length;
+  }
+  if (parts.length) parts.push(text.slice(start));
+  return parts;
 }
 
 function videoCaption(caption, text, frontend) {

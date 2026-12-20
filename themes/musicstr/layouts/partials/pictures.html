@@ -25,7 +25,7 @@
     <h2>Pix & Doodles <span class="section-count" id="photoCount">{{ $photoCount }}</span></h2>
     {{ $controls := dict "id" "photo" "grid" "photoGrid" "label" "Photo" }}
     {{ partial "catalogue-order.html" $controls }}
-    <div class="photo-grid" id="photoGrid">
+    <div class="photo-grid" id="photoGrid" data-nostr-frontend="{{ site.Params.nostrFrontend | default "" }}">
         <!-- Store all pictures data in a JSON array -->
         {{ $picturesData := jsonify $allPictures | partial "blossom.html" }}
         <script>
