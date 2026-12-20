@@ -1,129 +1,114 @@
 # Hugstr
 
-Hugstr turns an artist’s public Nostr events into a static website. The **Musicstr** Hugo theme brings together a music player, playlists, articles, photos, videos and a profile. Each playlist and article has its own shareable page.
+Turn your public Nostr profile into a static website with a music player, shareable playlists, a weblog, photos and videos. [See the live site](https://setto.basspistol.com).
 
-[See the live site](https://setto.basspistol.com)
+One script fetches your events and Blossom preferences from a relay. Hugo builds the site from those local files using the included [Musicstr theme](themes/musicstr/). Visitors can browse without connecting to a Nostr relay. Their browsers load media directly from the servers that host it.
 
-One script fetches content and Blossom server preferences. Hugo builds the site from local JSON files. Visitors can browse without connecting to a Nostr relay. Their browsers load media directly from the servers hosting it.
+## Preview your site
 
-## Quick start
-
-Install [Hugo](https://gohugo.io/) v0.141.0 or later, [nak](https://github.com/fiatjaf/nak), [jq](https://jqlang.org/), Bash 4 or newer and the `timeout` command. The script only reads public events. You don’t need a private key.
+Install Git, [Hugo](https://gohugo.io/) v0.141.0 or later, [nak](https://github.com/fiatjaf/nak), [jq](https://jqlang.org/), Bash 4 or newer and the `timeout` command.
 
 ```bash
-git clone https://github.com/Sakrecoer/hugstr.git
-cd hugstr
+git clone https://git.basspistol.org/setto/Hugstr
+cd Hugstr
 ```
 
-The repository defaults to the artist on the live site. To use your own content, set these variables in the shell where you run the script. Replace both example values.
+Replace both values below. Use your **public** key and a relay that carries your events. Hugstr never needs your private key.
 
 ```bash
 export NPUB='npub1...'
 export RELAY='wss://relay.example.org'
-```
-
-Fetch your content, then start a local preview from the repository root.
-
-```bash
 ./scripts/fetch-and-convert.sh
 hugo server
 ```
 
-Open [localhost:1313](http://localhost:1313/). Without a cached Blossom server list, the site uses the media URLs in your events.
+Open [localhost:1313](http://localhost:1313/). Press Ctrl+C to stop the preview.
 
-If you haven’t published every supported event kind, you may see warnings and a nonzero exit status. Check which kinds were saved. You can still preview the available content.
+If you see warnings for content you’ve never published, such as videos or playlists, you can still preview the files that were saved. If nothing appears, check the public key, relay and files under `data/`.
 
-## Make the site yours
+The exports last for the current shell session. Without overrides, Hugstr uses the live site’s artist and relay. Existing setups can use `PUBKEY` for a hex public key or NIP-05 address. `NPUB` takes precedence.
+
+## Personalize the site
 
 Edit [hugo.toml](hugo.toml) before publishing.
 
-- Set `baseURL` to the public address of your site, including any path prefix.
-- Update `title`, `locale`, the description and the four footer links.
-- Set `params.relay` to the address you want displayed in the footer. The script uses the `RELAY` environment variable separately.
-- Keep `theme = "musicstr"`. The theme’s layouts, assets and page generators live in [themes/musicstr/](themes/musicstr/).
-
-Hugo uses `baseURL` for the default-language link. Set `nostrFrontend` under the existing `[params]` section to choose where shared tracks open.
-
-```toml
-[params]
-  nostrFrontend = "https://nostr.basspistol.org"
-```
-
-The frontend must support `/notes/<event-id>` links. Leave the setting empty to hide the track share button. Playlist sharing uses your own site’s playlist URLs.
-
-## Refresh content
-
-Run `./scripts/fetch-and-convert.sh` whenever you want to pick up changes. It requests the latest 20 kind 1 events separately so the limit does not affect the catalogue. Meanwhile... shows standalone notes newest first, including quotes. Replies are filtered out after the limit. The panel disappears if none qualify. The card shows the Lightning address from the kind 0 profile’s `lud16` field when available. That address also enables the **Support me** button below the bio, even without notes. Hugo generates the QR code locally when building the site.
-
-| Content | Nostr kind | File under `data/` |
-| --- | ---: | --- |
-| Profile | 0 | `profile/profile.json` |
-| Standalone notes | 1 | `notes/notes.json` |
-| Blossom servers (optional) | 10063 | `blossom.json` |
-| Photos | 20 | `pictures/photos.json` |
-| Videos | 22 | `videos/videos.json` |
-| Articles | 30023 | `longform/blog.json` |
-| Playlists | 34139 | `playlists/events.json` |
-| Music tracks | 36787 | `music/tracks.json` |
-
-Hugo matches each playlist reference to a track by kind, author and track identifier. The player uses the same catalogue for individual songs and playlists. It preserves playlist order and repeated songs, and skips references missing from the catalogue.
-
-**Upgrading from the separate playlist fetcher?** Remove any call to `fetch-playlist.sh` from your own jobs. Musicstr can read the previous `data/playlists/playlists.json` until the first successful playlist refresh.
-
-### What happens if a fetch fails?
-
-The script writes temporary files and replaces each cache file only after validation. Keep `data/` between runs so there’s a previous copy to fall back on.
-
-| Result | What happens |
+| Setting | What to change |
 | --- | --- |
-| Connection failure or 30-second timeout | All previous files stay in place. |
-| Empty result or invalid event for one kind | That kind keeps its previous file. Other valid kinds can update. |
-| Valid, nonempty result | The returned events replace that kind’s previous file. |
+| `baseURL` | Enter your public site URL, including any path prefix. |
+| `title`, `locale` | Set the site title and language. |
+| `[params]` | Update `sitename`, `description`, the header image and the four footer link names and URLs. |
+| `params.relay` | Set the relay displayed in the footer. The fetch script reads `RELAY` separately. |
+| `params.nostrFrontend` | Choose a frontend that supports `/notes/<event-id>` for track sharing. Set it to `""` to hide the button. Playlists use your own site’s URLs. |
 
-A shorter result can represent a deletion or an incomplete relay response. If the relay returns 49 of 50 photos, the next build shows those 49. If it returns zero, the previous photos stay visible.
+Keep `theme = "musicstr"`. To enable **Support me**, add a Lightning address to the `lud16` field of your Nostr profile and refresh the site. Hugo generates the QR code locally.
 
-After deliberately removing **all** photos, first check that the relay is working. Then accept an empty result for photos for one run.
+## Refresh, build and publish
 
-```bash
-./scripts/fetch-and-convert.sh --allow-empty 20
-```
-
-Substitute any one kind from the table. The other kinds keep their usual protection. A failed request still leaves all files untouched.
-
-The script exits with status 1 if any content kind fails to refresh. A missing or empty Blossom list does not cause a failure. A job that chains the fetch and build with `&&` will skip the build in that case, even if some files updated.
-
-## Change Blossom servers
-
-Publish your preferred servers in order in a kind `10063` event. Make sure your media is available on the new servers, then run these commands.
+From the repository root, with `NPUB` and `RELAY` set, run the fetcher again whenever you publish something new. Review any warnings, then build the site.
 
 ```bash
 ./scripts/fetch-and-convert.sh
 hugo
 ```
 
-The script saves the ordered server list from the newest event in `data/blossom.json`. A failed fetch or an event without usable servers leaves the previous list in place. Remove the old `fetch-blossom.sh` command from existing jobs.
+Publish the **contents of `public/`** to your static host. Use a clean output directory for releases so removed pages don’t linger. Git ignores both `public/` and `data/`. On a new build machine, fetch your events or restore your cache before running Hugo.
 
-Hugo recognizes media URLs whose filename starts with a 64-character SHA-256 hash at the host root. It switches the host to your preferred server while keeping the filename, extension, query and fragment. The script doesn’t copy media files.
+### Schedule a refresh with cron
 
-If a file fails to load, the browser tries the remaining servers in order. Gallery photos, slideshow photos, blog covers and embedded Markdown images also retain their original URL. If that URL is outside the list, the browser tries it immediately after the preferred server. Static link previews use the first URL only.
-
-## Weblog URLs
-
-Each post under `/weblog/` uses the SHA-256 hash of its Nostr address, `30023:<author pubkey>:<d tag>`. Editing the title or body changes the event ID but preserves the URL as long as the address stays the same. Old `/blog/` links redirect to `/weblog/`.
-
-## Build and publish
-
-Run `hugo` from the repository root to generate the site in `public/`. Publish the **contents** of that directory with your preferred static host. Use a clean output directory for release builds so pages removed from the source don’t linger on the published site.
-
-Hugstr ships no deployment script or scheduler. You decide when to fetch, build and publish. Both `data/` and `public/` are ignored by Git. On a fresh build machine, fetch the events or restore the cache before running Hugo.
-
-### Refresh with cron
-
-This example refreshes the cache every 15 minutes. Replace the repository path, public key and relay. Adjust `PATH` so cron can find `nak` and the other dependencies.
+Add these lines to your user crontab with `crontab -e`. Replace the paths, public key and relay. Include the directories containing `nak`, `jq`, `timeout` and Bash in `PATH`.
 
 ```cron
 PATH=/home/artist/.local/bin:/usr/local/bin:/usr/bin:/bin
-*/15 * * * * cd /home/artist/hugstr && NPUB='npub1...' RELAY='wss://relay.example.org' ./scripts/fetch-and-convert.sh
+*/15 * * * * cd /home/artist/Hugstr && NPUB='npub1...' RELAY='wss://relay.example.org' ./scripts/fetch-and-convert.sh
 ```
 
-Append ` && hugo` to the command to rebuild after a successful refresh. Existing jobs can keep using `PUBKEY` for a hex key or NIP-05 address. If both variables are set, `NPUB` takes precedence.
+This refreshes `data/` every 15 minutes. To also rebuild after a successful refresh, append ` && hugo` to the job and make sure Hugo is on cron’s `PATH`. Publishing to a separate host remains a separate step.
+
+**If you only publish some kinds of content**, the fetcher can exit with status 1 even when it saves new tracks or articles. In that case `&& hugo` skips the build. Run `hugo` separately if you want to build from the available cache.
+
+## How Blossom works
+
+Blossom is optional. The same fetch command reads your newest kind `10063` event from `RELAY` and saves its usable `server` tags in order, without duplicates, to `data/blossom.json`. Remove any old `fetch-blossom.sh` or `fetch-playlist.sh` calls from scheduled jobs.
+
+- **Without a cached list**, Hugo uses the media URLs in your events.
+- **To change servers**, make sure your files are available on the new servers, publish your ordered list from a Nostr client to the configured relay, then refresh and rebuild. Hugstr doesn’t upload or mirror files.
+- **To return to original URLs**, clear the published list and remove the local `data/blossom.json` before rebuilding. An empty or missing list leaves the previous cache in place. If the relay still returns a usable list, the next refresh will save it again.
+
+For URLs like `https://media.example.org/<64-hex-digit-hash>.jpg`, Hugo replaces the server with the first listed server. The hash must be at the root of the URL. The filename, extension, query and fragment stay intact.
+
+The browser can retry other listed servers when media fails to load. Gallery and slideshow photos, article covers and Markdown images also retain their original URL. If it’s outside the list, the browser tries it after the first server. Static link previews use only the first server.
+
+## What gets cached
+
+| Content | Nostr kind | File under `data/` |
+| --- | ---: | --- |
+| Profile | 0 | `profile/profile.json` |
+| Standalone notes | 1 | `notes/notes.json` |
+| Photos | 20 | `pictures/photos.json` |
+| Videos | 22 | `videos/videos.json` |
+| Blossom servers (optional) | 10063 | `blossom.json` |
+| Articles | 30023 | `longform/blog.json` |
+| Playlists | 34139 | `playlists/events.json` |
+| Music tracks | 36787 | `music/tracks.json` |
+
+The fetcher requests the latest 20 notes separately so the limit doesn’t affect the catalogue. It filters replies after applying the limit. The **Meanwhile...** panel shows standalone notes and quotes, newest first, and disappears when none qualify.
+
+Playlists match tracks by kind, author and track identifier. The player preserves order and repeated songs and skips missing tracks. Older installations can keep using `data/playlists/playlists.json` until the first successful playlist refresh.
+
+Weblog URLs use a SHA-256 hash of the article’s Nostr address, `30023:<author pubkey>:<d tag>`. Keep the same address when editing a post to preserve its URL. Old `/blog/` links redirect to `/weblog/`.
+
+### Missing or stale content
+
+Keep `data/` between runs for the same artist. **Use a fresh cache when switching artists** so a missing event can’t leave the previous artist’s content on the site.
+
+- If either relay request fails or exceeds its 30-second timeout, all cached files stay in place.
+- If a content kind is empty or fails validation, its previous file stays in place. Other valid kinds can update. The script exits with status 1. A missing Blossom list alone doesn’t cause a failure.
+- A valid, nonempty result replaces that kind’s entire file. If the relay returns 49 of 50 photos, the next build shows those 49.
+
+If you deliberately removed **all** events of one content kind, first check that the relay is working. Then allow an empty result for that kind for one run. For example, to clear photos, run
+
+```bash
+./scripts/fetch-and-convert.sh --allow-empty 20
+```
+
+The flag accepts one of `0`, `1`, `20`, `22`, `30023`, `34139` or `36787`. It doesn’t override a failed relay request or clear Blossom preferences. Rebuild to show the change.
