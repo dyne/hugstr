@@ -131,8 +131,8 @@ dates leave the album date unset.
 Set these options under the existing `[params.podcast]` in `hugo.toml`.
 
 ```toml
-fundingURL = "https://shop.basspistol.com/tosettosetto/"
-license = ""
+fundingURL = "https://liberapay.com/setto/"
+license = "cc-by-nc-sa-4.0"
 ```
 
 The funding link appears on the publisher, albums and tracks. Use an empty

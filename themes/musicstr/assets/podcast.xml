@@ -54,7 +54,7 @@
   <itunes:image href="{{ . | htmlEscape }}"/>
   <image><url>{{ . | htmlEscape }}</url><title>{{ $title | htmlEscape }}</title><link>{{ $link | htmlEscape }}</link></image>
   {{ end }}
-  {{ with .settings.fundingurl }}<podcast:funding url="{{ . | htmlEscape }}">Buy music</podcast:funding>{{ end }}
+  {{ with .settings.fundingurl }}<podcast:funding url="{{ . | htmlEscape }}">Support the artist</podcast:funding>{{ end }}
   {{ template "value" $payments }}
   {{ if not .list }}
     {{ range .albums }}
@@ -82,7 +82,7 @@
       <podcast:episode>{{ add $i 1 }}</podcast:episode>
       {{ with .tags }}<itunes:keywords>{{ delimit . ", " | htmlEscape }}</itunes:keywords>{{ end }}
       {{ with (partial "podcast/license.html" (or .license $.list.metadata.license $.settings.license)) }}<podcast:license>{{ . | htmlEscape }}</podcast:license>{{ end }}
-      {{ with $.settings.fundingurl }}<podcast:funding url="{{ . | htmlEscape }}">Buy music</podcast:funding>{{ end }}
+      {{ with $.settings.fundingurl }}<podcast:funding url="{{ . | htmlEscape }}">Support the artist</podcast:funding>{{ end }}
       {{ template "value" (partial "podcast/payments.html" (dict "feed" $ "track" $track)) }}
     </item>
   {{ end }}

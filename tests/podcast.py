@@ -90,7 +90,6 @@ class Podcast(unittest.TestCase):
 
     def test_metadata(self):
         config = self.root / "hugo.toml"
-        config.write_text(config.read_text().replace('license = ""', 'license = "CC0-1.0"'))
         self.playlist["tags"].extend([["description", "Updated & live"], ["image", "https://img.test/cover"]])
         self.tracks[0]["tags"].extend([["license", "CC BY 4.0"], ["image", "https://img.test/song"]])
         self.tracks[1]["tags"].append(["released", "2024-01-01"])
@@ -107,10 +106,10 @@ class Podcast(unittest.TestCase):
         items = album.findall("item")
         self.assertEqual(items[0].find("{*}image").get("href"), "https://img.test/song")
         self.assertEqual(items[0].findtext(P+"license"), "cc-by-4.0")
-        self.assertEqual(items[1].findtext(P+"license"), "CC0-1.0")
+        self.assertEqual(items[1].findtext(P+"license"), "cc-by-nc-sa-4.0")
         for node in [pub, album, *items]:
-            self.assertEqual(node.find(P+"funding").get("url"), "https://shop.basspistol.com/tosettosetto/")
-        config.write_text(config.read_text().replace("https://shop.basspistol.com/tosettosetto/", ""))
+            self.assertEqual(node.find(P+"funding").get("url"), "https://liberapay.com/setto/")
+        config.write_text(config.read_text().replace("https://liberapay.com/setto/", ""))
         self.playlist["tags"].append(["license", "CC BY-SA 4.0"])
         self.save("playlists/events", [self.playlist])
         album = ET.parse(self.build() / "podcast/darkweb.xml").find("channel")
