@@ -2,7 +2,7 @@ public
 resources
 .hugo_build.lock
 /data/*
-!/data/podcast.json
+!/data/podcasts/
 deploy.sh
 
 /.gestalt/

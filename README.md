@@ -13,6 +13,11 @@ git clone https://git.basspistol.org/setto/Hugstr
 cd Hugstr
 ```
 
+Before the first fetch, set `baseURL` in [hugo.toml](hugo.toml) to your own
+production URL. New feed IDs use this URL. Review the site title, footer,
+funding link, license and [developer support](#lightning-payments) settings.
+With podcasts enabled, install curl 7.84+ and util-linux `uuidgen` as well.
+
 Replace both values below. Use your **public** key and a relay that carries your events. Hugstr never needs your private key.
 
 ```bash
@@ -51,7 +56,7 @@ From the repository root, with `NPUB` and `RELAY` set, run the fetcher again whe
 hugo
 ```
 
-Publish the **contents of `public/`** to your static host. Use a clean output directory for releases so removed pages don’t linger. Git ignores `public/` and the fetched data. The feed registry `data/podcast.json` is tracked. On a new build machine, fetch your events or restore your cache before running Hugo.
+Publish the **contents of `public/`** to your static host. Use a clean output directory for releases so removed pages don’t linger. Git ignores `public/` and the fetched data. Commit your own file in `data/podcasts/` to preserve feed identities across deployments. On a new build machine, fetch your events or restore your cache before running Hugo.
 
 ### Schedule a refresh with cron
 
@@ -81,10 +86,24 @@ Set the production `baseURL` before the first fetch. Feed preparation uses
 Bash, jq, Hugo, curl 7.84+ and util-linux `uuidgen`. The fetcher runs
 `scripts/podcast.sh` after refreshing the profile, playlists and music in
 `data/`. If you supply your own event JSON, run that helper before Hugo.
-Hugo itself builds offline. Python is only used for optional tests.
+Hugo itself builds offline.
+
+### First run for another artist
+
+Keep the bundled registry in place. The fetcher reads your public key from
+the kind 0 profile and creates `data/podcasts/<hex-pubkey>.json` for you.
+Hugo selects only the matching registry. The Setto registry and its Liberapay
+link stay scoped to Setto’s key. Set `fundingURL` under `[params.podcast]` to
+use your own link. Other site settings still come from `hugo.toml`.
+
+If upgrading from a single `data/podcast.json`, the helper copies it only
+when its publisher matches your key and your new registry does not exist.
+Back up your registry before changing machines or clearing fetched data.
+Use separate checkouts for different artists because the other event caches
+share one directory.
 
 A fresh site gets `/podcast/publisher.xml` and album filenames derived from
-playlist d tags. The first refresh creates `data/podcast.json`. Keep this file
+playlist d tags. Keep your registry
 between builds to preserve identities, including any disambiguated filenames.
 The homepage and playlist pages advertise their feeds. Empty playlists and
 those marked `public=false` are skipped. To opt out a single release, set its
@@ -101,7 +120,7 @@ identities of feeds and tracks that listeners already subscribe to. Copying
 XML files into the project does **not** import them. The original XML files
 are unnecessary once you have recorded the identities.
 
-1. Back up the old feeds and `data/podcast.json`. Record each channel’s
+1. Back up the old feeds and your registry in `data/podcasts/`. Record each channel’s
    `podcast:guid`, feed URL and filename, plus each item’s `guid` and enclosure
    URL. Set the production `baseURL` in `hugo.toml`. Keep the old feeds live
    while you prepare the new site.
@@ -109,7 +128,7 @@ are unnecessary once you have recorded the identities.
    with a fresh data directory after backing up the example registry. The
    fetcher creates a registry for the kind 0 public key. Wait to deploy until
    you’ve checked the identities below.
-3. Edit [data/podcast.json](data/podcast.json). Replace the generated
+3. Edit your registry in [data/podcasts/](data/podcasts/). Replace the generated
    `publisher.guid` and `publisher.filename` with the original values. Under
    `releases`, find each playlist by its full `34139:<pubkey>:<d>` address and
    replace its `guid` and `filename`. For example, Darkweb keeps
@@ -183,17 +202,17 @@ dates leave the album date unset.
 Set these options under the existing `[params.podcast]` in `hugo.toml`.
 
 ```toml
-fundingURL = "https://liberapay.com/setto/"
+fundingURL = ""
 license = "cc-by-nc-sa-4.0"
 ```
 
 The funding link appears on the publisher, albums and tracks. Use an empty
-string to omit it. A track uses its own license, then the playlist license,
+string to fall back to the matching `fundingByPubkey` entry, if any. A track uses its own license, then the playlist license,
 then the configured fallback. Leave the fallback empty to omit unknown licenses.
 An album uses its playlist license or a license shared by every track.
 Language and category defaults also live under `[params.podcast]`.
 
-Keep `data/podcast.json` for stable IDs, filenames, publication choices and
+Keep `data/podcasts/<hex-pubkey>.json` for stable IDs, filenames, publication choices and
 reserved migration track lists. Cached enclosure details and collaborator Lightning
 addresses support offline builds. Run `scripts/podcast.sh` when these change.
 The registry no longer overrides Nostr descriptions, artwork or release dates.
@@ -217,16 +236,12 @@ full 95/5 split.
 
 The helper looks up other recipients'
 kind 0 profiles with nak using the configured relay, Damus, Primal and nos.lol, caching
-their Lightning addresses in `data/podcast.json`. Use `--refresh` to recheck
+their Lightning addresses in your registry. Use `--refresh` to recheck
 cached addresses and audio headers. Review payment changes before publishing.
 An unresolved recipient or invalid weight suppresses the entire affected
 payment block and produces a Hugo warning.
 
-For a different artist, back up the registry separately, start without a
-`data/podcast.json`, and fetch the new catalogue.
-It uses the new publisher’s kind 0 address. Set `enabled = false` to
-disable feeds entirely. Run `python3 tests/podcast.py -v` for the offline
-Setto fixture tests.
+Set `enabled = false` under `[params.podcast]` to disable feeds entirely.
 
 ## How Blossom works
 

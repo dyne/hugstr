@@ -8,7 +8,7 @@
 {{- $total := 0 -}}
 {{- $valid := true -}}
 {{- range $zaps -}}
-  {{- $person := index (hugo.Data.podcast.payees | default dict) .pubkey -}}
+  {{- $person := index ($feed.payees | default dict) .pubkey -}}
   {{- if eq .pubkey $publisher }}{{ $person = $feed.profile }}{{ end -}}
   {{- $weight := 1 -}}
   {{- if ge (len (.tag | default slice)) 4 -}}

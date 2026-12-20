@@ -27,9 +27,13 @@ disableKinds = ["taxonomy", "term"]
   playlists = "/playlists/:slug/"
 
 [params.podcast]
-  fundingURL = "https://liberapay.com/setto/"
+  fundingURL = "" # Optional funding link for your site
   license = "cc-by-nc-sa-4.0" # Fallback only for music without a Nostr license
   supportTheDev = true # Reserve 3% of podcast payments for Basspistol
   enabled = true
   language = "en"
   category = "Music"
+
+# The bundled artist's link applies only to this Nostr public key.
+[params.podcast.fundingByPubkey]
+  "3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40" = "https://liberapay.com/setto/"

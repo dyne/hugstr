@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {{ partial "seo.html" (dict "page" . "profile" $profile) }}
-    {{ if and site.Params.podcast.enabled hugo.Data.podcast }}{{ partial "podcast/head.html" . }}{{ end }}
+    {{ if and site.Params.podcast.enabled hugo.Data.podcasts hugo.Data.profile.profile }}{{ partial "podcast/head.html" . }}{{ end }}
     {{ with hugo.Data.blossom }}
       <script>window.blossomServers = {{ . }};</script>
       {{ $blossom := resources.Get "js/blossom.js" | minify | fingerprint }}

@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 # Register releases and refresh enclosure metadata before an offline Hugo build.
 set -euo pipefail
-registry=data/podcast.json
-author=$(jq -er '.[0].pubkey | select(length > 0)' data/profile/profile.json)
+author=$(jq -er '.[0].pubkey | select(test("^[0-9a-f]{64}$"))' data/profile/profile.json) || {
+    echo "Expected a kind 0 profile with a hex public key" >&2
+    exit 1
+}
+mkdir -p data/podcasts
+registry="data/podcasts/$author.json"
 address= filename= guid= legacy= refresh=false
 fail() { echo "$*" >&2; exit 1; }
 
@@ -40,6 +44,9 @@ work=$(mktemp -d data/.podcast.XXXXXXXX)
 trap 'rm -rf -- "$work"' EXIT
 if [[ -f $registry ]]; then
     cp "$registry" "$work/current"
+elif [[ -f data/podcast.json ]] && jq -e --arg key "$author" '.publisher.pubkey == $key' data/podcast.json >/dev/null; then
+    # Carry forward a matching registry from an older checkout exactly once.
+    cp data/podcast.json "$work/current"
 else
     publisher=$(feed_guid publisher.xml)
     jq -n --arg key "$author" --arg guid "$publisher" \
