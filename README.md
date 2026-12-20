@@ -35,17 +35,50 @@ The exports last for the current shell session. Without overrides, Hugstr uses t
 
 ## Personalize the site
 
-Edit [hugo.toml](hugo.toml) before publishing.
+### Hugo configuration
 
-| Setting | What to change |
+Edit the existing sections in [hugo.toml](hugo.toml). The checked-in values
+configure Setto’s live site. **Before your first fetch**, change `baseURL`.
+Before publishing, review the [podcast settings](#podcast-settings), especially
+the funding link, public email, location, license and developer payment split.
+
+#### Top-level settings
+
+Keep these above the first TOML section header.
+
+| Key | Effect |
 | --- | --- |
-| `baseURL` | Enter your public site URL, including any path prefix. |
-| `title`, `locale` | Set the site title and language. |
-| `[params]` | Update `sitename`, `description`, the header image and the four footer link names and URLs. |
-| `params.relay` | Set the relay displayed in the footer. The fetch script reads `RELAY` separately. |
-| `params.nostrFrontend` | Choose a frontend that supports `/<nevent>` for track sharing and playlist discussions. Set it to `""` to omit the discussion links and hide the track sharing button. |
+| `baseURL` | Production site URL, including any path prefix. Used for absolute links and to generate new feed GUIDs. Keep your registry if you move domains. |
+| `title` | Site title used in page metadata and as a fallback display name. |
+| `locale` | Site locale, such as `en-us`. Feed language is configured separately. |
+| `theme` | Keep `"musicstr"` to use the included templates. |
+| `disableKinds` | `["taxonomy", "term"]` disables Hugo’s taxonomy and term pages. |
 
-Keep `theme = "musicstr"`. To enable **Support me**, add a Lightning address to the `lud16` field of your Nostr profile and refresh the site. Hugo generates the QR code locally.
+#### Site and footer settings
+
+These keys belong under `[params]`.
+
+| Key | Effect |
+| --- | --- |
+| `nostrFrontend` | Base URL for links such as `https://example.org/<nevent>`. Set to `""` to omit playlist discussion links and hide the track sharing button. |
+| `description` | Site description used in the footer and as a fallback for profile text and page metadata. |
+| `publihser` | Name beside the copyleft symbol in the footer. Keep this spelling because the template reads it literally. |
+| `relay` | Relay address shown in the footer. Set the `RELAY` environment variable separately to select the relay used by the fetcher. |
+| `footlinks1_name`, `footlinks1_url` | Label and destination for the first footer link. |
+| `footlinks2_name`, `footlinks2_url` | Label and destination for the second footer link. |
+| `footlinks3_name`, `footlinks3_url` | Label and destination for the third footer link. |
+| `footlinks4_name`, `footlinks4_url` | Label and destination for the fourth footer link. |
+| `sitename`, `headerImage` | Present in the example configuration. The current theme does not read either key. |
+
+To enable **Support me**, add a Lightning address to the `lud16` field of your
+Nostr profile and refresh the site. Hugo generates the QR code locally.
+
+#### Permalinks
+
+Under `[permalinks]`, `page = "/:contentbasename/"` sets the URL pattern for
+regular pages and `playlists = "/playlists/:slug/"` sets the playlist page
+pattern. Changing these paths can break shared links. Feed filenames are
+stored separately in the [artist registry](#first-run-for-another-artist).
 
 ## Refresh, build and publish
 
@@ -92,9 +125,10 @@ Hugo itself builds offline.
 
 Keep the bundled registry in place. The fetcher reads your public key from
 the kind 0 profile and creates `data/podcasts/<hex-pubkey>.json` for you.
-Hugo selects only the matching registry. The Setto registry and its Liberapay
-link stay scoped to Setto’s key. Set `fundingURL` under `[params.podcast]` to
-use your own link. Other site settings still come from `hugo.toml`.
+Hugo selects only the matching registry. The site configuration still applies
+to every artist. **Replace or clear Setto’s `fundingURL`, `email` and `location`**
+in [hugo.toml](hugo.toml) before publishing. See [podcast settings](#podcast-settings)
+for the fallback rules.
 
 If upgrading from a single `data/podcast.json`, the helper copies it only
 when its publisher matches your key and your new registry does not exist.
@@ -263,13 +297,23 @@ Albums and tracks share a `podcast:socialInteract` link to the current
 playlist event on `params.nostrFrontend`. Editing the playlist changes this
 discussion link while keeping the feed GUID.
 
-Set these options under the existing `[params.podcast]` in `hugo.toml`.
+### Podcast settings
+
+Edit the existing `[params.podcast]` section in [hugo.toml](hugo.toml).
+This example clears the site-specific contact and funding values. The
+checked-in file sets them to Setto’s Liberapay page, `setto@basspistol.com`
+and `Stockholm`.
 
 ```toml
+[params.podcast]
+enabled = true
 fundingURL = ""
 license = "cc-by-nc-sa-4.0"
-email = ""
+supportTheDev = true
+language = "en"
+category = "Music"
 location = ""
+email = ""
 personGroup = "creative direction"
 personRole = "producer"
 publisherGroup = "cast"
@@ -277,19 +321,35 @@ publisherRole = "host"
 explicit = false
 ```
 
-The email address is public. It overrides the kind 0 `email` field for
-`managingEditor`, `itunes:owner` and RSS item authors. If both are blank,
-these tags are omitted. The profile’s `location` takes precedence over the
-configured location. The person settings apply to album credits and the
-publisher settings to the publisher feed. Both use the profile’s name,
-website and picture. A Nostr `content-warning` marks a track and its album
-explicit. A playlist warning applies to every track.
+| Key | Effect |
+| --- | --- |
+| `enabled` | Enables automatic feed preparation, XML generation and discovery links. Set to `false` and deploy a clean build to remove existing feeds. |
+| `fundingURL` | Public support link on the publisher, albums and tracks. A nonempty URL takes precedence over all per-key links. |
+| `license` | Track license fallback after the track and playlist tags. Leave empty to omit unknown licenses. Albums use the playlist license or a license shared by all tracks. |
+| `supportTheDev` | Reserves 3% of [Lightning payments](#lightning-payments) for Basspistol by default. Set to `false` to opt out. This is independent of the funding link. |
+| `language` | Publisher feed language and album fallback. A playlist’s `language` tag takes precedence for that album. |
+| `category` | RSS and iTunes category for publisher and album feeds. Defaults to `Music`. |
+| `location` | Public location for feeds and tracks when the kind 0 profile has no location. Omitted if both are empty. |
+| `email` | Public contact for `managingEditor`, `itunes:owner` and RSS item authors. An empty value falls back to the kind 0 `email`. The tags are omitted if both are empty. |
+| `personGroup`, `personRole` | Group and role for the album’s `podcast:person` credit. The name, website and picture come from kind 0. |
+| `publisherGroup`, `publisherRole` | Group and role for the publisher’s `podcast:person` credit using the same profile. |
+| `explicit` | Set to `true` to mark all feeds and tracks explicit. With `false`, a Nostr `content-warning` still marks a track and its album explicit. A playlist warning applies to every track on it. |
 
-The funding link appears on the publisher, albums and tracks. Use an empty
-string to fall back to the matching `fundingByPubkey` entry, if any. A track uses its own license, then the playlist license,
-then the configured fallback. Leave the fallback empty to omit unknown licenses.
-An album uses its playlist license or a license shared by every track.
-Language and category defaults also live under `[params.podcast]`.
+#### Per-artist funding links
+
+To choose a link by artist, set `fundingURL = ""` in `[params.podcast]`.
+Under `[params.podcast.fundingByPubkey]`, map each artist’s 64-character hex
+public key to their funding URL. Replace the placeholder below with the
+filename of their registry without `.json`.
+
+```toml
+[params.podcast.fundingByPubkey]
+"<hex-pubkey>" = "https://example.org/support"
+```
+
+With a blank global URL and no matching entry, Hugo omits the funding tag.
+Keep the per-key section after all other podcast options so TOML places
+those options in the correct table.
 
 Keep `data/podcasts/<hex-pubkey>.json` for stable IDs, filenames, publication choices and
 reserved migration track lists. Cached enclosure details and collaborator Lightning
