@@ -9,6 +9,9 @@
       {{ with (try (transform.Unmarshal .)).Value }}
         {{ if reflect.IsMap . }}
           {{ $metadata := . }}
+          {{ with .lud16 }}
+            {{ $profile = merge $profile (dict "lud16" (strings.TrimSpace .)) }}
+          {{ end }}
           {{ range slice "display_name" "name" "picture" }}
             {{ $key := . }}
             {{ with index $metadata $key }}

@@ -1,0 +1,17 @@
+{{ $qr := images.QR . (dict "scale" 8) }}
+<button type="button" class="support-button" aria-labelledby="support-label" aria-haspopup="dialog" aria-controls="support-dialog">
+  <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M14 1 3 14h8l-1 9 11-13h-8z"/>
+  </svg>
+</button>
+<span id="support-label">Support me</span>
+<dialog id="support-dialog" aria-labelledby="support-title">
+  <form method="dialog"><button aria-label="Close">×</button></form>
+  <h2 id="support-title" class="fraktur">Support me</h2>
+  <p>Scan with your Lightning wallet</p>
+  <img src="{{ $qr.RelPermalink }}" width="{{ $qr.Width }}" height="{{ $qr.Height }}" alt="Lightning address QR code">
+  <p class="support-address">{{ . }}</p>
+  <button type="button" class="support-copy">Copy address</button>
+  <a href="{{ printf "lightning:%s" . | safeURL }}">Open Lightning wallet</a>
+  <span role="status"></span>
+</dialog>

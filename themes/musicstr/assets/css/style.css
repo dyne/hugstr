@@ -247,8 +247,22 @@ h1 {
   list-style: none;
 }
 
-.fraktur {
+.fraktur,
+.article-heading :is(h1, h3),
+.music-card h4,
+.music-lightbox-info h2,
+.playlist-info :is(h2, h3),
+.playlist-header-info h1,
+.note-heading h2 {
   font-family: 'Jacquard 12', var(--font-body);
+  font-weight: 400;
+}
+
+.note-heading h2,
+.article-heading h3,
+.music-card h4,
+.playlist-info :is(h2, h3) {
+  font-size: 2.2rem;
 }
 
 .profile-links .fraktur {
@@ -308,7 +322,8 @@ h1 {
 .section > h2 {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(1.7rem, 1.4rem + 1.5vw, 3rem);
+  font-size: 3.3rem;
+  overflow-wrap: anywhere;
   margin-bottom: 2rem;
   color: var(--text-primary);
   text-align: left;
@@ -384,12 +399,16 @@ h1 {
 }
 
 .blog-content h2,
-.blog-content h3,
-.article-heading h3 {
+.blog-content h3 {
   font-family: var(--font-body);
   font-weight: 700;
   font-size: 1.4rem;
   letter-spacing: -1px;
+}
+
+.blog-content h2,
+.blog-content h3,
+.article-heading h3 {
   margin-bottom: 0.5rem;
   color: var(--text-primary);
 }
@@ -513,11 +532,7 @@ button,
 }
 
 .music-card h4 {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 1.75rem;
   line-height: 1.15;
-  letter-spacing: 0;
   margin-bottom: 0.75rem;
   color: var(--text-primary);
 }
@@ -1724,10 +1739,7 @@ button,
 }
 
 .music-lightbox-info h2 {
-  font-family: var(--font-body);
-  font-weight: 700;
   font-size: 1.8rem;
-  letter-spacing: -1px;
   margin-bottom: 0.3rem;
   text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
 }
@@ -2202,10 +2214,6 @@ button,
 }
 
 .playlist-info :is(h2, h3) {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 1.3rem;
-  letter-spacing: -1px;
   color: var(--text-primary);
   margin-bottom: 0.3rem;
 }
@@ -2323,11 +2331,9 @@ body:has(.playlist-backdrop) {
 }
 
 .playlist-header-info h1 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(1.7rem, 1.4rem + 1.5vw, 3rem);
+  font-size: 3.3rem;
+  overflow-wrap: anywhere;
   color: var(--text-primary);
-  text-transform: uppercase;
   text-shadow: 0 0 1.25rem var(--shadow-color);
 }
 
@@ -2592,10 +2598,6 @@ body:has(.playlist-backdrop) {
     text-align: center;
   }
 
-  .playlist-header-info h1 {
-    font-size: 2rem;
-  }
-
   .playlist-header-image {
     width: 150px;
     height: 150px;
@@ -2634,10 +2636,6 @@ body:has(.playlist-backdrop) {
 }
 
 @media (max-width: 480px) {
-  .playlist-header-info h1 {
-    font-size: 1.5rem;
-  }
-
   .playlist-header-image {
     width: 120px;
     height: 120px;
@@ -2971,4 +2969,301 @@ body:has(.custom-lightbox[open], .music-lightbox[open]) {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.profile-row:has(.meanwhile) {
+  display: grid;
+  gap: 2rem 6vw;
+  justify-content: center;
+}
+
+@media (min-width: 52rem) {
+  .profile-row:has(.meanwhile) {
+    grid-template-columns: minmax(0, 40rem) minmax(0, 26rem);
+    align-items: start;
+  }
+}
+
+.meanwhile {
+  width: min(100%, 26rem);
+  min-width: 0;
+  margin-inline: auto;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+
+.note-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem;
+}
+
+.note-heading h2 {
+  padding: .5rem 1rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-bottom: 0;
+  border-radius: .6rem 1.5rem 0 0;
+  position: relative;
+  top: 1px;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.note-heading button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  font-size: 1.35rem;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.meanwhile p {
+  white-space: pre-line;
+  margin-bottom: .6rem;
+}
+
+.meanwhile a {
+  color: inherit;
+  text-underline-offset: .15em;
+}
+
+.meanwhile time {
+  font-size: .95rem;
+}
+
+.meanwhile :is(a, button):not(.video-actions > *):is(:hover, :focus-visible) {
+  color: var(--accent-yellow);
+}
+
+.note-content :is(img, audio, video) {
+  display: block;
+  max-width: 100%;
+  max-height: 9rem;
+  margin-bottom: .65rem;
+  object-fit: contain;
+}
+
+.note-file {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 0 .6rem .6rem .6rem;
+  padding: 0 1rem;
+}
+
+.note-profile,
+.note-file footer {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding-block: .75rem;
+}
+
+.note-profile {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.note-profile img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.note-profile strong {
+  display: block;
+  color: var(--text-primary);
+  font-size: 1.3rem;
+}
+
+.note-profile small {
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--accent-yellow);
+}
+
+.note-content {
+  height: 15rem;
+  overflow: auto;
+  padding-block: .9rem;
+  scrollbar-width: thin;
+}
+
+.note-file footer {
+  position: relative;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border-color);
+}
+
+.meanwhile .video-actions {
+  display: flex;
+  gap: .4rem;
+}
+
+.meanwhile .video-share {
+  bottom: 4rem;
+  right: 0;
+  width: min(14rem, 100%);
+}
+
+@media (max-width: 24rem) {
+  .note-heading h2 {
+    padding-inline: .25rem;
+  }
+
+  .note-heading button {
+    width: 2.25rem;
+  }
+
+  .note-file {
+    padding-inline: .6rem;
+  }
+
+  .note-file footer {
+    gap: .25rem;
+  }
+}
+
+.note-heading > div:not([hidden]) {
+  display: flex;
+}
+
+.support-button,
+#support-dialog :is(a, .support-copy) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 46px;
+  padding: .5rem 1.25rem;
+  border: 1px solid var(--accent-yellow);
+  border-radius: 999px;
+  background: var(--accent-yellow);
+  color: var(--bg-primary);
+  font: 1.25rem/1.2 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.support-button {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  margin: 1.25rem auto 0;
+  background: radial-gradient(circle at 34% 22%, #ffe994, var(--accent-yellow) 58%, #c99328);
+  box-shadow: inset 0 2px 2px #fff6bd, inset 0 -3px 4px #86530980,
+    0 3px 0 #805216, 0 7px 12px #0009;
+}
+
+.support-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 14px 3px #ffdc61, 0 0 38px 9px var(--accent-yellow);
+  opacity: .38;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .support-button::before {
+    animation: support-glow 4.8s ease-in-out infinite;
+  }
+}
+
+@keyframes support-glow {
+  0%, 100% { opacity: .22; }
+  50% { opacity: .72; }
+}
+
+.support-button svg {
+  width: 48px;
+  height: 48px;
+  color: #88550e;
+  filter: drop-shadow(0 -1px 0 #fff6bd) drop-shadow(0 2px 1px #70400099);
+}
+
+.support-button:active {
+  transform: translateY(2px);
+}
+
+#support-label {
+  display: block;
+  margin-top: .75rem;
+  font-size: 1.3rem;
+  letter-spacing: .06em;
+  color: #575957;
+  text-shadow: 0 -1px 0 #adafa9, 0 1px 1px #000, 0 3px 3px #000a;
+}
+
+#support-dialog {
+  margin: auto;
+  padding: 1.25rem;
+  width: min(22rem, 92vw);
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 1.15rem;
+}
+
+#support-dialog::backdrop {
+  background: rgb(0 0 0 / 75%);
+}
+
+#support-title {
+  font-size: 2.2rem;
+  margin-inline: 2rem;
+}
+
+#support-dialog form button {
+  position: absolute;
+  top: .5rem;
+  right: .5rem;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.6rem;
+  cursor: pointer;
+}
+
+#support-dialog img {
+  display: block;
+  width: min(100%, 15rem);
+  height: auto;
+  margin: .75rem auto;
+  image-rendering: pixelated;
+}
+
+.support-address {
+  user-select: all;
+}
+
+#support-dialog .support-copy {
+  background: transparent;
+  color: var(--accent-yellow);
+  width: 100%;
+  margin: .75rem 0;
+}
+
+.support-button:hover,
+#support-dialog :is(a, button):hover {
+  filter: brightness(1.2);
+}
+
+#support-dialog [role="status"] {
+  display: block;
+  min-height: 1.5em;
+  margin-top: .5rem;
+  color: var(--accent-yellow);
 }

@@ -534,14 +534,17 @@ function nostrReferenceParts(text, frontend, compact = false) {
   return parts;
 }
 
-function videoCaption(caption, text, frontend) {
-  const tokens = /https?:\/\/[^\s<>"']+|nostr:(?:npub1|nprofile1)[a-z0-9]+|#[\p{L}\p{N}_]+/gu;
+function renderCaption(caption, text, frontend) {
+  const tokens = /https?:\/\/[^\s<>"']+|nostr:(?:npub1|nprofile1|nevent1)[a-z0-9]+|#[\p{L}\p{N}_]+/gu;
   let start = 0;
   for (const match of text.matchAll(tokens)) {
     const token = match[0].replace(/[.,!?;:)]+$/, '');
     let label = token;
     let href = httpMediaURL(token);
-    if (frontend && token.startsWith('nostr:')) {
+    if (frontend && token.startsWith('nostr:nevent1')) {
+      href = articleReferenceURL(token, frontend);
+      label = 'Quoted note ↗';
+    } else if (frontend && token.startsWith('nostr:')) {
       const key = token.slice(6);
       href = frontend + '/users/' + key;
       label = '@' + key.slice(0, 10) + '…' + key.slice(-5);
@@ -588,7 +591,7 @@ function videoActionIcon(control, label, path) {
   return control;
 }
 
-function videoActions(info, frontend, id, url) {
+function eventActions(info, frontend, id, {url, boost = false} = {}) {
   const nevent = encodeNevent(id);
   const note = frontend && nevent ? frontend + '/' + nevent : '';
   if (!note && !url) return;
@@ -596,6 +599,8 @@ function videoActions(info, frontend, id, url) {
   actions.className = 'video-actions';
   if (note) actions.append(videoActionIcon(videoLink('', note), 'Comment on Nostr',
     'M21 11.5a9 9 0 0 1-9 9 10 10 0 0 1-4-.9L3 21l1.5-4.5A9 9 0 1 1 21 11.5Z'));
+  if (boost && note) actions.append(videoActionIcon(videoLink('', note), 'Boost on Nostr',
+    'M3 11V8a2 2 0 0 1 2-2h15m-4-4 4 4-4 4M21 13v3a2 2 0 0 1-2 2H4m4-4-4 4 4 4'));
   const share = document.createElement('button');
   videoActionIcon(share, 'Share', 'M21 10 13 3v4C6 7 3 12 3 20c2-5 5-7 10-7v4Z');
   share.setAttribute('aria-expanded', 'false');
@@ -678,6 +683,7 @@ function videoActions(info, frontend, id, url) {
   });
   options.append(status);
   info.append(actions, options);
+  return note;
 }
 
 function videoEntry(event) {
@@ -850,7 +856,7 @@ function videoInfo(clip, container, inDialog = false) {
   const caption = document.createElement('p');
   caption.className = 'video-caption';
   if (inDialog) caption.id = 'videoCaption';
-  videoCaption(caption, clip.caption, frontend);
+  renderCaption(caption, clip.caption, frontend);
   const meta = document.createElement('div');
   meta.className = 'video-meta';
 
@@ -872,7 +878,7 @@ function videoInfo(clip, container, inDialog = false) {
     meta.append(size);
   }
   info.append(caption, meta);
-  videoActions(info, frontend, event.id, url);
+  eventActions(info, frontend, event.id, {url});
   return info;
 }
 
@@ -1325,7 +1331,27 @@ function initHeroSlideshow(hero, pictures) {
 // 8. INIT
 // ============================================
 
+function initSupport() {
+  const dialog = document.getElementById('support-dialog');
+  if (!dialog) return;
+  const address = dialog.querySelector('.support-address').textContent;
+  const status = dialog.querySelector('[role="status"]');
+  document.querySelector('.support-button').addEventListener('click', () => {
+    status.textContent = '';
+    dialog.showModal();
+  });
+  dialog.querySelector('.support-copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(address);
+      status.textContent = 'Address copied!';
+    } catch {
+      window.prompt('Copy Lightning address', address);
+    }
+  });
+}
+
 document.addEventListener('DOMContentLoaded', function() {
+  initSupport();
   const navigation = document.querySelector('.site-nav');
   const updateScrollPadding = () => {
     document.documentElement.style.setProperty('--nav-height', navigation.offsetHeight + 'px');
@@ -1399,3 +1425,83 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 console.log('✅ Site initialized successfully!');
+
+// Keep the first note readable without JavaScript.
+function initMeanwhile(panel) {
+  const notes = panel.querySelectorAll('article');
+  const frontend = httpMediaURL(panel.dataset.frontend).replace(/\/+$/, '');
+  for (const note of notes) {
+    const body = note.querySelector('p');
+    const text = body.textContent;
+    body.replaceChildren();
+    renderCaption(body, text, frontend);
+    const href = eventActions(note.querySelector('footer'), frontend, note.dataset.id, {boost: true});
+    if (href) {
+      const date = note.querySelector('time');
+      const link = videoLink('', href);
+      date.replaceWith(link);
+      link.append(date, ' ↗');
+    }
+    const media = note.querySelector('audio, video');
+    if (media) {
+      const mirrors = new Set([media.dataset.originalSrc, ...(window.blossomAlternates?.(media.src) || [])]);
+      mirrors.delete(media.src);
+      const urls = mirrors.values();
+      media.addEventListener('error', () => {
+        const next = urls.next();
+        if (!next.done) media.src = next.value;
+      });
+    }
+  }
+
+  if (notes.length < 2) return;
+  const toggle = panel.querySelector('[data-rotation]');
+  const position = panel.querySelector('[data-position]');
+  const pages = panel.querySelector('.note-pages');
+  let current = 0;
+  let timer;
+  let rotating = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function schedule() {
+    clearTimeout(timer);
+    const reading = panel.matches(':hover, :focus-within') && document.activeElement !== toggle;
+    const active = rotating && !document.hidden && !reading;
+    pages.setAttribute('aria-live', active ? 'off' : 'polite');
+    if (active) timer = setTimeout(() => advance(1), 12000);
+  }
+
+  function setRotation(enabled) {
+    rotating = enabled;
+    toggle.textContent = enabled ? 'Ⅱ' : '▶';
+    toggle.title = enabled ? 'Pause notes' : 'Play notes';
+    toggle.setAttribute('aria-label', toggle.title);
+    schedule();
+  }
+
+  function advance(step) {
+    const previous = notes[current];
+    previous.querySelector('audio, video')?.pause();
+    previous.querySelector('[aria-expanded="true"]')?.click();
+    previous.hidden = true;
+    current = (current + step + notes.length) % notes.length;
+    notes[current].hidden = false;
+    position.textContent = (current + 1) + ' / ' + notes.length;
+    schedule();
+  }
+
+  toggle.parentElement.hidden = false;
+  position.hidden = false;
+  position.textContent = '1 / ' + notes.length;
+  for (const button of panel.querySelectorAll('[data-step]')) {
+    button.addEventListener('click', () => advance(Number(button.dataset.step)));
+  }
+  toggle.addEventListener('click', () => setRotation(!rotating));
+  panel.addEventListener('play', () => setRotation(false), true);
+  for (const event of ['pointerenter', 'pointerleave', 'focusin', 'focusout']) {
+    panel.addEventListener(event, () => queueMicrotask(schedule));
+  }
+  document.addEventListener('visibilitychange', schedule);
+  setRotation(rotating);
+}
+
+document.querySelectorAll('.meanwhile').forEach(initMeanwhile);
