@@ -5,8 +5,9 @@
   {{- $tags := slice -}}
   {{- $references := 0 -}}
   {{- $name := "Untitled Playlist" -}}
-  {{- $description := "" -}}
+  {{- $description := .content | default "" -}}
   {{- $image := "" -}}
+  {{- $metadata := newScratch -}} -}}
   {{- $tracks := slice -}}
   {{- range .tags -}}
     {{- if ge (len .) 2 -}}
@@ -16,12 +17,14 @@
       {{- else if eq (index . 0) "title" -}}{{- $name = $value -}}
       {{- else if eq (index . 0) "description" -}}{{- $description = $value -}}
       {{- else if eq (index . 0) "image" -}}{{- $image = $value -}}
+      {{- else if in (slice "license" "language" "released" "published_at") (index . 0) -}}
+        {{- $metadata.Set (index . 0) $value -}}
       {{- else if eq (index . 0) "a" -}}
         {{- $references = add $references 1 -}}
         {{- with $catalogue.Get $value -}}{{- $tracks = $tracks | append . -}}{{- end -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}
-  {{- $items = $items | append (dict "id" .id "pubkey" .pubkey "created_at" .created_at "d" $d "address" (printf "%v:%v:%s" .kind .pubkey $d) "tags" $tags "references" $references "name" $name "description" $description "image" $image "tracks" $tracks) -}}
+  {{- $items = $items | append (dict "id" .id "pubkey" .pubkey "created_at" .created_at "d" $d "address" (printf "%v:%v:%s" .kind .pubkey $d) "tags" $tags "references" $references "metadata" $metadata.Values "name" $name "description" $description "image" $image "tracks" $tracks) -}}
 {{- end -}}
 {{- return $items -}}

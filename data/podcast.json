@@ -2,216 +2,138 @@
   "publisher": {
     "pubkey": "3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40",
     "guid": "103cc025-e811-5182-b22a-daeef58a6073",
-    "filename": "setto-pubfeed.xml",
-    "name": "To Setto Setto",
-    "funding": "https://shop.basspistol.com/tosettosetto/",
-    "date": "2026-01-01T14:19:01Z"
+    "filename": "setto-pubfeed.xml"
   },
   "releases": {
     "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:darkweb-1765800968679": {
       "guid": "575604d4-efdc-5aa1-a8bd-598798b65553",
       "filename": "darkweb.xml",
-      "published": true,
-      "explicit": false,
-      "complete": true,
-      "license": "cc-by-nc-sa-4.0",
-      "date": "2025-12-27T14:06:50Z",
-      "funding": "https://shop.basspistol.com/bpist-ep002/",
-      "description": "As dystopian as the present might seem on-line, there is always room for the strange in the cypher. At the end of the tunnel through the flashy but controlled cyberspace we call the \"Internet\", there is a light of hope for the underground.\n\nMusic, lyrics, production mix and mastering by 徒 Setto セット\n\nCover art by Ritarn\n\nLicensed: CC-BY-SA-NC"
+      "published": true
     },
     "legacy:89faae20-abcd-5f1f-8300-7cfd03d0f00d": {
       "guid": "89faae20-abcd-5f1f-8300-7cfd03d0f00d",
       "filename": "littlebug-ep.xml",
       "published": true,
-      "explicit": false,
-      "complete": true,
-      "license": "cc-by-nc-sa-4.0",
-      "date": "2026-01-11T12:14:48+00:00",
-      "funding": "https://shop.basspistol.com/settoshi-tonami/",
-      "description": "Lofi Hiphop from planet Foss.\n\nSaxophone and flute: Randulo\n\nMastered by Dr.Tikov at Chilled & Study Robomagic Studios",
-      "title": "Little Bug EP",
-      "image": "https://media.basspistol.com/setto.basspistol.com/little-bug-ep/2-little-bug.jpeg",
       "tracks": [
         "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1768218717100-9yyirjx",
         "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1768218717500-06vv84q"
-      ],
-      "link": "https://shop.basspistol.com/bpist-ep004/"
+      ]
     },
     "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:cannelloni-1767097197637": {
       "guid": "c9de4288-73ae-577e-a890-d5b306155ead",
       "filename": "cannelloni.xml",
-      "published": true,
-      "explicit": false,
-      "complete": true,
-      "license": "cc-by-nc-sa-4.0",
-      "date": "2025-12-30T10:22:00+00:00",
-      "funding": "https://shop.basspistol.com/settoshi-tonami/",
-      "description": "Tubes of music filled with delicious stuff"
+      "published": true
     },
     "legacy:67d28ca5-280e-5071-9b86-665a25cd36f6": {
       "guid": "67d28ca5-280e-5071-9b86-665a25cd36f6",
       "filename": "cybergranny.xml",
       "published": true,
-      "explicit": false,
-      "complete": true,
-      "license": "cc-by-nc-sa-4.0",
-      "date": "2025-12-27T14:22:10+00:00",
-      "funding": "https://shop.basspistol.com/bpist-s006/",
-      "description": "Got a friend request from my grandma\nBut she spelled her name with an \"O\"\nFelt like it came from Futurama\nBut I know my OP-sec yo!",
-      "title": "Cyber Grany",
-      "image": "https://shop.basspistol.com/bpist-s006/cover_1024.jpg",
       "tracks": [
         "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:-grand'ma-is-a-cyborg-now-1766867944868-0"
-      ],
-      "link": "https://shop.basspistol.com/bpist-s006/"
+      ]
     },
     "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:unmet-dependencies-1767019268295": {
       "guid": "fcf75475-d752-5a31-9b5e-bdde6472ead9",
       "filename": "unmetdependencies.xml",
-      "published": true,
-      "explicit": false,
-      "complete": true,
-      "license": "cc-by-nc-sa-4.0",
-      "date": "2025-12-29T14:21:04+00:00",
-      "funding": "https://shop.basspistol.com/bpist-ep003/",
-      "description": "Proprietary tools, consultancies, remote labor... The reality in the digital industry is as hard to cope with as it is building software in Haskell. Freedom is luxury, but also a burden. Open your mind, open the source!\n\nIt is through these 2 tracks that 徒 setto セット came to be. Cybersoul bangers of rank; weird and wonderful mixes between autotuned R’n’B, boombass and dope geekery. Blurring the lines of cooldom and cuteness."
+      "published": true
     },
     "legacy:5de3c93e-b918-5aea-8c78-6cad01bfea00": {
       "guid": "5de3c93e-b918-5aea-8c78-6cad01bfea00",
       "filename": "satoshi-mon-ami.xml",
       "published": true,
-      "explicit": false,
-      "complete": true,
-      "license": "cc-by-nc-sa-4.0",
-      "date": "2025-12-27T14:27:29+00:00",
-      "funding": "https://shop.basspistol.com/bpist-ep001/",
-      "description": "The 2 tracks of laid back cloud rap are tales of daily didigtal life-struggles. When day-to-day communication blurrs the line between the virtual and real. Being close to someone, without them knowing, anonymoulsy and obsesively thorugh a device. Decrypting interconnected sub-stories from every node in the graph and losing your mind on it.\n\nWhat's the latest story? FOMO to the max, The Fear Of Missing Out!\n\nMusic, lyrics, production mix and mastering by 徒 Setto セット",
-      "title": "Satoshi mon ami",
-      "image": "https://shop.basspistol.com/bpist-ep001/cover_1280.jpg",
       "tracks": [
         "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:k'as-tu-fait-de-nous?-1766867811499-0",
         "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:rêve-de-toi-1766867813782-1"
-      ],
-      "link": "https://shop.basspistol.com/bpist-ep001/"
+      ]
     }
   },
   "tracks": {
     "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:swipe-1765800260815-0": {
       "guid": "b285584f-b438-4876-94b7-90fdd725fd78",
-      "image": "https://media.basspistol.com/setto.basspistol.com/darkweb/1-swipe.jpeg",
-      "funding": "https://shop.basspistol.com/bpist-ep002/1/",
       "url": "https://media.basspistol.com/setto.basspistol.com/darkweb/1-swipe.mp3",
       "size": 4594520,
       "mime": "audio/mpeg"
     },
     "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:darkweb-1765800261415-1": {
       "guid": "0cf45d74-2d8e-41d7-9040-f91f5fca9bcc",
-      "image": "https://media.basspistol.com/setto.basspistol.com/darkweb/4-darkweb-instrumental-.jpeg",
-      "funding": "https://shop.basspistol.com/bpist-ep002/2/",
       "url": "https://media.basspistol.com/setto.basspistol.com/darkweb/2-darkweb.mp3",
       "size": 4659885,
       "mime": "audio/mpeg"
     },
     "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:swipe-(instrumental)-1765800261815-2": {
       "guid": "8b29b5b4-4c4d-45f2-bf25-309cf768e994",
-      "image": "https://media.basspistol.com/setto.basspistol.com/darkweb/1-swipe.jpeg",
-      "funding": "https://shop.basspistol.com/bpist-ep002/3/",
       "url": "https://media.basspistol.com/setto.basspistol.com/darkweb/3-swipe-instrumental-.mp3",
       "size": 4608961,
       "mime": "audio/mpeg"
     },
     "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:darkweb-(instrumental)-1765800262198-3": {
       "guid": "0146ddd0-04ae-44ee-8181-84bfbbe29f20",
-      "image": "https://media.basspistol.com/setto.basspistol.com/darkweb/4-darkweb-instrumental-.jpeg",
-      "funding": "https://shop.basspistol.com/bpist-ep002/4/",
       "url": "https://media.basspistol.com/setto.basspistol.com/darkweb/4-darkweb-instrumental-.mp3",
       "size": 4598447,
       "mime": "audio/mpeg"
     },
     "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1768218717100-9yyirjx": {
       "guid": "56011c9e-7ce6-4e0b-9aed-cc05b454f005",
-      "image": "https://media.basspistol.com/setto.basspistol.com/little-bug-ep/1-ding-ding-world.jpeg",
-      "funding": "https://shop.basspistol.com/settoshi-tonami/",
       "url": "https://media.basspistol.com/setto.basspistol.com/little-bug-ep/1-ding-ding-world.mp3",
       "size": 5217045,
       "mime": "audio/mpeg"
     },
     "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1768218717500-06vv84q": {
       "guid": "a476b25a-1b02-4448-9408-3becd61ceb6e",
-      "image": "https://media.basspistol.com/setto.basspistol.com/little-bug-ep/2-little-bug.jpeg",
-      "funding": "https://shop.basspistol.com/settoshi-tonami/",
       "url": "https://media.basspistol.com/setto.basspistol.com/little-bug-ep/2-little-bug.mp3",
       "size": 3856055,
       "mime": "audio/mpeg"
     },
     "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1767010361983-08tngfc": {
       "guid": "96c09123-8588-422a-ac64-ea9eb610a4d6",
-      "image": "https://shop.basspistol.com/bpist-s004/cover_480.jpg",
-      "funding": "https://shop.basspistol.com/settoshi-tonami/",
       "url": "https://tortellino.basspistol.org/2b1f32fdbe9a484fc07a4c7f9c909c8ca6cad9f77b75216577a3b845281127ca.mp3",
       "size": 10182599,
       "mime": "audio/mpeg"
     },
     "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1767090871593-8rbh3yv": {
       "guid": "91cc57dd-4e30-4f3d-a2d5-e629e8c4f672",
-      "image": "https://shop.basspistol.com/bpist-s002/cover_800.jpg",
-      "funding": "https://shop.basspistol.com/settoshi-tonami/",
       "url": "https://media.basspistol.com/setto.basspistol.com/2022-Settoshi%20Tonami-Vincent%20Van%20Basquiat.mp3",
       "size": 6482233,
       "mime": "audio/mpeg"
     },
     "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1767090873827-5wylbdk": {
       "guid": "d911d0bf-447e-48c4-b57d-88565b76256f",
-      "image": "https://media.basspistol.com/setto.basspistol.com/2023-Settoshi%20Tonami-Tu-Wang%20Twang.png",
-      "funding": "https://shop.basspistol.com/settoshi-tonami/",
       "url": "https://media.basspistol.com/setto.basspistol.com/2023-Settoshi%20Tonami-Tu-Wang%20Twang.mp3",
       "size": 5555264,
       "mime": "audio/mpeg"
     },
     "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1767090874227-nsbtlgz": {
       "guid": "74c3becf-4baa-4514-8ebf-01e8815730e1",
-      "image": "https://media.basspistol.com/setto.basspistol.com/2025-To%20Setto%20Setto-88%20Miaumi.jpg",
-      "funding": "https://shop.basspistol.com/settoshi-tonami/",
       "url": "https://media.basspistol.com/setto.basspistol.com/2025-To%20Setto%20Setto-88%20Miaumi.mp3",
       "size": 5596032,
       "mime": "audio/mpeg"
     },
     "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:-grand'ma-is-a-cyborg-now-1766867944868-0": {
       "guid": "e160a9fc-2157-4009-b5ad-827e6248d5a6",
-      "image": "https://shop.basspistol.com/bpist-s006/cover_1024.jpg",
-      "funding": "https://shop.basspistol.com/bpist-s006/1/",
       "url": "https://media.basspistol.com/setto.basspistol.com/cyber-grany/2-grand-ma-is-a-cyborg-now.mp3",
       "size": 3349055,
       "mime": "audio/mpeg"
     },
     "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1767018942272-x5uwirw": {
       "guid": "01ab8d74-9ba0-49c1-8dde-e508b2448ffe",
-      "image": "https://shop.basspistol.com/bpist-ep003/cover_1280.jpg",
-      "funding": "https://shop.basspistol.com/bpist-ep003/2/",
       "url": "https://media.basspistol.com/setto.basspistol.com/unmet-dependencies/1-dependency-error.mp3",
       "size": 5192770,
       "mime": "audio/mpeg"
     },
     "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1767018942905-rim57vx": {
       "guid": "c8d2b2f8-e982-4a10-ad19-21152faca857",
-      "image": "https://shop.basspistol.com/bpist-ep003/cover_1280.jpg",
-      "funding": "https://shop.basspistol.com/bpist-ep003/1/",
       "url": "https://media.basspistol.com/setto.basspistol.com/unmet-dependencies/2-pingnu.mp3",
       "size": 3734930,
       "mime": "audio/mpeg"
     },
     "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:k'as-tu-fait-de-nous?-1766867811499-0": {
       "guid": "74adae4d-ae07-4bdd-a84d-3a7125a4bf79",
-      "image": "https://shop.basspistol.com/bpist-ep001/cover_1280.jpg",
-      "funding": "https://shop.basspistol.com/bpist-ep001/",
       "url": "https://media.basspistol.com/setto.basspistol.com/satoshi-mon-ami/1-k-as-tu-fait-de-nous-.mp3",
       "size": 4972894,
       "mime": "audio/mpeg"
     },
     "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:rêve-de-toi-1766867813782-1": {
       "guid": "d7c8678c-9d50-4136-9f22-54e61471471e",
-      "image": "https://shop.basspistol.com/bpist-ep001/cover_1280.jpg",
-      "funding": "https://shop.basspistol.com/bpist-ep001/",
       "url": "https://media.basspistol.com/setto.basspistol.com/satoshi-mon-ami/2-r-ve-de-toi.mp3",
       "size": 3071059,
       "mime": "audio/mpeg"

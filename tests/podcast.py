@@ -88,6 +88,37 @@ class Podcast(unittest.TestCase):
             self.assertEqual([(r.get("address"), r.get("split")) for r in item.findall(recipients)],
                              [("test@example.org", "97"), ("hq@basspistol.com", "3")])
 
+    def test_metadata(self):
+        config = self.root / "hugo.toml"
+        config.write_text(config.read_text().replace('license = ""', 'license = "CC0-1.0"'))
+        self.playlist["tags"].extend([["description", "Updated & live"], ["image", "https://img.test/cover"]])
+        self.tracks[0]["tags"].extend([["license", "CC BY 4.0"], ["image", "https://img.test/song"]])
+        self.tracks[1]["tags"].append(["released", "2024-01-01"])
+        self.save("music/tracks", self.tracks)
+        self.save("playlists/events", [self.playlist])
+        output = self.build()
+        pub = ET.parse(output / "podcast/setto-pubfeed.xml").find("channel")
+        album = ET.parse(output / "podcast/darkweb.xml").find("channel")
+        self.assertEqual(pub.findtext("title"), "Test")
+        self.assertEqual(album.findtext("description"), "Updated & live")
+        self.assertEqual(album.findtext("image/url"), "https://img.test/cover")
+        self.assertIsNone(album.find("pubDate"))
+        self.assertIsNone(album.find(P+"license"))
+        items = album.findall("item")
+        self.assertEqual(items[0].find("{*}image").get("href"), "https://img.test/song")
+        self.assertEqual(items[0].findtext(P+"license"), "cc-by-4.0")
+        self.assertEqual(items[1].findtext(P+"license"), "CC0-1.0")
+        for node in [pub, album, *items]:
+            self.assertEqual(node.find(P+"funding").get("url"), "https://shop.basspistol.com/tosettosetto/")
+        config.write_text(config.read_text().replace("https://shop.basspistol.com/tosettosetto/", ""))
+        self.playlist["tags"].append(["license", "CC BY-SA 4.0"])
+        self.save("playlists/events", [self.playlist])
+        album = ET.parse(self.build() / "podcast/darkweb.xml").find("channel")
+        self.assertIsNone(album.find(".//"+P+"funding"))
+        self.assertEqual(album.findtext(P+"license"), "cc-by-sa-4.0")
+        self.assertEqual(album.findall("item")[1].findtext(P+"license"), "cc-by-sa-4.0")
+        self.assertEqual(album.findall("item")[0].findtext(P+"license"), "cc-by-4.0")
+
     def test_support(self):
         artist = self.profile["pubkey"]
         guest = "f"*64

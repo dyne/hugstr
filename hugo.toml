@@ -27,6 +27,8 @@ disableKinds = ["taxonomy", "term"]
   playlists = "/playlists/:slug/"
 
 [params.podcast]
+  fundingURL = "https://shop.basspistol.com/tosettosetto/"
+  license = "" # Fallback only for music without a Nostr license
   supportTheDev = true # Reserve 3% of podcast payments for Basspistol
   enabled = true
   language = "en"

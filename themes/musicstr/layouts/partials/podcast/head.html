@@ -18,7 +18,7 @@
       {{- $filenames = $filenames | append $release.filename -}}
       {{- $guids = $guids | append $release.guid -}}
       {{- $list := dict -}}
-      {{- $link := $release.link -}}
+      {{- $link := or $profile.website site.Home.Permalink -}}
       {{- if $release.tracks -}}
         {{/* A migrated release can predate its Nostr playlist. */}}
         {{- $catalogue := partialCached "track-catalogue.html" . -}}
@@ -26,7 +26,9 @@
         {{- range $release.tracks -}}
           {{- with $catalogue.Get . }}{{ $tracks = $tracks | append . }}{{ end -}}
         {{- end -}}
-        {{- $list = dict "name" $release.title "image" $release.image "tracks" $tracks "references" (len $release.tracks) -}}
+        {{- if not $tracks }}{{ errorf "Missing tracks for %s" $address }}{{ continue }}{{ end -}}
+        {{- $first := index $tracks 0 -}}
+        {{- $list = dict "name" (or $first.album $first.title) "image" $first.image "tracks" $tracks "references" (len $release.tracks) -}}
       {{- else -}}
         {{- $matches := where $lists "address" $address -}}
         {{- if ne (len $matches) 1 }}{{ errorf "Expected one podcast playlist for %s" $address }}{{ continue }}{{ end -}}
@@ -48,7 +50,11 @@
       {{- end -}}
       {{- $albums = $albums | append (dict "feed" $release "list" $list "link" $link) -}}
     {{- end -}}
-    {{- $ctx := dict "publisher" $publisher "profile" $profile "albums" $albums "tracks" $registry.tracks "settings" site.Params.podcast "base" ("podcast/" | absURL) "home" site.Home.Permalink -}}
+    {{- $published := "" -}}
+    {{- range (index $profiles 0).tags -}}
+      {{- if and (ge (len .) 2) (eq (index . 0) "published_at") }}{{ $published = index . 1 }}{{ end -}}
+    {{- end -}}
+    {{- $ctx := dict "published" $published "publisher" $publisher "profile" $profile "albums" $albums "tracks" $registry.tracks "settings" site.Params.podcast "base" ("podcast/" | absURL) "home" site.Home.Permalink -}}
     {{- $template := resources.Get "podcast.xml" -}}
     {{- range $album := $albums | append (dict "feed" $publisher) -}}
       {{- $path := printf "podcast/%s" $album.feed.filename -}}

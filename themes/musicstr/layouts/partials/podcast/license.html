@@ -1,0 +1,5 @@
+{{- $value := strings.TrimSpace (. | default "") -}}
+{{- if findRE `(?i)^cc by` $value -}}
+  {{- $value = replace (lower $value) " " "-" -}}
+{{- end -}}
+{{- return $value -}}

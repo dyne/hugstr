@@ -6,19 +6,31 @@
 </podcast:value>
 {{ end }}
 {{- end -}}
-{{- $author := or .publisher.name .profile.display_name .profile.name -}}
+{{- $author := or .profile.display_name .profile.name .publisher.pubkey -}}
 {{- $title := $author -}}
 {{- $image := .profile.picture -}}
 {{- $link := or .profile.website .home -}}
 {{- $description := or .profile.about $title -}}
 {{- $medium := "publisher" -}}
 {{- $payments := partial "podcast/payments.html" (dict "feed" .) -}}
+{{- $published := .published -}}
+{{- $license := "" -}}
 {{- if .list -}}
+  {{- $licenses := slice -}}
+  {{- $dates := slice -}}
+  {{- range .list.tracks -}}
+    {{- $licenses = $licenses | append (partial "podcast/license.html" (or .license $.settings.license)) -}}
+    {{- $dates = $dates | append (.released | default "") -}}
+  {{- end -}}
+  {{- $license = partial "podcast/license.html" .list.metadata.license -}}
+  {{- if and (not $license) (eq (len (uniq $licenses)) 1) }}{{ $license = index $licenses 0 }}{{ end -}}
+  {{- $published = or .list.metadata.released .list.metadata.published_at -}}
+  {{- if and (not $published) (eq (len (uniq $dates)) 1) }}{{ $published = index $dates 0 }}{{ end -}}
   {{- $medium = "music" -}}
   {{- $title = .list.name -}}
-  {{- $image = or .feed.image .list.image $image -}}
+  {{- $image = or .list.image $image -}}
   {{- $link = .link -}}
-  {{- $description = or .feed.description .list.description $title -}}
+  {{- $description = or .list.description $title -}}
 {{- end -}}
 {{- $date := "Mon, 02 Jan 2006 15:04:05 -0700" -}}
 <?xml version="1.0" encoding="UTF-8"?>
@@ -29,54 +41,48 @@
   <link>{{ $link | htmlEscape }}</link>
   <atom:link rel="self" type="application/rss+xml" href="{{ .base }}{{ .feed.filename }}"/>
   <generator>musicstr</generator>
-  <language>{{ or .feed.language .settings.language "en" | htmlEscape }}</language>
+  <language>{{ or .list.metadata.language .settings.language "en" | htmlEscape }}</language>
   <itunes:author>{{ $author | htmlEscape }}</itunes:author>
   <category>{{ or .settings.category "Music" | htmlEscape }}</category>
   <itunes:category text="{{ or .settings.category "Music" | htmlEscape }}"/>
   <podcast:guid>{{ .feed.guid }}</podcast:guid>
   <podcast:medium>{{ $medium }}</podcast:medium>
   <podcast:block>no</podcast:block>
-  {{ with .feed.date }}<pubDate>{{ time.Format $date . }}</pubDate>{{ end }}
+  {{ partial "podcast/date.html" $published }}
   <lastBuildDate>{{ time.Format $date now }}</lastBuildDate>
   {{ with $image }}
   <itunes:image href="{{ . | htmlEscape }}"/>
   <image><url>{{ . | htmlEscape }}</url><title>{{ $title | htmlEscape }}</title><link>{{ $link | htmlEscape }}</link></image>
   {{ end }}
-  {{ with .feed.funding }}<podcast:funding url="{{ . | htmlEscape }}">Buy music</podcast:funding>{{ end }}
+  {{ with .settings.fundingurl }}<podcast:funding url="{{ . | htmlEscape }}">Buy music</podcast:funding>{{ end }}
   {{ template "value" $payments }}
   {{ if not .list }}
     {{ range .albums }}
-    <podcast:remoteItem medium="music" feedGuid="{{ .feed.guid }}" feedUrl="{{ $.base }}{{ .feed.filename }}"{{ with or .feed.image .list.image }} feedImg="{{ . | htmlEscape }}"{{ end }}>{{ .list.name | htmlEscape }}</podcast:remoteItem>
+    <podcast:remoteItem medium="music" feedGuid="{{ .feed.guid }}" feedUrl="{{ $.base }}{{ .feed.filename }}"{{ with or .list.image }} feedImg="{{ . | htmlEscape }}"{{ end }}>{{ .list.name | htmlEscape }}</podcast:remoteItem>
     {{ end }}
   {{ else }}
   <podcast:publisher>
     <podcast:remoteItem medium="publisher" feedGuid="{{ .publisher.guid }}" feedUrl="{{ .base }}{{ .publisher.filename }}"/>
   </podcast:publisher>
-  {{ if .feed.complete }}<podcast:complete>yes</podcast:complete>{{ end }}
-  {{ if isset .feed "explicit" }}<itunes:explicit>{{ .feed.explicit }}</itunes:explicit>{{ end }}
-  {{ with .feed.license }}<podcast:license>{{ . | htmlEscape }}</podcast:license>{{ end }}
+  {{ with $license }}<podcast:license>{{ . | htmlEscape }}</podcast:license>{{ end }}
   {{ with .list.tags }}<itunes:keywords>{{ delimit . ", " | htmlEscape }}</itunes:keywords>{{ end }}
   {{ range $i, $track := .list.tracks }}
     {{ $item := index $.tracks .address }}
     <item>
       <title>{{ strings.TrimSpace .title | htmlEscape }}</title>
       <guid isPermaLink="false">{{ $item.guid }}</guid>
-      <link>{{ or $item.funding $.link | htmlEscape }}</link>
+      <link>{{ $.link | htmlEscape }}</link>
       <description>{{ or .content .title | htmlEscape }}</description>
-      {{ with .released }}
-        {{ $released := replaceRE `^([0-9]{2})/([0-9]{2})/([0-9]{4})$` "${3}-${1}-${2}" . }}
-        <pubDate>{{ time.Format $date $released }}</pubDate>
-      {{ end }}
+      {{ partial "podcast/date.html" .released }}
       <itunes:author>{{ or .artist $author | htmlEscape }}</itunes:author>
-      {{ with or $item.image .image $image }}<itunes:image href="{{ . | htmlEscape }}"/><podcast:images srcset="{{ . | htmlEscape }}"/>{{ end }}
+      {{ with or .image $image }}<itunes:image href="{{ . | htmlEscape }}"/><podcast:images srcset="{{ . | htmlEscape }}"/>{{ end }}
       <enclosure url="{{ .url | htmlEscape }}" length="{{ int $item.size }}" type="{{ $item.mime | htmlEscape }}"/>
       {{ with .duration }}<itunes:duration>{{ . | htmlEscape }}</itunes:duration>{{ end }}
-      {{ if isset $.feed "explicit" }}<itunes:explicit>{{ $.feed.explicit }}</itunes:explicit>{{ end }}
       <podcast:season>1</podcast:season>
       <podcast:episode>{{ add $i 1 }}</podcast:episode>
       {{ with .tags }}<itunes:keywords>{{ delimit . ", " | htmlEscape }}</itunes:keywords>{{ end }}
-      {{ with .license }}<podcast:license>{{ replace (lower .) " " "-" | htmlEscape }}</podcast:license>{{ end }}
-      {{ with $item.funding }}<podcast:funding url="{{ . | htmlEscape }}">Buy this track</podcast:funding>{{ end }}
+      {{ with (partial "podcast/license.html" (or .license $.list.metadata.license $.settings.license)) }}<podcast:license>{{ . | htmlEscape }}</podcast:license>{{ end }}
+      {{ with $.settings.fundingurl }}<podcast:funding url="{{ . | htmlEscape }}">Buy music</podcast:funding>{{ end }}
       {{ template "value" (partial "podcast/payments.html" (dict "feed" $ "track" $track)) }}
     </item>
   {{ end }}

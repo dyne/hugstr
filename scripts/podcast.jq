@@ -18,7 +18,7 @@ if $address != "" then
     if (.releases[$old].tracks | sort) != (refs($address) | sort) then
       error("Playlist must contain the same tracks as the legacy feed")
     else
-      .releases[$address] = (.releases[$old] | del(.tracks,.title,.link,.image)) | del(.releases[$old])
+      .releases[$address] = (.releases[$old] | del(.tracks)) | del(.releases[$old])
     end
   else
     .releases[$address] = {filename:$filename,guid:$guid,published:true}

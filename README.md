@@ -79,7 +79,7 @@ Only releases marked `"published": true` appear in the publisher feed.
 Darkweb, Cannelloni and Unmet Dependencies follow their Nostr playlists.
 Little Bug EP, Cyber Grany and Satoshi mon ami use ordered Nostr track
 addresses stored under `legacy:<feed-guid>` because the playlists were missing
-at migration. They use the original release links until a playlist exists.
+at migration. Until bound, they use the first track’s album name and image and link to the artist website.
 
 ### Register and refresh
 
@@ -118,13 +118,33 @@ title, domain and media changes. When migrating a prior feed, supply its
 original GUIDs before publishing. To withdraw a release, change `published` to
 false and rebuild into a clean destination. Keep the identity records.
 
-### Artist settings
+### Feed metadata
 
-The example publisher overrides the profile name, and Darkweb overrides the
-short playlist description and track images. Remove overrides to follow Nostr.
-Optional fields include `funding`, `date`, `language`, `license`, `complete` and
-`explicit` on releases. Set site defaults for language and category in
-`[params.podcast]`.
+Edit the artist profile, playlists and songs on Nostr, then refresh the local
+events and rebuild Hugo. Kind 0 supplies the publisher name, biography, website
+and picture. Kind 34139 supplies the playlist title, description, cover and
+track order. Kind 36787 supplies each song’s title, artist, lyrics, artwork,
+audio URL, release date and license. A playlist’s `released` or `published_at`
+tag takes priority over a shared track date. Without either, differing track
+dates leave the album date unset.
+
+Set these options under the existing `[params.podcast]` in `hugo.toml`.
+
+```toml
+fundingURL = "https://shop.basspistol.com/tosettosetto/"
+license = ""
+```
+
+The funding link appears on the publisher, albums and tracks. Use an empty
+string to omit it. A track uses its own license, then the playlist license,
+then the configured fallback. Leave the fallback empty to omit unknown licenses.
+An album uses its playlist license or a license shared by every track.
+Language and category defaults also live under `[params.podcast]`.
+
+Keep `data/podcast.json` for stable IDs, filenames, publication choices and
+standalone track lists. Cached enclosure details and collaborator Lightning
+addresses support offline builds. Run `scripts/podcast.sh` when these change.
+The registry no longer overrides Nostr descriptions, artwork or release dates.
 
 ### Lightning payments
 
