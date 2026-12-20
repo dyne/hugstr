@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PUBKEY=${PUBKEY:-setto@basspistol.org}
+author=${NPUB:-${PUBKEY:-setto@basspistol.org}}
 RELAY=${RELAY:-wss://tortellino.basspistol.org}
 DATA_DIR=${DATA_DIR:-data}
 
@@ -25,13 +25,13 @@ events=$(mktemp "$DATA_DIR/.events.XXXXXX")
 notes=$(mktemp "$DATA_DIR/.notes.XXXXXX")
 tmp=
 trap 'rm -f -- "$events" "$notes" ${tmp:+"$tmp"}' EXIT
-filters=()
+filters=(-k 10063)
 for kind in "${!outputs[@]}"; do
     [[ $kind == 1 ]] && continue
     filters+=(-k "$kind")
 done
-if ! timeout 30 nak req "${filters[@]}" -a "$PUBKEY" "$RELAY" </dev/null > "$events" ||
-   ! timeout 30 nak req -k 1 -l 20 -a "$PUBKEY" "$RELAY" </dev/null > "$notes"; then
+if ! timeout 30 nak req "${filters[@]}" -a "$author" "$RELAY" </dev/null > "$events" ||
+   ! timeout 30 nak req -k 1 -l 20 -a "$author" "$RELAY" </dev/null > "$notes"; then
     echo "Warning: relay request failed. All cached files left unchanged." >&2
     exit 1
 fi
@@ -67,4 +67,21 @@ for kind in "${!outputs[@]}"; do
     fi
     tmp=
 done
+
+# Blossom preferences are optional. Keep the last usable server list.
+tmp=$(mktemp "$DATA_DIR/.blossom.XXXXXX")
+if ! jq -s '
+    map(select(.kind == 10063)) | sort_by(-.created_at, .id) | first |
+    reduce (.tags[]? | select(.[0] == "server") | .[1] | strings |
+      select(test("^https?://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~-]+)*/?$")) |
+      rtrimstr("/")) as $url
+      ([]; if index($url) then . else . + [$url] end) |
+    select(length > 0)
+  ' "$events" > "$tmp"; then
+    echo "Warning: could not process Blossom preferences." >&2
+    status=1
+elif [[ -s $tmp ]]; then
+    mv -- "$tmp" "$DATA_DIR/blossom.json"
+    echo "Saved kind 10063 to $DATA_DIR/blossom.json"
+fi
 exit "$status"
