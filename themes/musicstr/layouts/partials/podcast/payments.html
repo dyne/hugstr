@@ -31,7 +31,7 @@
 {{- if not $valid -}}
   {{- warnf "Omitting incomplete podcast payments for %s. Check zap weights and kind 0 lud16 addresses with scripts/podcast.sh" (or .track.address $publisher) -}}
 {{- else -}}
-  {{- $support := $feed.settings.supportthedev | default false -}}
+  {{- $support := $feed.settings.supportthedev | default true -}}
   {{- /* Use relative integer weights to preserve fractional percentages exactly. */ -}}
   {{- if eq (len $rows) 1 }}{{ $total = 1 }}{{ end -}}
   {{- range $rows -}}

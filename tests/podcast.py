@@ -86,7 +86,7 @@ class Podcast(unittest.TestCase):
             self.assertEqual(item.find("enclosure").attrib, dict(old.find("enclosure").attrib, length=str(size)))
             recipients = P+"value/"+P+"valueRecipient"
             self.assertEqual([(r.get("address"), r.get("split")) for r in item.findall(recipients)],
-                             [("test@example.org", "100")])
+                             [("test@example.org", "97"), ("hq@basspistol.com", "3")])
 
     def test_support(self):
         artist = self.profile["pubkey"]
@@ -102,10 +102,12 @@ class Podcast(unittest.TestCase):
             return [(r.get("address"), int(r.get("split"))) for r in node.findall(P+"value/"+P+"valueRecipient")]
 
         config = self.root / "hugo.toml"
-        for enabled in (False, True):
-            with self.subTest(enabled=enabled):
-                if enabled:
-                    config.write_text(config.read_text().replace("supportTheDev = false", "supportTheDev = true"))
+        original = config.read_text()
+        for setting in ("true", "false", None):
+            with self.subTest(setting=setting):
+                enabled = setting != "false"
+                line = f"supportTheDev = {setting}" if setting else ""
+                config.write_text(original.replace("supportTheDev = true", line))
                 output = self.build()
                 pub = ET.parse(output / "podcast/setto-pubfeed.xml").find("channel")
                 album = ET.parse(output / "podcast/darkweb.xml").find("channel")

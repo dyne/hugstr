@@ -128,13 +128,20 @@ Optional fields include `funding`, `date`, `language`, `license`, `complete` and
 
 ### Lightning payments
 
-Under `[params.podcast]` in `hugo.toml`, set `supportTheDev = true` to reserve
-3% of publisher, album and track payments for Basspistol at `hq@basspistol.com`.
-The default is `false`. Publisher and album feeds use the kind 0 `lud16`
-Lightning address. Tracks use their Nostr `zap` recipients and relative weights.
-A track without zap tags inherits the publisher address. With support enabled,
-track recipients share the remaining 97% in their original proportions. The
-XML uses integer weights, so a 95/5 split becomes 9215/485/300.
+**Developer support is enabled by default.** Each publisher, album and track
+payment allocates 3% to Basspistol at `hq@basspistol.com`. This also applies
+when the setting is absent.
+
+To opt out, set `supportTheDev = false` under the existing `[params.podcast]`
+section in [hugo.toml](hugo.toml) and rebuild the site with `hugo`. Set it back
+to `true` to restore developer support.
+
+Publisher and album payments go to the kind 0 `lud16` Lightning address.
+Tracks follow their Nostr `zap` weights, falling back to the publisher address
+when no zap tags exist. With support enabled, these recipients share the
+remaining 97% proportionally. For example, a 95/5 split becomes 92.15% and
+4.85%, with 3% for Basspistol. With support disabled, recipients keep the
+full 95/5 split.
 
 Run `scripts/podcast.sh` after fetching new tracks. It looks up other recipients'
 kind 0 profiles with nak using the configured relay, Damus and Primal, caching
