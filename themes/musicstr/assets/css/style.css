@@ -258,6 +258,7 @@ h1 {
   font-weight: 400;
 }
 
+.article-interactions > p.fraktur,
 .note-heading h2,
 .article-heading h3,
 .music-card h4,
@@ -2946,7 +2947,53 @@ body:has(.main-header, .blog-article) .site-nav:not(.scrolled):not(:focus-within
   }
 }
 
-.blog-full-content + p {
+.article-interactions {
+  margin: 3rem auto 0;
+  max-width: 42rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border-color);
+  text-align: center;
+}
+
+.article-interactions > p {
+  max-width: 38ch;
+  margin: 0 auto .75rem;
+  text-wrap: balance;
+}
+
+.article-buttons,
+.article-actions .video-actions {
+  display: flex;
+  justify-content: center;
+  gap: clamp(1.5rem, 6vw, 3rem);
+}
+
+.article-buttons a.support-button svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+
+.article-actions {
+  position: relative;
+  margin-top: 1.5rem;
+}
+
+.article-actions .video-actions {
+  gap: .65rem;
+}
+
+.article-actions .video-share:not([hidden]) {
+  bottom: calc(100% + .5rem);
+  right: 50%;
+  transform: translateX(50%);
+  width: min(14rem, 100%);
+  z-index: 2;
+}
+
+.article-interactions + p {
   margin-top: 1.5rem;
 }
 
@@ -3195,7 +3242,8 @@ body:has(.custom-lightbox[open], .music-lightbox[open]) {
   transform: translateY(2px);
 }
 
-#support-label {
+#support-label,
+.article-buttons > div > span {
   display: block;
   margin-top: .75rem;
   font-size: 1.3rem;

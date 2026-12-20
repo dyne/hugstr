@@ -443,6 +443,11 @@ function videoLink(label, href) {
 }
 
 function initArticles(root) {
+  root.querySelectorAll('.article-interactions').forEach(article => {
+    const frontend = httpMediaURL(article.closest('article').dataset.articleFrontend).replace(/\/+$/, '');
+    eventActions(article.querySelector('.article-actions'), frontend, article.dataset.id,
+      {boost: true, article});
+  });
   root.querySelectorAll('[data-article-frontend]').forEach(linkArticleReferences);
 }
 
@@ -591,14 +596,25 @@ function videoActionIcon(control, label, path) {
   return control;
 }
 
-function eventActions(info, frontend, id, {url, boost = false} = {}) {
+function eventActions(info, frontend, id, {url, boost = false, article} = {}) {
   const nevent = encodeNevent(id);
   const note = frontend && nevent ? frontend + '/' + nevent : '';
-  if (!note && !url) return;
+  if (!note && !url && !article) return;
   const actions = document.createElement('div');
   actions.className = 'video-actions';
-  if (note) actions.append(videoActionIcon(videoLink('', note), 'Comment on Nostr',
-    'M21 11.5a9 9 0 0 1-9 9 10 10 0 0 1-4-.9L3 21l1.5-4.5A9 9 0 1 1 21 11.5Z'));
+  if (note) {
+    const reply = videoActionIcon(videoLink('', note), article ? 'Reply on Nostr' : 'Comment on Nostr',
+      'M21 11.5a9 9 0 0 1-9 9 10 10 0 0 1-4-.9L3 21l1.5-4.5A9 9 0 1 1 21 11.5Z');
+    if (article) {
+      const group = document.createElement('div');
+      reply.className = 'support-button';
+      const label = document.createElement('span');
+      label.textContent = 'Reply';
+      group.append(reply, label);
+      article.querySelector('.article-buttons').prepend(group);
+      article.querySelector('p').hidden = false;
+    } else actions.append(reply);
+  }
   if (boost && note) actions.append(videoActionIcon(videoLink('', note), 'Boost on Nostr',
     'M3 11V8a2 2 0 0 1 2-2h15m-4-4 4 4-4 4M21 13v3a2 2 0 0 1-2 2H4m4-4-4 4 4 4'));
   const share = document.createElement('button');
@@ -674,11 +690,12 @@ function eventActions(info, frontend, id, {url, boost = false} = {}) {
       }
     });
   }
+  if (article) copy('Copy article link', article.dataset.url);
   if (note) copy('Copy post link', note);
   if (nevent) copy('Copy Nostr reference', 'nostr:' + nevent);
   if (url) copy('Copy video URL', url);
   if (window.navigator?.share) option('Share via…', async () => {
-    try { await navigator.share({url: note || url}); }
+    try { await navigator.share({url: article?.dataset.url || note || url}); }
     catch (error) { if (error.name !== 'AbortError') status.textContent = 'Could not share. Try copying the link.'; }
   });
   options.append(status);
@@ -1336,7 +1353,7 @@ function initSupport() {
   if (!dialog) return;
   const address = dialog.querySelector('.support-address').textContent;
   const status = dialog.querySelector('[role="status"]');
-  document.querySelector('.support-button').addEventListener('click', () => {
+  document.querySelector('[aria-controls="support-dialog"]').addEventListener('click', () => {
     status.textContent = '';
     dialog.showModal();
   });
