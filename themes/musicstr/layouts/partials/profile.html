@@ -12,7 +12,7 @@
           {{ with .lud16 }}
             {{ $profile = merge $profile (dict "lud16" (strings.TrimSpace .)) }}
           {{ end }}
-          {{ range slice "display_name" "name" "picture" }}
+          {{ range slice "display_name" "name" "picture" "banner" "about" }}
             {{ $key := . }}
             {{ with index $metadata $key }}
               {{ $profile = merge $profile (dict $key (partial "blossom.html" .)) }}
