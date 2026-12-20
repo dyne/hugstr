@@ -423,76 +423,456 @@ function renderRandomPictures(picturesData, containerId, randomize = false) {
 // 5. VIDEOS RENDERER
 // ============================================
 
-function renderRandomVideos(videosData, containerId, randomize = false) {
-  const container = document.getElementById(containerId);
-  if (!container) return;
+// Decode the BlurHash cosine coefficients into a small, locally generated PNG.
+function videoPreview(hash, portrait) {
+  if (!hash || hash.length < 6 || hash.length > 166) return;
+  const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz#$%*+,-.:;=?@[]^_{|}~';
+  const digits = Array.from(hash, c => alphabet.indexOf(c));
+  const nx = digits[0] % 9 + 1;
+  const ny = Math.floor(digits[0] / 9) + 1;
+  if (digits.includes(-1) || ny > 9 || hash.length !== 4 + 2 * nx * ny) return;
 
-  const selected = randomize
-    ? shuffleArray(videosData).slice(0, 2)
-    : [...videosData].sort((a, b) => b.created_at - a.created_at).slice(0, 2);
+  const dc = digits.slice(2, 6).reduce((n, d) => n * 83 + d, 0);
+  if (dc > 0xffffff) return;
+  const rgb = [dc >> 16, (dc >> 8) & 255, dc & 255];
+  const colors = [rgb.map(channel => {
+    const v = channel / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  })];
+  const scale = (digits[1] + 1) / 166;
+  for (let i = 6; i < digits.length; i += 2) {
+    const value = digits[i] * 83 + digits[i + 1];
+    if (value >= 19 ** 3) return;
+    colors.push([361, 19, 1].map(divisor => {
+      const v = (Math.floor(value / divisor) % 19 - 9) / 9;
+      return v * Math.abs(v) * scale;
+    }));
+  }
 
-  container.replaceChildren();
-
-  selected.forEach(event => {
-    const fields = new Map();
-    for (const tag of event.tags || []) {
-      if (!Array.isArray(tag) || tag[0] !== 'imeta') continue;
-      const entries = tag.slice(1).filter(value => typeof value === 'string');
-      // Older events may put all the imeta fields in one string.
-      const metadata = entries.length === 1
-        ? entries[0].split(/\s+(?=(?:url|m|alt|dim)\s)/)
-        : entries;
-      for (const entry of metadata) {
-        const separator = entry.indexOf(' ');
-        if (separator > 0) fields.set(entry.slice(0, separator), entry.slice(separator + 1));
+  const canvas = document.createElement('canvas');
+  const width = canvas.width = portrait ? 27 : 48;
+  const height = canvas.height = portrait ? 48 : 27;
+  const ctx = canvas.getContext?.('2d');
+  if (!ctx) return;
+  const pixels = ctx.createImageData(width, height);
+  const basis = (length, count) => Array.from({length}, (_, p) =>
+    Array.from({length: count}, (_, i) => Math.cos(Math.PI * p * i / length)));
+  const xs = basis(width, nx);
+  const ys = basis(height, ny);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const sum = [0, 0, 0];
+      for (let i = 0; i < colors.length; i++) {
+        const weight = xs[x][i % nx] * ys[y][Math.floor(i / nx)];
+        for (let c = 0; c < 3; c++) sum[c] += colors[i][c] * weight;
       }
+      const offset = (y * width + x) * 4;
+      for (let c = 0; c < 3; c++) {
+        const v = sum[c];
+        pixels.data[offset + c] = 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
+      }
+      pixels.data[offset + 3] = 255;
     }
+  }
+  ctx.putImageData(pixels, 0, 0);
+  return canvas.toDataURL();
+}
 
+function videoLink(label, href) {
+  const link = document.createElement('a');
+  link.href = href;
+  link.textContent = label;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  return link;
+}
+
+function videoCaption(caption, text, frontend) {
+  const tokens = /https?:\/\/[^\s<>"']+|nostr:(?:npub1|nprofile1)[a-z0-9]+|#[\p{L}\p{N}_]+/gu;
+  let start = 0;
+  for (const match of text.matchAll(tokens)) {
+    const token = match[0].replace(/[.,!?;:)]+$/, '');
+    let label = token;
+    let href = httpMediaURL(token);
+    if (frontend && token.startsWith('nostr:')) {
+      const key = token.slice(6);
+      href = frontend + '/users/' + key;
+      label = '@' + key.slice(0, 10) + '…' + key.slice(-5);
+    } else if (frontend && token.startsWith('#')) {
+      href = frontend + '/search?t=notes&q=' + encodeURIComponent(token);
+    }
+    if (!href) continue;
+    caption.append(text.slice(start, match.index), videoLink(label, href));
+    start = match.index + token.length;
+  }
+  if (start) caption.append(text.slice(start));
+  else caption.textContent = text;
+}
+
+// NIP-19 nevent with just the event ID (type 0, 32 bytes), encoded as Bech32.
+function videoNevent(id) {
+  const bits = '0000000000100000' + Array.from(id, hex =>
+    parseInt(hex, 16).toString(2).padStart(4, '0')).join('') + '000';
+  const words = bits.match(/.{5}/g).map(word => parseInt(word, 2));
+  const prefix = Array.from('nevent', c => c.charCodeAt(0));
+  const generators = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+  let check = 1;
+  for (const word of [...prefix.map(c => c >> 5), 0, ...prefix.map(c => c & 31), ...words, 0,0,0,0,0,0]) {
+    const high = check >> 25;
+    check = ((check & 0x1ffffff) << 5) ^ word;
+    generators.forEach((g, i) => { if (high & (1 << i)) check ^= g; });
+  }
+  check ^= 1;
+  for (let shift = 25; shift >= 0; shift -= 5) words.push((check >> shift) & 31);
+  return 'nevent1' + words.map(n => 'qpzry9x8gf2tvdw0s3jn54khce6mua7l'[n]).join('');
+}
+
+function videoActionIcon(control, label, path) {
+  control.title = label;
+  control.setAttribute('aria-label', label);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const shape = document.createElementNS(svg.namespaceURI, 'path');
+  shape.setAttribute('d', path);
+  svg.append(shape);
+  control.append(svg);
+  return control;
+}
+
+function videoActions(info, frontend, id, url) {
+  const valid = /^[a-f0-9]{64}$/i.test(id);
+  const nevent = valid ? videoNevent(id) : '';
+  const note = frontend && nevent ? frontend + '/' + nevent : '';
+  if (!note && !url) return;
+  const actions = document.createElement('div');
+  actions.className = 'video-actions';
+  if (note) actions.append(videoActionIcon(videoLink('', note), 'Comment on Nostr',
+    'M21 11.5a9 9 0 0 1-9 9 10 10 0 0 1-4-.9L3 21l1.5-4.5A9 9 0 1 1 21 11.5Z'));
+  const share = document.createElement('button');
+  videoActionIcon(share, 'Share', 'M21 10 13 3v4C6 7 3 12 3 20c2-5 5-7 10-7v4Z');
+  share.setAttribute('aria-expanded', 'false');
+  actions.append(share);
+  if (url) {
+    const download = videoActionIcon(videoLink('', url), 'Download',
+      'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4');
+    const progress = document.createElement('span');
+    progress.className = 'video-progress';
+    progress.setAttribute('role', 'status');
+    download.append(progress);
+    download.download = '';
+    // Cross-origin media needs a local blob for browsers to honor download.
+    download.addEventListener('click', async event => {
+      if (!download.hasAttribute('download') || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (download.hasAttribute('aria-busy')) return;
+      download.setAttribute('aria-busy', 'true');
+      progress.textContent = 'Saving…';
+      try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Download failed');
+        const blob = await response.blob();
+        const local = document.createElement('a');
+        local.href = URL.createObjectURL(blob);
+        const extension = new URL(url).pathname.match(/\.(mp4|webm|mov|m4v|ogv)$/i)?.[1];
+        local.download = (valid ? id : 'video') + (extension ? '.' + extension : '');
+        local.click();
+        setTimeout(() => URL.revokeObjectURL(local.href), 60000);
+        progress.textContent = '';
+      } catch {
+        progress.textContent = 'Open video to save';
+        download.title = progress.textContent;
+        download.setAttribute('aria-label', progress.textContent);
+        download.removeAttribute('download');
+      } finally {
+        download.removeAttribute('aria-busy');
+      }
+    });
+    actions.append(download);
+  }
+  const options = document.createElement('div');
+  options.className = 'video-share';
+  options.hidden = true;
+  share.addEventListener('click', () => {
+    options.hidden = !options.hidden;
+    share.setAttribute('aria-expanded', String(!options.hidden));
+  });
+  info.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !options.hidden) {
+      event.preventDefault();
+      share.click();
+      share.focus();
+    }
+  });
+  const status = document.createElement('span');
+  status.setAttribute('role', 'status');
+  function option(label, click) {
+    const button = document.createElement('button');
+    button.textContent = label;
+    button.addEventListener('click', click);
+    options.append(button);
+  }
+  function copy(label, value) {
+    option(label, async () => {
+      try {
+        await navigator.clipboard.writeText(value);
+        status.textContent = 'Copied!';
+      } catch {
+        window.prompt('Copy this link', value);
+      }
+    });
+  }
+  if (note) copy('Copy post link', note);
+  if (nevent) copy('Copy Nostr reference', 'nostr:' + nevent);
+  if (url) copy('Copy video URL', url);
+  if (window.navigator?.share) option('Share via…', async () => {
+    try { await navigator.share({url: note || url}); }
+    catch (error) { if (error.name !== 'AbortError') status.textContent = 'Could not share. Try copying the link.'; }
+  });
+  options.append(status);
+  info.append(actions, options);
+}
+
+function videoEntry(event) {
+  const fields = new Map();
+  for (const tag of event.tags || []) {
+    if (!Array.isArray(tag) || tag[0] !== 'imeta') continue;
+    const entries = tag.slice(1).filter(value => typeof value === 'string');
+    // Older events may put all the imeta fields in one string.
+    const metadata = entries.length === 1
+      ? entries[0].split(/\s+(?=(?:url|m|alt|dim|blurhash|size|x)\s)/)
+      : entries;
+    for (const entry of metadata) {
+      const separator = entry.indexOf(' ');
+      if (separator > 0) fields.set(entry.slice(0, separator), entry.slice(separator + 1));
+    }
+  }
+  const dimensions = fields.get('dim')?.match(/^(\d+)x(\d+)$/);
+  return {
+    event, fields,
+    width: Number(dimensions?.[1]),
+    height: Number(dimensions?.[2]),
+    url: httpMediaURL(fields.get('url')),
+    type: fields.get('m') || 'video/mp4',
+    caption: String(fields.get('alt') || event.content || '')
+  };
+}
+
+function initVideoLightbox(grid) {
+  const dialog = document.getElementById('videoLightbox');
+  const player = document.getElementById('videoPlayer');
+  const previous = document.getElementById('videoPrev');
+  const next = document.getElementById('videoNext');
+  const stage = document.getElementById('videoStage');
+  const details = document.getElementById('videoDetails');
+  const hint = document.getElementById('videoSwipeHint');
+  const counter = document.getElementById('videoCounter');
+  const status = document.getElementById('videoStatus');
+  let queue = [];
+  let index = 0;
+  let trigger;
+  let touch;
+
+  function stop() {
+    player.pause();
+    player.replaceChildren();
+    player.load();
+    touch = null;
+  }
+
+  function play() {
+    player.play().catch(error => {
+      if (error.name === 'NotAllowedError') status.textContent = 'Press play to start.';
+    });
+  }
+
+  function show(position) {
+    index = (position + queue.length) % queue.length;
+    const clip = queue[index];
+    player.pause();
+    player.replaceChildren();
+    status.textContent = '';
+    stage.dataset.portrait = String(clip.height > clip.width);
+    setVideoPoster(stage, clip, grid.dataset.poster);
+    if (details.contains(document.activeElement)) player.focus();
+    details.replaceChildren(videoInfo(clip, grid, true));
+    counter.textContent = (index + 1) + ' / ' + queue.length;
+    hint.hidden = previous.hidden = next.hidden = queue.length < 2;
+    const urls = [clip.url, ...(window.blossomAlternates?.(clip.url) || [])];
+    for (const url of urls) {
+      const source = document.createElement('source');
+      source.src = url;
+      source.type = clip.type;
+      player.append(source);
+      if (url === urls.at(-1)) source.addEventListener('error', () => {
+        if (source.parentNode === player) status.textContent = 'Video unavailable.';
+      });
+    }
+    player.load();
+    if (!dialog.open) dialog.showModal();
+    play();
+  }
+
+  function close() {
+    stop();
+    dialog.close();
+    trigger?.focus({preventScroll: true});
+  }
+
+  player.addEventListener('loadedmetadata', () => {
+    stage.dataset.portrait = String(player.videoHeight > player.videoWidth);
+  });
+  player.addEventListener('play', pauseMusic);
+  player.addEventListener('error', () => { status.textContent = 'Video unavailable.'; });
+  previous.addEventListener('click', () => show(index - 1));
+  next.addEventListener('click', () => show(index + 1));
+  document.getElementById('videoClose').addEventListener('click', close);
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    close();
+  });
+  dialog.addEventListener('close', () => {
+    if (!dialog.open && player.children.length) stop();
+  });
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) close();
+  });
+  dialog.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || document.fullscreenElement) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      if (queue.length > 1) show(index + (event.key === 'ArrowLeft' ? -1 : 1));
+    } else if (event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (!event.repeat) player.paused ? play() : player.pause();
+    }
+  });
+
+  dialog.addEventListener('touchstart', event => {
+    touch = event.touches.length === 1 ? event.touches[0] : null;
+    if (event.target?.closest('button, a, .video-caption, .video-share')) touch = null;
+    // Leave the native transport bar available for seeking and volume.
+    if (touch && event.target === player && touch.clientY > player.getBoundingClientRect().bottom - 64) touch = null;
+  }, {passive: true});
+  dialog.addEventListener('touchcancel', () => { touch = null; });
+  dialog.addEventListener('touchend', event => {
+    if (!touch || queue.length < 2) return;
+    const dx = event.changedTouches[0].clientX - touch.clientX;
+    const dy = event.changedTouches[0].clientY - touch.clientY;
+    touch = null;
+    const vertical = Math.abs(dy) > Math.abs(dx);
+    const distance = vertical ? dy : dx;
+    if (Math.abs(distance) < 60 || Math.abs(distance) < 1.5 * Math.abs(vertical ? dx : dy)) return;
+    event.preventDefault();
+    show(index + (distance < 0 ? 1 : -1));
+  }, {passive: false});
+
+  return (order, clip, button) => {
+    queue = order.filter(entry => entry.url);
+    trigger = button;
+    show(queue.indexOf(clip));
+  };
+}
+
+function initVideoCatalogue(events) {
+  const grid = document.getElementById('videoGrid');
+  if (!grid) return;
+  const latest = document.getElementById('videoLatest');
+  const shuffle = document.getElementById('videoShuffle');
+  const more = document.getElementById('videoMore');
+  const newest = [...events].sort((a, b) => b.created_at - a.created_at).map(videoEntry);
+  const open = initVideoLightbox(grid);
+  let order = newest;
+
+  function showNext() {
+    const start = grid.children.length;
+    appendVideoCards(grid, order.slice(start, start + 2), (clip, button) => open(order, clip, button));
+    more.hidden = grid.children.length >= order.length;
+    if (start) {
+      const first = grid.children[start];
+      first.tabIndex = -1;
+      first.focus({preventScroll: true});
+      first.scrollIntoView({block: 'start'});
+    }
+  }
+
+  function changeOrder(randomize) {
+    order = randomize ? shuffleArray(newest) : newest;
+    latest.setAttribute('aria-pressed', String(!randomize));
+    shuffle.setAttribute('aria-pressed', String(randomize));
+    grid.replaceChildren();
+    showNext();
+  }
+
+  latest?.addEventListener('click', () => changeOrder(false));
+  shuffle?.addEventListener('click', () => changeOrder(true));
+  more.addEventListener('click', showNext);
+  showNext();
+}
+
+function setVideoPoster(item, clip, fallback) {
+  if (!clip.poster) {
+    try {
+      clip.poster = videoPreview(clip.fields.get('blurhash'), clip.height > clip.width);
+    } catch {
+      // Privacy settings can block canvas export. Keep the static poster.
+    }
+  }
+  item.style.setProperty('--video-poster', 'url("' + (clip.poster || fallback) + '")');
+}
+
+function videoInfo(clip, container, inDialog = false) {
+  const {event, fields, url} = clip;
+  const frontend = httpMediaURL(container.dataset.nostrFrontend).replace(/\/+$/, '');
+  const info = document.createElement('div');
+  info.className = 'video-info';
+  const caption = document.createElement('p');
+  caption.className = 'video-caption';
+  if (inDialog) caption.id = 'videoCaption';
+  videoCaption(caption, clip.caption, frontend);
+  const meta = document.createElement('div');
+  meta.className = 'video-meta';
+
+  const published = new Date(event.created_at * 1000);
+  if (Number.isFinite(published.getTime())) {
+    const date = document.createElement('time');
+    date.dateTime = published.toISOString();
+    date.title = published.toLocaleString();
+    const seconds = (published - Date.now()) / 1000;
+    const units = [['year', 31536000], ['month', 2592000], ['day', 86400], ['hour', 3600], ['minute', 60]];
+    const [unit, duration] = units.find(([, n]) => Math.abs(seconds) >= n) || ['second', 1];
+    date.textContent = new Intl.RelativeTimeFormat('en', {numeric: 'auto'}).format(Math.trunc(seconds / duration), unit);
+    meta.append(date);
+  }
+  const bytes = Number(fields.get('size'));
+  if (Number.isSafeInteger(bytes) && bytes > 0) {
+    const size = document.createElement('span');
+    size.textContent = bytes >= 1e6 ? (bytes / 1e6).toFixed(1) + ' MB' : Math.ceil(bytes / 1000) + ' KB';
+    meta.append(size);
+  }
+  info.append(caption, meta);
+  videoActions(info, frontend, event.id, url);
+  return info;
+}
+
+function appendVideoCards(container, selected, open) {
+  selected.forEach(clip => {
+    const {width, height, url} = clip;
     const item = document.createElement('div');
     item.className = 'video-item';
 
-    const url = httpMediaURL(fields.get('url'));
-    const dimensions = fields.get('dim')?.match(/^(\d+)x(\d+)$/);
     if (url) {
-      const video = document.createElement('video');
-      video.controls = true;
-      video.preload = 'none';
-      video.poster = container.dataset.poster;
-      if (dimensions && Number(dimensions[2]) > Number(dimensions[1])) {
-        video.className = 'portrait-video';
-      }
-      // Native source selection tries each mirror before giving up.
-      for (const src of [url, ...(window.blossomAlternates?.(url) || [])]) {
-        const source = document.createElement('source');
-        source.src = src;
-        source.type = fields.get('m') || 'video/mp4';
-        video.appendChild(source);
-      }
-      item.appendChild(video);
+      const play = document.createElement('button');
+      play.className = 'video-play';
+      play.setAttribute('aria-label', clip.caption ? 'Play video: ' + clip.caption : 'Play video');
+      play.setAttribute('aria-haspopup', 'dialog');
+      if (width && height) play.style.aspectRatio = width + ' / ' + height;
+      setVideoPoster(item, clip, container.dataset.poster);
+      play.addEventListener('click', () => open(clip, play));
+      item.append(play);
     }
 
-    const info = document.createElement('div');
-    info.className = 'video-info';
-    const caption = document.createElement('p');
-    caption.className = 'video-caption';
-    caption.textContent = fields.get('alt') || event.content || '';
-    const meta = document.createElement('div');
-    meta.className = 'video-meta';
-
-    const date = document.createElement('span');
-    date.className = 'video-date';
-    date.textContent = '📅 ' + new Date(event.created_at * 1000).toLocaleDateString('en-US', {
-      year: 'numeric', month: 'long', day: 'numeric'
-    });
-    meta.appendChild(date);
-    if (dimensions) {
-      const size = document.createElement('span');
-      size.className = 'video-dim';
-      size.textContent = '📐 ' + dimensions[0];
-      meta.appendChild(size);
-    }
-    info.append(caption, meta);
-    item.appendChild(info);
+    item.appendChild(videoInfo(clip, container));
     container.appendChild(item);
   });
 }
@@ -747,10 +1127,6 @@ function refreshPictures() {
   if (window.allPicturesData) renderRandomPictures(window.allPicturesData, 'photoGrid', true);
 }
 
-function refreshVideos() {
-  if (window.allVideosData) renderRandomVideos(window.allVideosData, 'videoGrid', true);
-}
-
 function showShareFeedback(element, message = '✅ Copied!') {
   clearTimeout(element.hideTimer);
   element.textContent = message;
@@ -925,7 +1301,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (hero) initHeroSlideshow(hero, allPicturesArray);
   }
   if (window.allVideosData && window.allVideosData.length > 0) {
-    renderRandomVideos(window.allVideosData, 'videoGrid', false);
+    initVideoCatalogue(window.allVideosData);
   }
 
   // --- Initialize the music lightbox controls ---
