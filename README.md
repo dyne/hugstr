@@ -51,7 +51,7 @@ From the repository root, with `NPUB` and `RELAY` set, run the fetcher again whe
 hugo
 ```
 
-Publish the **contents of `public/`** to your static host. Use a clean output directory for releases so removed pages don’t linger. Git ignores both `public/` and `data/`. On a new build machine, fetch your events or restore your cache before running Hugo.
+Publish the **contents of `public/`** to your static host. Use a clean output directory for releases so removed pages don’t linger. Git ignores `public/` and the fetched data. The feed registry `data/podcast.json` is tracked. On a new build machine, fetch your events or restore your cache before running Hugo.
 
 ### Schedule a refresh with cron
 
@@ -65,6 +65,66 @@ PATH=/home/artist/.local/bin:/usr/local/bin:/usr/bin:/bin
 This refreshes `data/` every 15 minutes. To also rebuild after a successful refresh, append ` && hugo` to the job and make sure Hugo is on cron’s `PATH`. Publishing to a separate host remains a separate step.
 
 **If you only publish some kinds of content**, the fetcher can exit with status 1 even when it saves new tracks or articles. In that case `&& hugo` skips the build. Run `hugo` separately if you want to build from the available cache.
+
+## Publish music feeds
+
+With `[params.podcast]` enabled in `hugo.toml`, a matching kind 0 profile and
+the registered events, Hugo builds `/podcast/setto-pubfeed.xml` and
+`/podcast/darkweb.xml`. The homepage and album page advertise the feeds.
+The original XML files are migration fixtures. Hugo reads the live catalogue
+and [feed registry](data/podcast.json). A normal build needs no network access.
+
+Only playlists marked `"published": true` appear in the publisher feed. The
+example publisher listed six releases. **Only Darkweb has been migrated.**
+Before replacing an existing publisher feed, migrate the other releases and
+preserve their feed and item GUIDs. Keep the existing URLs working or redirect
+each old feed to its new URL. Set the production `baseURL` before registering
+new feeds.
+
+### Register and refresh
+
+Run these commands from the site root with Python 3.11 or newer. After fetching
+Nostr data, list the playlist identifiers and register a new release once,
+substituting its actual d tag and your chosen permanent filename.
+
+```sh
+jq -r '.[] | [.tags[] | select(.[0]=="d" or .[0]=="title") | .[1]] | @tsv' data/playlists/events.json
+python3 scripts/podcast.py --add 'your-playlist-d' your-album.xml
+hugo
+```
+
+For subsequent builds run `python3 scripts/podcast.py` after the fetch and
+before Hugo. The script checks new or changed audio URLs with HTTPS HEAD
+requests and saves their byte counts and audio MIME types. Review the URLs
+before running it. Use `--refresh` if audio changed at the same URL. If your
+server lacks HEAD support, enter the verified `url`, `size` in bytes and
+`mime` in the track record manually. Missing or repeated tracks and stale
+enclosure records block publication. Review and commit registry changes.
+
+Feed identities are stored against the publisher public key and full playlist
+addresses. New feed GUIDs use UUIDv5 of the initial feed URL without the scheme.
+New item GUIDs use UUIDv5 of the full track address. Keep these records through
+title, domain and media changes. When migrating a prior feed, supply its
+original GUIDs before publishing. To withdraw a release, change `published` to
+false and rebuild into a clean destination. Keep the identity records.
+
+### Artist settings
+
+The example publisher overrides the profile name, and Darkweb overrides the
+short playlist description and track images. Remove overrides to follow Nostr.
+Optional fields include `funding`, `date`, `language`, `license`, `complete` and
+`explicit` on releases. Set site defaults for language and category in
+`[params.podcast]`. Payment recipients are explicit. The included feeds use
+the original XML split of 97 to Setto and 3 to Sovereign Feeds. A release
+inherits the publisher recipients and a track inherits its release recipients.
+Override `recipients` at either level, or use an empty array to omit payments.
+Nostr zap weights and Lightning addresses never silently replace these settings.
+
+For a different artist, back up the registry separately, start without a
+`data/podcast.json`, fetch the new catalogue and run the registration command.
+It creates a publisher without payment recipients. Set `enabled = false` to
+disable feeds entirely. Run `python3 tests/podcast.py -v` for the offline
+Setto fixture tests.
 
 ## How Blossom works
 
