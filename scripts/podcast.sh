@@ -50,6 +50,21 @@ jq -e --slurpfile events data/playlists/events.json --slurpfile music data/music
    --arg author "$author" --arg address "$address" --arg filename "$filename" \
    --arg guid "$guid" --arg legacy "$legacy" --argjson refresh "$refresh" \
    -f "$(dirname "$0")/podcast.jq" "$work/current" > "$work/plan"
+# Cache other zap recipients by public key so Hugo can build offline.
+jq -r --argjson refresh "$refresh" '
+  .registry.payees as $known | [.items[].payees[]] | unique[] |
+  select($refresh or ($known[.].lud16 | not))
+' "$work/plan" > "$work/keys"
+while IFS= read -r key; do
+    [[ $key =~ ^[0-9a-f]{64}$ ]] || fail "Invalid zap pubkey: $key"
+    timeout 30 nak req -k 0 -a "$key" "${RELAY:-wss://tortellino.basspistol.org}" wss://relay.damus.io wss://relay.primal.net </dev/null |
+        jq -sec --arg key "$key" '
+          map(select(.kind == 0 and .pubkey == $key)) | sort_by(-.created_at, .id) |
+          first.content | fromjson | select(.lud16 | strings | length > 0) |
+          {key:$key, value:{name:(.display_name // .name // $key), lud16:.lud16}}
+        ' || fail "Could not resolve Lightning address for $key. Registry unchanged."
+done < "$work/keys" > "$work/payees"
+
 jq -c '.items[] | select(.probe or (.guid|not))' "$work/plan" > "$work/queue"
 while IFS= read -r item; do
     ref=$(jq -r .ref <<< "$item")
@@ -67,7 +82,8 @@ while IFS= read -r item; do
         jq -cn --arg ref "$ref" --arg guid "$guid" '{ref:$ref,fields:{guid:$guid}}'
     fi
 done < "$work/queue" > "$work/updates"
-jq -e --slurpfile updates "$work/updates" '
-  .registry | reduce $updates[] as $u (.; .tracks[$u.ref] += $u.fields)
+jq -e --slurpfile payees "$work/payees" --slurpfile updates "$work/updates" '
+  .registry | (if ($payees | length) > 0 then .payees += ($payees | from_entries) else . end) |
+  reduce $updates[] as $u (.; .tracks[$u.ref] += $u.fields)
 ' "$work/plan" > "$work/next"
 mv "$work/next" "$registry"

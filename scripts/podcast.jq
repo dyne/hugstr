@@ -38,6 +38,7 @@ else . end |
   $registry.tracks[$ref] as $item |
   if ($url | type) != "string" or ($url | test("[[:cntrl:]]")) then error("Invalid URL for \($ref)") else
     {ref:$ref,url:$url,guid:$item.guid,
+     payees:[$songs[$ref][] | select(.[0]=="zap" and .[1]!=$author) | .[1]],
      probe:($refresh or $item.url != $url or ($item.size // 0) <= 0 or ($item.mime | not))}
   end
 ) | {registry:$registry,items:.}

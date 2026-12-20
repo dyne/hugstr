@@ -124,15 +124,28 @@ The example publisher overrides the profile name, and Darkweb overrides the
 short playlist description and track images. Remove overrides to follow Nostr.
 Optional fields include `funding`, `date`, `language`, `license`, `complete` and
 `explicit` on releases. Set site defaults for language and category in
-`[params.podcast]`. Payment recipients are explicit. The included feeds use
-the original XML split of 97 to Setto and 3 to Sovereign Feeds. A release
-inherits the publisher recipients and a track inherits its release recipients.
-Override `recipients` at either level, or use an empty array to omit payments.
-Nostr zap weights and Lightning addresses never silently replace these settings.
+`[params.podcast]`.
+
+### Lightning payments
+
+Under `[params.podcast]` in `hugo.toml`, set `supportTheDev = true` to reserve
+3% of publisher, album and track payments for Basspistol at `hq@basspistol.com`.
+The default is `false`. Publisher and album feeds use the kind 0 `lud16`
+Lightning address. Tracks use their Nostr `zap` recipients and relative weights.
+A track without zap tags inherits the publisher address. With support enabled,
+track recipients share the remaining 97% in their original proportions. The
+XML uses integer weights, so a 95/5 split becomes 9215/485/300.
+
+Run `scripts/podcast.sh` after fetching new tracks. It looks up other recipients'
+kind 0 profiles with nak using the configured relay, Damus and Primal, caching
+their Lightning addresses in `data/podcast.json`. Use `--refresh` to recheck
+cached addresses and audio headers. Review payment changes before publishing.
+An unresolved recipient or invalid weight suppresses the entire affected
+payment block and produces a Hugo warning.
 
 For a different artist, back up the registry separately, start without a
 `data/podcast.json`, fetch the new catalogue and run the registration command.
-It creates a publisher without payment recipients. Set `enabled = false` to
+It uses the new publisher’s kind 0 address. Set `enabled = false` to
 disable feeds entirely. Run `python3 tests/podcast.py -v` for the offline
 Setto fixture tests.
 

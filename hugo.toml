@@ -27,6 +27,7 @@ disableKinds = ["taxonomy", "term"]
   playlists = "/playlists/:slug/"
 
 [params.podcast]
+  supportTheDev = false # Reserve 3% of podcast payments for Basspistol
   enabled = true
   language = "en"
   category = "Music"

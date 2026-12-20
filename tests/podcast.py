@@ -26,7 +26,7 @@ class Podcast(unittest.TestCase):
         self.original = ET.parse(ROOT / "darkweb.xml").find("channel")
         author = self.registry["publisher"]["pubkey"]
         self.profile = dict(kind=0, pubkey=author, content=json.dumps(
-            dict(name="Test", about="Rock & <roll>", picture="https://img.test/p.jpg")))
+            dict(name="Test", lud16="test@example.org", about="Rock & <roll>", picture="https://img.test/p.jpg")))
         self.playlist = dict(kind=34139, pubkey=author, id="a"*64, created_at=1700000000,
                              tags=[["d", "darkweb-1765800968679"], ["title", "Darkweb"]])
         self.tracks = []
@@ -85,7 +85,40 @@ class Podcast(unittest.TestCase):
             self.assertEqual(item.findtext("description"), "Lyrics & <credits>")
             self.assertEqual(item.find("enclosure").attrib, dict(old.find("enclosure").attrib, length=str(size)))
             recipients = P+"value/"+P+"valueRecipient"
-            self.assertCountEqual([r.attrib for r in item.findall(recipients)], [r.attrib for r in old.findall(recipients)])
+            self.assertEqual([(r.get("address"), r.get("split")) for r in item.findall(recipients)],
+                             [("test@example.org", "100")])
+
+    def test_support(self):
+        artist = self.profile["pubkey"]
+        guest = "f"*64
+        self.registry["payees"] = {guest: dict(name="Guest", lud16="guest@example.org")}
+        self.save("podcast", self.registry)
+        self.tracks[0]["tags"].extend([["zap", artist, "", "95"], ["zap", guest, "", "5"]])
+        self.tracks[1]["tags"].extend([["zap", guest, "", "100"]])
+        self.tracks[2]["tags"].extend([["zap", artist, "", "50"], ["zap", "e"*64, "", "50"]])
+        self.save("music/tracks", self.tracks)
+
+        def splits(node):
+            return [(r.get("address"), int(r.get("split"))) for r in node.findall(P+"value/"+P+"valueRecipient")]
+
+        config = self.root / "hugo.toml"
+        for enabled in (False, True):
+            with self.subTest(enabled=enabled):
+                if enabled:
+                    config.write_text(config.read_text().replace("supportTheDev = false", "supportTheDev = true"))
+                output = self.build()
+                pub = ET.parse(output / "podcast/setto-pubfeed.xml").find("channel")
+                album = ET.parse(output / "podcast/darkweb.xml").find("channel")
+                items = album.findall("item")
+                extra = [("hq@basspistol.com", 3)] if enabled else []
+                for node in (pub, album, items[3]):
+                    self.assertEqual(splits(node), [("test@example.org", 97 if enabled else 100)] + extra)
+                self.assertEqual(splits(items[1]), [("guest@example.org", 97 if enabled else 100)] + extra)
+                self.assertEqual(splits(items[2]), [])
+                expected = [("test@example.org", 95), ("guest@example.org", 5)]
+                if enabled:
+                    expected = [(addr, weight * 97) for addr, weight in expected] + [("hq@basspistol.com", 300)]
+                self.assertEqual(splits(items[0]), expected)
 
     def test_identity_after_edits(self):
         self.playlist["id"] = "b"*64
