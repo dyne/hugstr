@@ -53,8 +53,20 @@ else
       '{publisher:{pubkey:$key,filename:"publisher.xml",guid:$guid}, releases:{}, tracks:{}}' > "$work/current"
 fi
 
+# Hash compact JSON so punctuation and whitespace in d tags stay unambiguous.
+# Include old snapshots even if their playlists have disappeared since last run.
+jq -c --slurpfile events data/playlists/events.json --arg key "$author" '
+  [(.releases[] | .members // .tracks // empty),
+   ($events[0][] | select(.kind == 34139 and .pubkey == $key) |
+    [.tags[] | select(.[0]=="a") | .[1]])] | map(sort) | unique[]
+' "$work/current" > "$work/sets"
+while IFS= read -r members; do
+    digest=$(printf '%s' "$members" | sha256sum)
+    printf '["%s",%s]\n' "${digest%% *}" "$members"
+done < "$work/sets" > "$work/hashes"
+
 jq -e --slurpfile events data/playlists/events.json --slurpfile music data/music/tracks.json \
-   --arg author "$author" --arg address "$address" --arg filename "$filename" \
+   --slurpfile hashes "$work/hashes" --arg author "$author" --arg address "$address" --arg filename "$filename" \
    --arg guid "$guid" --arg legacy "$legacy" --argjson refresh "$refresh" \
    -f "$(dirname "$0")/podcast.jq" "$work/current" > "$work/plan"
 jq -r '.registry.releases[] | select(.guid == null) | .filename' "$work/plan" > "$work/files"
@@ -115,5 +127,11 @@ while IFS= read -r id; do
 done < "$work/events" > "$work/nevents"
 jq -s --arg key "$author" --arg npub "$npub" \
     '{pubkey:$key,npub:$npub,events:from_entries}' "$work/nevents" > "$work/refs"
-mv "$work/next" "$registry"
-mv "$work/refs" data/podcastrefs.json
+# Avoid triggering Hugo's file watcher when a refresh changed nothing.
+publish_if_changed() {
+    if [[ ! -f $2 ]] || ! cmp -s "$1" "$2"; then
+        mv -- "$1" "$2"
+    fi
+}
+publish_if_changed "$work/next" "$registry"
+publish_if_changed "$work/refs" data/podcastrefs.json

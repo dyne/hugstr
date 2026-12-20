@@ -16,7 +16,7 @@ cd Hugstr
 Before the first fetch, set `baseURL` in [hugo.toml](hugo.toml) to your own
 production URL. New feed IDs use this URL. Review the site title, footer,
 funding link, license and [developer support](#lightning-payments) settings.
-With podcasts enabled, install curl 7.84+ and util-linux `uuidgen` as well.
+With podcasts enabled, install curl 7.84+, `sha256sum`, `cmp` and util-linux `uuidgen` as well.
 
 Replace both values below. Use your **public** key and a relay that carries your events. Hugstr never needs your private key.
 
@@ -116,7 +116,7 @@ hugo
 ```
 
 Set the production `baseURL` before the first fetch. Feed preparation uses
-Bash, jq, Hugo, curl 7.84+ and util-linux `uuidgen`. The fetcher runs
+Bash, jq, Hugo, curl 7.84+, `sha256sum`, `cmp` and util-linux `uuidgen`. The fetcher runs
 `scripts/podcast.sh` after refreshing the profile, playlists and music in
 `data/`. If you supply your own event JSON, run that helper before Hugo.
 Hugo itself builds offline.
@@ -142,12 +142,16 @@ If the name is taken, the helper adds `-2`, `-3` and so on. If no ASCII letters
 or digits remain, it uses the first 12 characters of the event ID. Keep your
 registry between builds. Changing the title does not rename a registered feed.
 
-The helper saves the last known track addresses in `members` for identity
-matching only. Playback order always comes from Nostr. If a playlist disappears
+The helper stores a SHA-256 fingerprint of sorted track addresses in
+`membershipHash`. Reordering tracks leaves the fingerprint unchanged.
+Playback order always comes from Nostr. If a playlist disappears
 and a new d tag has exactly the same tracks, the helper transfers the old
 filename, GUID and publication setting when the match is unique on both sides.
-An existing registration takes priority. Older registries without `members`
-need one refresh with the original playlist present to record membership.
+An existing registration takes priority. Running `./scripts/podcast.sh`
+converts older `members` lists automatically, including those for missing
+playlists. Legacy reservations keep their explicit `tracks` for binding.
+Registries without prior membership data need one refresh with the original
+playlist present. Unchanged refreshes leave the registry file untouched.
 For an already registered replacement or an ambiguous match, use the
 [manual migration steps](#existing-feeds-and-migration).
 The homepage and playlist pages advertise their feeds. Empty playlists and

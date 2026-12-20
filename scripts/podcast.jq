@@ -11,6 +11,12 @@ if .publisher.pubkey != $author then error("Publisher and profile public keys di
 def refs($key):
   ($lists[$key] // error("Missing playlist \($key)")) | map(select(.[0]=="a") | .[1]);
 
+($hashes | map({key:(.[1] | tojson), value:.[0]}) | from_entries) as $digests |
+def fingerprint: $digests[sort | tojson] // error("Missing playlist fingerprint");
+
+# Upgrade previous snapshots without changing feed identities or legacy reservations.
+(.releases[] | select(.members != null)) |=
+  (.membershipHash = (.members | fingerprint) | del(.members)) |
 if $address != "" then
   ("legacy:" + $legacy) as $old |
   if $lists[$address] == null then error("Missing playlist \($address)")
@@ -48,14 +54,15 @@ def new_filename($key):
 [.releases | to_entries[] |
   select((.key | startswith("legacy:")) or
          ((.key | startswith($prefix)) and $lists[.key] == null)) |
-  {key, members:((.value.members // .value.tracks // []) | sort)}] as $missing |
+  {key, hash:(.value.membershipHash // (.value.tracks | select(. != null) | fingerprint))}] as $missing |
+($active | map({key:.,value:(refs(.) | fingerprint)}) | from_entries) as $current |
 reduce $active[] as $key (.;
-  (refs($key) | sort) as $members |
+  $current[$key] as $hash |
   (if .releases[$key] then .
    else
-     [$missing[] | select(.members == $members) | .key] as $matches |
+     [$missing[] | select(.hash == $hash) | .key] as $matches |
      if ($matches | length) == 1 and
-        ([$active[] | select((refs(.) | sort) == $members)] | length) == 1 then
+        ([$active[] | select($current[.] == $hash)] | length) == 1 then
        $matches[0] as $old |
        .releases[$key] = (.releases[$old] |
          if ($old | startswith("legacy:")) then del(.tracks) | .published = true else . end) |
@@ -64,7 +71,7 @@ reduce $active[] as $key (.;
        .releases[$key] = {filename:new_filename($key),published:true}
      end
    end) |
-  .releases[$key].members = $members) |
+  .releases[$key].membershipHash = $hash) |
 [.publisher, .releases[]] as $feeds |
 if ($feeds | group_by(.filename) + (map(select(.guid)) | group_by(.guid)) | any(length > 1)) then
   error("Duplicate feed filename or GUID")
