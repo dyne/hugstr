@@ -25,13 +25,35 @@ if $address != "" then
     .releases[$address] = {filename:$filename,guid:$guid,published:true}
   end
 else . end |
+# Discover the publisher's playlists. Match migrations only by complete membership.
+[$lists | keys[] | select(startswith("34139:" + $author + ":")) |
+  select(($lists[.] | any(.[0]=="public" and .[1]=="false")) | not) |
+  select((refs(.) | length) > 0)] as $active |
+reduce $active[] as $key (.;
+  if .releases[$key] then .
+  else
+    (refs($key) | sort) as $members |
+    [.releases | to_entries[] | select(.key | startswith("legacy:")) |
+      select((.value.tracks | sort) == $members)] as $matches |
+    if ($matches | length) == 1 and ([$active[] | select((refs(.) | sort) == $members)] | length) == 1 then
+      .releases[$key] = ($matches[0].value | del(.tracks) | .published = true) |
+      del(.releases[$matches[0].key])
+    else
+      ($key | split(":")[2:] | join("-") | ascii_downcase | sub("-[0-9]{13}$";"") |
+        gsub("[^a-z0-9]+";"-") | gsub("^-|-$";"") | .[:100] | if length==0 then "playlist" else . end) as $slug |
+      [.publisher.filename, .releases[].filename] as $taken |
+      (first(range(1; ($taken | length)+2) | (if .==1 then $slug else "\($slug)-\(.)" end) + ".xml" |
+        . as $file | select($taken | index($file) | not))) as $file |
+      .releases[$key] = {filename:$file,published:true}
+    end
+  end) |
 [.publisher, .releases[]] as $feeds |
-if ($feeds | group_by(.filename) + group_by(.guid) | any(length > 1)) then
+if ($feeds | group_by(.filename) + (map(select(.guid)) | group_by(.guid)) | any(length > 1)) then
   error("Duplicate feed filename or GUID")
 else . end |
 . as $registry |
 [.releases | to_entries[] | select(.value.published) |
-  select((.key | startswith("34139:" + $author + ":")) and $lists[.key] != null) |
+  select(.key as $key | $active | index($key) != null) |
   refs(.key) as $refs |
   if ($refs | length) == 0 or ($refs | unique | length) != ($refs | length)
   then error("Empty or repeated track in \(.key)") else $refs[] end

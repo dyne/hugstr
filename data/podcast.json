@@ -45,6 +45,41 @@
         "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:k'as-tu-fait-de-nous?-1766867811499-0",
         "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:rêve-de-toi-1766867813782-1"
       ]
+    },
+    "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:acid-alert-1765801046831": {
+      "filename": "acid-alert.xml",
+      "published": true,
+      "guid": "eef0eef1-8c1d-55c0-8064-e80550806f24"
+    },
+    "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:house-of-set-1765800839810": {
+      "filename": "house-of-set.xml",
+      "published": true,
+      "guid": "6ab1e4f3-43c8-5661-80ae-687d9fc49268"
+    },
+    "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:internet-ven-1767276183783": {
+      "filename": "internet-ven.xml",
+      "published": true,
+      "guid": "83a4d300-1e26-5cdb-846d-632736c2b000"
+    },
+    "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:psykedelisk-pop-1766831432788": {
+      "filename": "psykedelisk-pop.xml",
+      "published": true,
+      "guid": "78704c0e-1912-5315-994c-c9b4e07665c7"
+    },
+    "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:the-lonely-hearts-club-techno-band-1766774820456": {
+      "filename": "the-lonely-hearts-club-techno-band.xml",
+      "published": true,
+      "guid": "ba9ca781-d392-50d0-bad8-811bc45db5c9"
+    },
+    "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:the-sakrecoer-singles-1773165651170": {
+      "filename": "the-sakrecoer-singles.xml",
+      "published": true,
+      "guid": "8277d94d-8d9a-5b3b-930b-08288bd405e9"
+    },
+    "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:waiting-game-1768219004606": {
+      "filename": "waiting-game.xml",
+      "published": true,
+      "guid": "650bd247-a873-51b1-b6fe-99aff1dde10d"
     }
   },
   "tracks": {
@@ -137,12 +172,404 @@
       "url": "https://media.basspistol.com/setto.basspistol.com/satoshi-mon-ami/2-r-ve-de-toi.mp3",
       "size": 3071059,
       "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:-getting-to-the-club-1765734222794-7": {
+      "guid": "4a612bbc-7190-5f7f-80af-5c9a6b40bbd6",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/8-getting-to-the-club.mp3",
+      "size": 4731629,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:-saint-fragle-day-1765800669340-7": {
+      "guid": "6f5b0608-90e0-5a10-aacb-326e77b39bd5",
+      "url": "https://media.basspistol.com/sakrecoer.com/the-house-of-set/8-saint-fragle-day.mp3",
+      "size": 5400662,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:-syndrom-99-1765734228544-22": {
+      "guid": "34c4a5f1-1079-5ba1-b192-876e3cd9eb6e",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/23-syndrom-99.mp3",
+      "size": 4760551,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1766831172283-bx41f72": {
+      "guid": "3e5ec4a9-191d-5e06-913d-15b9df91f97f",
+      "url": "https://media.basspistol.com/sakrecoer.com/psykedelisk-pop/1-janne-i-min-hj-rna.mp3",
+      "size": 4659764,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1766831175466-lprjgad": {
+      "guid": "25459027-061e-59c8-8b78-5f7df91ebb0a",
+      "url": "https://media.basspistol.com/sakrecoer.com/psykedelisk-pop/2-step-up.mp3",
+      "size": 3190209,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1766831175850-51wi506": {
+      "guid": "6f6e670f-c99a-51a9-afe6-07c6eabab185",
+      "url": "https://media.basspistol.com/sakrecoer.com/psykedelisk-pop/3-roevhjaelmen.mp3",
+      "size": 4894556,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1766831176233-mcab0f7": {
+      "guid": "26294261-54f5-5a4d-8aa4-3023177f12af",
+      "url": "https://media.basspistol.com/sakrecoer.com/psykedelisk-pop/4-it-s-all-over.mp3",
+      "size": 4595509,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1766831176616-oy9brzk": {
+      "guid": "c3a44522-b43b-5fb2-b62a-9d32c1a384ec",
+      "url": "https://media.basspistol.com/sakrecoer.com/psykedelisk-pop/5-luftboejning.mp3",
+      "size": 7189878,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1766831176983-phdn0me": {
+      "guid": "91c75282-4e3f-5b14-add1-2c18a09d4a10",
+      "url": "https://media.basspistol.com/sakrecoer.com/psykedelisk-pop/6-itelligent-musik.mp3",
+      "size": 3874439,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1766831177383-dl0ejba": {
+      "guid": "21c75f52-184f-5a78-ba57-8bd26abbc8f7",
+      "url": "https://media.basspistol.com/sakrecoer.com/psykedelisk-pop/7-alive.mp3",
+      "size": 3961270,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1766831177833-higu4ko": {
+      "guid": "bedc718d-1e8c-575b-8079-1bea0b0cef7e",
+      "url": "https://media.basspistol.com/sakrecoer.com/psykedelisk-pop/8-invitiation-to-dance.mp3",
+      "size": 8307513,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1766831178216-6b8yfcl": {
+      "guid": "55396801-faa1-5aa5-b3a5-b77d1d199eda",
+      "url": "https://media.basspistol.com/sakrecoer.com/psykedelisk-pop/9-drugs.mp3",
+      "size": 4038805,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1766831178583-b6fnhf8": {
+      "guid": "eccbffd8-fdf5-5d70-b14b-d4ad058379f7",
+      "url": "https://media.basspistol.com/sakrecoer.com/psykedelisk-pop/10-hidden-track.mp3",
+      "size": 3899496,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1767275905577-7z4jjk3": {
+      "guid": "2482f9c3-5c1c-5b0d-a32f-24d4f6d9ef1d",
+      "url": "https://media.basspistol.com/liesandsets/Lies%20%26%20Sets%20-%20Internet%20Ven/2021-LiesSets-Internetvaenn.mp3",
+      "size": 5059022,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1767275905994-jfc5fl0": {
+      "guid": "f3f92a7e-5ccb-5544-97f6-a6d30c3c4d83",
+      "url": "https://nestr.nedao.ch/933bba713a7c8589f867e48225bb6fa4d7c82746d9e9d0916f4d2a20485343c3.mp3",
+      "size": 5390833,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1773164648183-texlbsb": {
+      "guid": "22d0c1b7-ed6f-54c5-96ca-341a0efade03",
+      "url": "https://media.basspistol.com/sakrecoer.com/party-single/2-seducers-party.mp3",
+      "size": 3006451,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1773164648633-9qol766": {
+      "guid": "ff1c7091-f9e8-5f95-a1b0-d857e4f3014b",
+      "url": "https://media.basspistol.com/sakrecoer.com/unsorted/2012-Simio%20Sakrecoer-The%20Singles--Dont%20You%20Worry%20Child.mp3",
+      "size": 9195362,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1773164649050-yiap2kw": {
+      "guid": "cb61658d-9204-50f0-822f-b48a78c1648c",
+      "url": "https://media.basspistol.com/sakrecoer.com/unsorted/2014-sakrecoer-technocraphy-tonedef_loudnesswarriors_anthem.mp3",
+      "size": 5659271,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1773164649433-2p0fysw": {
+      "guid": "0d889cef-dec6-5e15-a255-c85306e77e6c",
+      "url": "https://media.basspistol.com/sakrecoer.com/unsorted/2009-reset_sakrecoer-bootleg-xmas_bowie.mp3",
+      "size": 3175547,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1773164649767-605ethz": {
+      "guid": "0f23a4a5-3663-5f94-b01a-b4f5609caf56",
+      "url": "https://media.sakrecoer.com/unsorted/2011-reset_sakrecoer-polyglotte-lovemoney.mp3",
+      "size": 2008615,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:1773164650100-gbmdip3": {
+      "guid": "f8f5aba3-367a-5154-940f-2203004e5073",
+      "url": "https://media.basspistol.com/sakrecoer.com/unsorted/2011-sakrecoer-pa_manen_007-bad_boys_3.mp3",
+      "size": 8433090,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:acid-alert-1765799903158-0": {
+      "guid": "d793f632-cd56-5c97-a5e9-a3b0ed5a5325",
+      "url": "https://media.basspistol.com/sethybowoy.basspistol.com/Acid%20Alert%20EP/1_Sethy%20Bowoy-Acid%20Alert.mp3",
+      "size": 12589671,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:acid-bench-1765799903558-1": {
+      "guid": "b904516a-25a7-508a-9751-648cc1691c81",
+      "url": "https://media.basspistol.com/sethybowoy.basspistol.com/Acid%20Alert%20EP/2_Sethy%20Bowoy-Acid%20Bench.mp3",
+      "size": 11207722,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:acid-forest-1765800668290-4": {
+      "guid": "4be24128-11ad-52c0-8152-270a416ce426",
+      "url": "https://media.basspistol.com/sakrecoer.com/the-house-of-set/5-acid-forest.mp3",
+      "size": 7494091,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:acid-ocean-1765799903908-2": {
+      "guid": "9002b27d-2af4-54d9-8741-ff64e64ea34e",
+      "url": "https://media.basspistol.com/sethybowoy.basspistol.com/Acid%20Alert%20EP/3_Sethy%20Bowoy-Acid%20Ocean.mp3",
+      "size": 10486570,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:ask-me-1765800668573-5": {
+      "guid": "7ea305a1-e718-52ba-ac51-367a39b90edd",
+      "url": "https://media.basspistol.com/sakrecoer.com/the-house-of-set/6-ask-me.mp3",
+      "size": 5735438,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:avide-du-tempo-1765734227061-19": {
+      "guid": "3350cdd2-a8a7-50e2-97ae-c4c1c87e539f",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/20-avide-du-tempo.mp3",
+      "size": 5486193,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:battlezoo-1765734225894-16": {
+      "guid": "5314d210-ee1b-5cb4-b7dd-b895c9194ea6",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/17-battlezoo.mp3",
+      "size": 3888937,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:birthday-voltures-1766774385881-1": {
+      "guid": "e816c51d-9319-5e13-b9d4-b8adedfc6ee9",
+      "url": "https://media.basspistol.com/sakrecoer.com/the-lonely-hearts-club-techno-band/2-birthday-voltures.mp3",
+      "size": 4708154,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:bizarfeeling-1766774386347-7": {
+      "guid": "b3b93279-9eeb-5d90-8381-15527c324b49",
+      "url": "https://media.basspistol.com/sakrecoer.com/the-lonely-hearts-club-techno-band/8-bizarfeeling.mp3",
+      "size": 3593889,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:blackmail-1765734215044-1": {
+      "guid": "7e76e739-0df1-5697-86c1-75a574afb6f4",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/2-blackmail.mp3",
+      "size": 6349124,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:cafard-du-sonar-1765734200927-0": {
+      "guid": "8e1113c9-defa-542d-91e7-c8554abec107",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/1-cafard-du-sonar.mp3",
+      "size": 2256724,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:chasing-devils-out-of-space-1765799904291-3": {
+      "guid": "6ca06f6f-1e78-51d0-9ad4-648ff339f568",
+      "url": "https://media.basspistol.com/sethybowoy.basspistol.com/Acid%20Alert%20EP/4_Sethy%20Bowoy-Chasing%20Devils%20Out%20Of%20Space.mp3",
+      "size": 12608160,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:contemple-le-temps-1765734227444-20": {
+      "guid": "f041485a-f5c6-534c-bb31-1cda70202c41",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/21-contemple-le-temps.mp3",
+      "size": 4608571,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:dance-of-life-1765734221461-2": {
+      "guid": "dcc11ef9-89e9-5e0f-bdf9-5bd685cf707b",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/3-dance-of-life.mp3",
+      "size": 3987717,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:dumb-bum-1765734221744-3": {
+      "guid": "319b0ecd-d138-599f-862a-80c973328dfb",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/4-dumb-bum.mp3",
+      "size": 3735984,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:enfermo-1766774386264-6": {
+      "guid": "c4153954-9227-5180-9f0d-b92f1f097186",
+      "url": "https://media.basspistol.com/sakrecoer.com/the-lonely-hearts-club-techno-band/7-enfermo.mp3",
+      "size": 5386510,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:everyday-is-a-life-1765800667490-1": {
+      "guid": "909d7326-fbd5-558d-9da0-a665d3174cfc",
+      "url": "https://media.basspistol.com/sakrecoer.com/the-house-of-set/2-everyday-is-a-life.mp3",
+      "size": 5479659,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:feeling-4-u-1765734221994-4": {
+      "guid": "bce75b8d-fb3c-5a97-9cbe-a64636527735",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/5-feeling-4-u.mp3",
+      "size": 5050360,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:fly-1765734222228-5": {
+      "guid": "e13f537c-ebd9-541a-9e14-ca8508e6f122",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/6-fly-feat-jordi-funkmasta.mp3",
+      "size": 8778718,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:fragle-mudge-1765734223044-8": {
+      "guid": "3d5b811e-8149-5f57-8ddd-79511503b6e0",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/9-fragle-mudge.mp3",
+      "size": 5913446,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:fresh-root-1765734222494-6": {
+      "guid": "d22e3866-42d2-5cbd-8c25-91dfd5271c37",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/7-fresh-root.mp3",
+      "size": 4533568,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:fuck-dishit-1766774382397-0": {
+      "guid": "b5ab2f93-1954-5ef0-a36c-9fb6ddc9aa73",
+      "url": "https://media.basspistol.com/sakrecoer.com/the-lonely-hearts-club-techno-band/1-fuck-dishit.mp3",
+      "size": 5974446,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:love-de-ma-life-1766774386047-3": {
+      "guid": "14cec8b0-d7fd-53d8-a2bf-f4ad43a35b0f",
+      "url": "https://media.basspistol.com/sakrecoer.com/the-lonely-hearts-club-techno-band/4-love-de-ma-life.mp3",
+      "size": 3916157,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:mes-sentiments-pour-toi-1765734224028-11": {
+      "guid": "4486efe2-4a0d-56e6-b4c5-8dc8a9973226",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/12-mes-sentiments-pour-toi.mp3",
+      "size": 3454029,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:mossos-de-chicago-1765800667757-2": {
+      "guid": "45a48fb3-4f1e-52dd-93c7-b76351555048",
+      "url": "https://media.basspistol.com/sakrecoer.com/the-house-of-set/3-mossos-de-chicago.mp3",
+      "size": 5792161,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:now-future-1765734223278-9": {
+      "guid": "1e776c45-c7c6-500e-8e5b-21bf455aede2",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/10-now-future.mp3",
+      "size": 4050765,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:para-las-chicas-1766774386131-4": {
+      "guid": "b11d8763-afcb-5525-9759-6b10147eded5",
+      "url": "https://media.basspistol.com/sakrecoer.com/the-lonely-hearts-club-techno-band/5-para-las-chicas.mp3",
+      "size": 5150231,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:petit-coeur-1765734223661-10": {
+      "guid": "bd3b07c3-e59d-5cbf-a0db-6f93602280a5",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/11-petit-coeur-feat-lorcan-mak.mp3",
+      "size": 4926729,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:quasi-lucid-1765800668023-3": {
+      "guid": "428fe421-3199-5a07-b34e-4b7173a21963",
+      "url": "https://media.basspistol.com/sakrecoer.com/the-house-of-set/4-quasi-lucid.mp3",
+      "size": 6089872,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:reset-the-dance-1765734224378-12": {
+      "guid": "250bb508-7751-5710-a56d-86cda959e3b1",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/13-reset-the-dance.mp3",
+      "size": 4534419,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:secrets-1765734225028-14": {
+      "guid": "444f387e-da7c-51a8-b6ae-b7277c6ad4b9",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/15-secrets.mp3",
+      "size": 5881096,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:siii-pola-1765734224728-13": {
+      "guid": "1106bca0-0955-5859-8f94-975fa5697600",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/14-siii-pola.mp3",
+      "size": 4327334,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:subway-1765800665973-0": {
+      "guid": "37f25f70-3d85-51c1-82f6-52da709e70d4",
+      "url": "https://media.basspistol.com/sakrecoer.com/the-house-of-set/1-subway.mp3",
+      "size": 5750784,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:sueka-de-puta-1765734225544-15": {
+      "guid": "2cd646e4-432a-52ca-8f72-19a482b7008f",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/16-sueka-de-puta.mp3",
+      "size": 5229570,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:supernova-1765734228078-21": {
+      "guid": "6c8a40b4-e4cf-58d7-89e0-607f1d5997d0",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/22-supernova.mp3",
+      "size": 7314928,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:track-8b1q4wmw3": {
+      "guid": "7d3883e0-79d0-5865-acf9-5325c96afcdd",
+      "url": "https://nestr.nedao.ch/14bba83d3d73f5d0164afbdf9587bd11aef09140f10d916e2371ae383511e758.mp3",
+      "size": 5251929,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:track-p2l7hqs2d": {
+      "guid": "868eba70-a825-52b7-9b61-be8792e115af",
+      "url": "https://nestr.nedao.ch/e30b6dabb9c629e44fe17a8de6cb832a96a1363609f7560bcee9742c2df2d38f.mp3",
+      "size": 6730940,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:transcend-hip-hop-1765800669057-6": {
+      "guid": "a63bad92-3a1c-50de-a9ed-945c8cae96fb",
+      "url": "https://media.basspistol.com/sakrecoer.com/the-house-of-set/7-transcend-hip-hop.mp3",
+      "size": 5590705,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:un-barcelones-en-carib-malmö-1765734229228-23": {
+      "guid": "75ce21f7-cd36-56f0-a6ab-028c32983fce",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/24-un-barcelones-en-carib-malm-.mp3",
+      "size": 5274662,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:waiting-game-1765734226244-17": {
+      "guid": "52def658-83f5-5607-befc-2851c2c3fc88",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/18-waiting-game.mp3",
+      "size": 4203927,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:weed-buddy-1766774386197-5": {
+      "guid": "8da76bec-b8db-59fa-8691-db162adbaf0a",
+      "url": "https://media.basspistol.com/sakrecoer.com/the-lonely-hearts-club-techno-band/6-weed-buddy.mp3",
+      "size": 3882674,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:where-is-your-antenna-1765734226611-18": {
+      "guid": "a047c1a4-e7bf-5066-b4a6-b769dcfdaa0b",
+      "url": "https://media.basspistol.com/sakrecoer.com/waiting-game/19-where-is-your-antenna.mp3",
+      "size": 4610621,
+      "mime": "audio/mpeg"
+    },
+    "36787:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:ya-eyes-1766774385964-2": {
+      "guid": "99c0d0d2-cdd0-5521-ab35-d49759c0efa0",
+      "url": "https://media.basspistol.com/sakrecoer.com/the-lonely-hearts-club-techno-band/3-ya-eyes.mp3",
+      "size": 4107977,
+      "mime": "audio/mpeg"
     }
   },
   "payees": {
     "a7692fcb12e810b26ab79d1912962233ca490948c85cb780f058d9fca1a4500e": {
       "name": "Basspistol HQ",
       "lud16": "hq@basspistol.org"
+    },
+    "b982c93b4282de03175de600707f9f06e0b9b15a59767729f3e8e6916a7dff44": {
+      "name": "Sakrecoer",
+      "lud16": "sakrecoer@basspistol.org"
+    },
+    "dc9304fea307b3ae407212d255a7f4a7c5188f944c444664b8ef5de43793368a": {
+      "name": "Leeten",
+      "lud16": "balmyiron533@walletofsatoshi.com"
     }
   }
 }

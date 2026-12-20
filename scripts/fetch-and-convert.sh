@@ -38,6 +38,7 @@ fi
 
 # Stage each kind beside its destination so a rename publishes the whole file.
 status=0
+podcast_ready=true
 for kind in "${!outputs[@]}"; do
     input=$events
     if [[ $kind == 1 ]]; then input=$notes; fi
@@ -64,6 +65,7 @@ for kind in "${!outputs[@]}"; do
         rm -f -- "$tmp"
         echo "Warning: kind $kind failed validation, was empty or could not be fetched. Left $output unchanged." >&2
         status=1
+        case $kind in 0|34139|36787) podcast_ready=false ;; esac
     fi
     tmp=
 done
@@ -83,5 +85,10 @@ if ! jq -s '
 elif [[ -s $tmp ]]; then
     mv -- "$tmp" "$DATA_DIR/blossom.json"
     echo "Saved kind 10063 to $DATA_DIR/blossom.json"
+fi
+# Only the site data directory belongs to this Hugo build.
+if [[ $DATA_DIR -ef data && $podcast_ready == true ]] &&
+   hugo config --format json | jq -e '.params.podcast.enabled == true' >/dev/null; then
+    "$(dirname "$0")/podcast.sh" || status=1
 fi
 exit "$status"

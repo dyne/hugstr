@@ -1,5 +1,6 @@
 """Offline Hugo integration tests for the reference feeds."""
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -197,6 +198,41 @@ class Podcast(unittest.TestCase):
         expected = uuid.uuid5(namespace, "setto.basspistol.com/podcast/second.xml")
         self.assertEqual(album.findtext(P+"guid"), str(expected))
 
+    def test_discovery_from_scratch(self):
+        registry = self.root / "data/podcast.json"
+        registry.unlink()
+        self.assertFalse(list(self.root.glob("*.xml")))
+        curl = self.root / "curl"
+        curl.write_text("#!/bin/sh\necho '4594520 audio/mpeg'\n")
+        curl.chmod(0o755)
+        env = dict(os.environ, PATH=str(self.root) + os.pathsep + os.environ["PATH"])
+        self.playlist["tags"][0][1] = "brand-new-1765800968679"
+        self.save("playlists/events", [self.playlist])
+        helper = ROOT / "scripts/podcast.sh"
+        # Simulate the standard relay fetch, including unrelated catalogue kinds.
+        nak = self.root / "nak"
+        nak.write_text("#!/bin/sh\ncat events.jsonl\n")
+        nak.chmod(0o755)
+        base = dict(self.profile, id="a"*64, created_at=1700000000, tags=[])
+        events = [base, dict(self.playlist, content=""), *self.tracks]
+        events.extend(dict(base, kind=k) for k in (1, 20, 22, 30023, 10063))
+        (self.root / "events.jsonl").write_text("".join(json.dumps(e) + "\n" for e in events))
+        subprocess.run([ROOT / "scripts/fetch-and-convert.sh"], cwd=self.root, env=env,
+                       check=True, stdout=subprocess.DEVNULL)
+        initial = registry.read_bytes()
+        output = self.build()
+        pub = ET.parse(output / "podcast/publisher.xml").find("channel")
+        feed = ET.parse(output / "podcast/brand-new.xml").find("channel")
+        self.assertEqual(pub.find(P+"remoteItem").get("feedGuid"), feed.findtext(P+"guid"))
+        self.assertEqual(len(feed.findall("item")), 4)
+        subprocess.run([helper], cwd=self.root, env=env, check=True)
+        self.assertEqual(registry.read_bytes(), initial)
+        self.playlist["tags"].append(["public", "false"])
+        self.save("playlists/events", [self.playlist])
+        output = self.build()
+        self.assertFalse((output / "podcast/brand-new.xml").exists())
+        self.assertNotIn("brand-new.xml", (output / "playlists/darkweb/index.html").read_text())
+
     def test_missing_playlist(self):
         # Even a published registry entry with cached tracks cannot create a feed.
         release = next(iter(self.registry["releases"].values()))
@@ -262,7 +298,7 @@ class Podcast(unittest.TestCase):
         failed = subprocess.run([helper, "--bind", "new", "littlebug-ep.xml"], cwd=self.root, capture_output=True)
         self.assertNotEqual(failed.returncode, 0)
         self.assertEqual(json.loads((self.root / "data/podcast.json").read_text()), registry)
-        subprocess.run([helper, "--bind", "new", "cybergranny.xml"], cwd=self.root, check=True)
+        subprocess.run([helper], cwd=self.root, check=True)
         output = self.build()
         feed = ET.parse(output / "podcast/cybergranny.xml").find("channel")
         self.assertEqual(feed.findtext(P+"guid"), expected["cybergranny.xml"][0])

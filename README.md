@@ -68,48 +68,42 @@ This refreshes `data/` every 15 minutes. To also rebuild after a successful refr
 
 ## Publish music feeds
 
-With `[params.podcast]` enabled in `hugo.toml`, Hugo builds the publisher
-feed at `/podcast/setto-pubfeed.xml` and music feeds for eligible playlists.
-The homepage and matching playlist pages advertise the feeds. Hugo reads the
-local Nostr catalogue and [feed registry](data/podcast.json) offline. Keep the
-original XML files as migration fixtures. Keep the old feed URLs working or
-redirect each to its corresponding file under `/podcast/`.
+With `enabled = true` under `[params.podcast]`, the normal fetch command
+discovers the publisher’s kind 34139 playlists and prepares a feed for each
+one. No XML sidecar or manual registration is required. Run from the site root.
 
-A music feed requires both `"published": true` and a matching kind 34139
-playlist from the publisher in the current local Nostr catalogue. Individual
-tracks alone never create an album feed. Darkweb, Cannelloni and Unmet
-Dependencies currently qualify. The registry reserves the original identities
-of Little Bug EP, Cyber Grany and Satoshi mon ami for later binding. Their
-track lists are used only to verify a bind.
+```sh
+./scripts/fetch-and-convert.sh
+hugo
+```
+
+Set the production `baseURL` before the first fetch. Feed preparation uses
+Bash, jq, Hugo, curl 7.84+ and util-linux `uuidgen`. The fetcher runs
+`scripts/podcast.sh` after refreshing the profile, playlists and music in
+`data/`. If you supply your own event JSON, run that helper before Hugo.
+Hugo itself builds offline. Python is only used for optional tests.
+
+A fresh site gets `/podcast/publisher.xml` and album filenames derived from
+playlist d tags. The first refresh creates `data/podcast.json`. Keep this file
+between builds to preserve identities, including any disambiguated filenames.
+The homepage and playlist pages advertise their feeds. Empty playlists and
+those marked `public=false` are skipped. To opt out a single release, set its
+`published` field to `false` in the registry.
 
 If a playlist disappears from the catalogue, Hugo omits its feed and publisher
 reference. Deploy a clean build and remove stale XML from the host. A failed
 Nostr fetch can leave the prior catalogue in place.
 
-### Register and refresh
+### Existing feeds and migration
 
-Run the Bash helper from the site root. It uses jq and Hugo, plus curl 7.84+
-for enclosure headers and util-linux `uuidgen` for new IDs. Python is only
-used by the optional tests. Set the production `baseURL` before generating
-new feed IDs.
+The example publisher retains `/podcast/setto-pubfeed.xml`. The XML files at
+the project root are test fixtures only. A reserved `legacy:<feed-guid>` entry
+cannot create a feed by itself. When one new playlist uniquely matches one
+reserved set of track addresses, the helper automatically reuses its filename
+and GUID in Nostr playlist order. Other new playlists receive new identities.
+Keep old URLs working or redirect them to the new feeds.
 
-When a missing playlist appears, use `--bind` with its d tag and the existing
-filename. For example, run `scripts/podcast.sh --bind 'your-playlist-d' cybergranny.xml`.
-The playlist must contain the same track addresses. The feed keeps its GUID,
-filename and item IDs. Binding enables publication in playlist order.
-
-For a **new release**, after fetching
-Nostr data, list the playlist identifiers and register a new release once,
-substituting its actual d tag and your chosen permanent filename.
-
-```sh
-jq -r '.[] | [.tags[] | select(.[0]=="d" or .[0]=="title") | .[1]] | @tsv' data/playlists/events.json
-scripts/podcast.sh --add 'your-playlist-d' your-album.xml
-hugo
-```
-
-For subsequent builds run `scripts/podcast.sh` after the fetch and
-before Hugo. The script checks new or changed audio URLs with HTTPS HEAD
+The helper checks new or changed audio URLs with HTTPS HEAD
 requests and saves their byte counts and audio MIME types. Review the URLs
 before running it. Use `--refresh` if audio changed at the same URL. If your
 server lacks HEAD support, enter the verified `url`, `size` in bytes and
@@ -147,7 +141,7 @@ An album uses its playlist license or a license shared by every track.
 Language and category defaults also live under `[params.podcast]`.
 
 Keep `data/podcast.json` for stable IDs, filenames, publication choices and
-standalone track lists. Cached enclosure details and collaborator Lightning
+reserved migration track lists. Cached enclosure details and collaborator Lightning
 addresses support offline builds. Run `scripts/podcast.sh` when these change.
 The registry no longer overrides Nostr descriptions, artwork or release dates.
 
@@ -168,15 +162,15 @@ remaining 97% proportionally. For example, a 95/5 split becomes 92.15% and
 4.85%, with 3% for Basspistol. With support disabled, recipients keep the
 full 95/5 split.
 
-Run `scripts/podcast.sh` after fetching new tracks. It looks up other recipients'
-kind 0 profiles with nak using the configured relay, Damus and Primal, caching
+The helper looks up other recipients'
+kind 0 profiles with nak using the configured relay, Damus, Primal and nos.lol, caching
 their Lightning addresses in `data/podcast.json`. Use `--refresh` to recheck
 cached addresses and audio headers. Review payment changes before publishing.
 An unresolved recipient or invalid weight suppresses the entire affected
 payment block and produces a Hugo warning.
 
 For a different artist, back up the registry separately, start without a
-`data/podcast.json`, fetch the new catalogue and run the registration command.
+`data/podcast.json`, and fetch the new catalogue.
 It uses the new publisher’s kind 0 address. Set `enabled = false` to
 disable feeds entirely. Run `python3 tests/podcast.py -v` for the offline
 Setto fixture tests.

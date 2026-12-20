@@ -17,7 +17,7 @@
       {{- else if eq (index . 0) "title" -}}{{- $name = $value -}}
       {{- else if eq (index . 0) "description" -}}{{- $description = $value -}}
       {{- else if eq (index . 0) "image" -}}{{- $image = $value -}}
-      {{- else if in (slice "license" "language" "released" "published_at") (index . 0) -}}
+      {{- else if in (slice "public" "license" "language" "released" "published_at") (index . 0) -}}
         {{- $metadata.Set (index . 0) $value -}}
       {{- else if eq (index . 0) "a" -}}
         {{- $references = add $references 1 -}}

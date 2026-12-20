@@ -16,12 +16,13 @@
       {{- $matches := where $lists "address" $address -}}
       {{- if not $matches }}{{ continue }}{{ end -}}
       {{- if gt (len $matches) 1 }}{{ errorf "Duplicate playlist for %s" $address }}{{ continue }}{{ end -}}
+      {{- $list := index $matches 0 -}}
+      {{- if or (eq $list.metadata.public "false") (not $list.references) }}{{ continue }}{{ end -}}
       {{- if or (not $release.guid) (in $guids $release.guid) (in $filenames $release.filename) -}}
         {{- errorf "Missing or conflicting podcast identity for %s" $address -}}
       {{- end -}}
       {{- $filenames = $filenames | append $release.filename -}}
       {{- $guids = $guids | append $release.guid -}}
-      {{- $list := index $matches 0 -}}
       {{- $pages := where site.RegularPages "Params.playlist_address" $address -}}
       {{- if not $pages }}{{ errorf "No playlist page for %s" $address }}{{ continue }}{{ end -}}
       {{- $link := (index $pages 0).Permalink -}}
@@ -51,7 +52,7 @@
     {{- end -}}
     <link rel="alternate" type="application/rss+xml" title="Publisher" href="{{ printf "podcast/%s" $publisher.filename | absURL }}">
   {{- end -}}
-{{- else if .Params.playlist_address -}}
+{{- else if and .Params.playlist_address .Params.playlist_tracks (not .Params.playlist_private) -}}
   {{- with index $registry.releases .Params.playlist_address -}}
     {{- if and .published (hasPrefix $.Params.playlist_address (printf "34139:%s:" $publisher.pubkey)) (where (hugo.Data.profile.profile | default slice) "pubkey" $publisher.pubkey) -}}
       <link rel="alternate" type="application/rss+xml" title="Music" href="{{ printf "podcast/%s" .filename | absURL }}">
