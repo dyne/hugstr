@@ -14,6 +14,40 @@ P = "{https://podcastindex.org/namespace/1.0}"
 BASE = "https://example.test/music/"
 
 
+# Original feed and item identities, in release order.
+PUBLISHER_GUID = "103cc025-e811-5182-b22a-daeef58a6073"
+MIGRATED = {
+    "littlebug-ep.xml": ("89faae20-abcd-5f1f-8300-7cfd03d0f00d", [
+        "56011c9e-7ce6-4e0b-9aed-cc05b454f005",
+        "a476b25a-1b02-4448-9408-3becd61ceb6e",
+    ]),
+    "cannelloni.xml": ("c9de4288-73ae-577e-a890-d5b306155ead", [
+        "96c09123-8588-422a-ac64-ea9eb610a4d6",
+        "91cc57dd-4e30-4f3d-a2d5-e629e8c4f672",
+        "d911d0bf-447e-48c4-b57d-88565b76256f",
+        "74c3becf-4baa-4514-8ebf-01e8815730e1",
+    ]),
+    "cybergranny.xml": ("67d28ca5-280e-5071-9b86-665a25cd36f6", [
+        "e160a9fc-2157-4009-b5ad-827e6248d5a6",
+    ]),
+    "unmetdependencies.xml": ("fcf75475-d752-5a31-9b5e-bdde6472ead9", [
+        "01ab8d74-9ba0-49c1-8dde-e508b2448ffe",
+        "c8d2b2f8-e982-4a10-ad19-21152faca857",
+    ]),
+    "darkweb.xml": ("575604d4-efdc-5aa1-a8bd-598798b65553", [
+        "b285584f-b438-4876-94b7-90fdd725fd78",
+        "0cf45d74-2d8e-41d7-9040-f91f5fca9bcc",
+        "8b29b5b4-4c4d-45f2-bf25-309cf768e994",
+        "0146ddd0-04ae-44ee-8181-84bfbbe29f20",
+    ]),
+    "satoshi-mon-ami.xml": ("5de3c93e-b918-5aea-8c78-6cad01bfea00", [
+        "74adae4d-ae07-4bdd-a84d-3a7125a4bf79",
+        "d7c8678c-9d50-4136-9f22-54e61471471e",
+    ]),
+}
+DARKWEB_GUID, DARKWEB_ITEMS = MIGRATED["darkweb.xml"]
+
+
 class Podcast(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -24,21 +58,21 @@ class Podcast(unittest.TestCase):
         (self.root / "themes").symlink_to(ROOT / "themes", target_is_directory=True)
         self.registry["releases"] = {key: feed for key, feed in self.registry["releases"].items()
                                      if feed["filename"] == "darkweb.xml"}
-        self.original = ET.parse(ROOT / "darkweb.xml").find("channel")
         author = self.registry["publisher"]["pubkey"]
         self.profile = dict(kind=0, pubkey=author, content=json.dumps(
             dict(name="Test", lud16="test@example.org", about="Rock & <roll>", picture="https://img.test/p.jpg")))
         self.playlist = dict(kind=34139, pubkey=author, id="a"*64, created_at=1700000000,
                              tags=[["d", "darkweb-1765800968679"], ["title", "Darkweb"]])
         self.tracks = []
-        by_url = {v["url"]: k for k, v in self.registry["tracks"].items()}
-        for n, item in enumerate(self.original.findall("item")):
-            url = item.find("enclosure").get("url")
-            ref = by_url[url]
+        by_guid = {v["guid"]: k for k, v in self.registry["tracks"].items()}
+        titles = ["Swipe", "Darkweb", "Swipe (Instrumental)", "Darkweb (Instrumental)"]
+        for n, guid in enumerate(DARKWEB_ITEMS):
+            ref = by_guid[guid]
+            url = self.registry["tracks"][ref]["url"]
             self.playlist["tags"].append(["a", ref])
             self.tracks.append(dict(kind=36787, pubkey=author, id=str(n)*64, created_at=1700000000,
                                     content="Lyrics & <credits>", tags=[
-                                        ["d", ref.split(":", 2)[2]], ["title", item.findtext("title")],
+                                        ["d", ref.split(":", 2)[2]], ["title", titles[n]],
                                         ["url", url], ["duration", "281"], ["released", "2025-09-30"]]))
         self.save("podcast", self.registry)
         self.save("profile/profile", [self.profile])
@@ -67,10 +101,9 @@ class Podcast(unittest.TestCase):
         output = self.build()
         pub = ET.parse(output / "podcast/setto-pubfeed.xml").find("channel")
         album = ET.parse(output / "podcast/darkweb.xml").find("channel")
-        original = ET.parse(ROOT / "example-pubfeed.xml").find("channel")
-        self.assertEqual(pub.findtext(P+"guid"), original.findtext("{*}guid"))
+        self.assertEqual(pub.findtext(P+"guid"), PUBLISHER_GUID)
         self.assertEqual(pub.findtext("description"), "Rock & <roll>")
-        self.assertEqual(album.findtext(P+"guid"), self.original.findtext(P+"guid"))
+        self.assertEqual(album.findtext(P+"guid"), DARKWEB_GUID)
         self.assertEqual(len(pub.findall(P+"remoteItem")), 1)
         for ref, target, filename, page in [
             (pub.find(P+"remoteItem"), album, "darkweb.xml", "playlists/darkweb/index.html"),
@@ -80,11 +113,12 @@ class Podcast(unittest.TestCase):
             self.assertEqual(ref.get("feedUrl"), BASE+"podcast/"+filename)
             self.assertIn(ref.get("feedUrl"), (output / page).read_text())
         sizes = [4594520, 4659885, 4608961, 4598447]
-        for item, old, size in zip(album.findall("item"), self.original.findall("item"), sizes, strict=True):
-            for field in ("guid", "title"):
-                self.assertEqual(item.findtext(field), old.findtext(field))
+        for item, guid, track, size in zip(album.findall("item"), DARKWEB_ITEMS, self.tracks, sizes, strict=True):
+            tags = dict(track["tags"])
+            self.assertEqual(item.findtext("guid"), guid)
+            self.assertEqual(item.findtext("title"), tags["title"])
             self.assertEqual(item.findtext("description"), "Lyrics & <credits>")
-            self.assertEqual(item.find("enclosure").attrib, dict(old.find("enclosure").attrib, length=str(size)))
+            self.assertEqual(item.find("enclosure").attrib, dict(url=tags["url"], type="audio/mpeg", length=str(size)))
             recipients = P+"value/"+P+"valueRecipient"
             self.assertEqual([(r.get("address"), r.get("split")) for r in item.findall(recipients)],
                              [("test@example.org", "97"), ("hq@basspistol.com", "3")])
@@ -165,9 +199,9 @@ class Podcast(unittest.TestCase):
         output = self.build("https://moved.test/")
         album = ET.parse(output / "podcast/darkweb.xml").find("channel")
         self.assertEqual(album.findtext("title"), "New & Improved")
-        self.assertEqual(album.findtext(P+"guid"), self.original.findtext(P+"guid"))
+        self.assertEqual(album.findtext(P+"guid"), DARKWEB_GUID)
         self.assertEqual([i.text for i in album.findall("item/guid")],
-                         [i.text for i in self.original.findall("item/guid")][::-1])
+                         DARKWEB_ITEMS[::-1])
         self.assertEqual(album.find(P+"publisher/"+P+"remoteItem").get("feedUrl"),
                          "https://moved.test/podcast/setto-pubfeed.xml")
 
@@ -249,31 +283,23 @@ class Podcast(unittest.TestCase):
         registry = json.loads((ROOT / "data/podcast.json").read_text())
         self.save("podcast", registry)
         by_guid = {v["guid"]: k for k, v in registry["tracks"].items()}
-        publisher = ET.parse(ROOT / "example-pubfeed.xml").find("channel")
-        expected = {}
+        expected = MIGRATED
         playlists, tracks = [], []
-        for remote in publisher.findall("{*}remoteItem"):
-            filename = remote.get("feedUrl").split("/")[-1]
-            original = ET.parse(ROOT / filename).find("channel")
-            guid = original.findtext("{*}guid")
-            self.assertEqual(guid, remote.get("feedGuid"))
+        for filename, (guid, items) in expected.items():
             key, = [k for k, v in registry["releases"].items() if v["filename"] == filename]
             refs = []
-            for item in original.findall("item"):
-                ref = by_guid[item.findtext("guid")]
+            for item_guid in items:
+                ref = by_guid[item_guid]
                 refs.append(["a", ref])
                 url = registry["tracks"][ref]["url"]
-                if item.findtext("title") != "Endorsement Paradox":
-                    self.assertEqual(url, item.find("enclosure").get("url"))
                 tracks.append(dict(self.tracks[0], id=f"{len(tracks):064x}", tags=[
-                    ["d", ref.split(":", 2)[2]], ["title", item.findtext("title")],
+                    ["d", ref.split(":", 2)[2]], ["title", item_guid],
                     ["url", url], ["released", "12/30/2025"]]))
             if key.startswith("34139:"):
                 playlists.append(dict(self.playlist, id=f"{len(playlists):064x}", tags=[
-                    ["d", key.split(":", 2)[2]], ["title", original.findtext("title")], *refs]))
+                    ["d", key.split(":", 2)[2]], ["title", Path(filename).stem], *refs]))
             if filename == "cybergranny.xml":
                 cyber = dict(self.playlist, tags=[["d", "new"], ["title", "Cyber"], *refs])
-            expected[filename] = (guid, [i.text for i in original.findall("item/guid")])
         self.assertEqual((len(expected), len(tracks)), (6, 15))
         self.save("playlists/events", playlists)
         self.save("music/tracks", tracks)

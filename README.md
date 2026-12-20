@@ -98,8 +98,8 @@ Nostr fetch can leave the prior catalogue in place.
 
 Skip this section if you’re starting from scratch. Migration preserves the
 identities of feeds and tracks that listeners already subscribe to. Copying
-XML files into the project does **not** import them. The XML files at the
-project root are test fixtures.
+XML files into the project does **not** import them. The original XML files
+are unnecessary once you have recorded the identities.
 
 1. Back up the old feeds and `data/podcast.json`. Record each channel’s
    `podcast:guid`, feed URL and filename, plus each item’s `guid` and enclosure
