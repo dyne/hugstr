@@ -53,7 +53,7 @@ The frontend must support `/notes/<event-id>` links. Leave the setting empty to 
 
 ## Refresh content
 
-Run `./scripts/fetch-and-convert.sh` whenever you want to pick up changes. It requests the latest 20 kind 1 events separately so the limit does not affect the catalogue. Meanwhile... shows standalone notes newest first, including quotes. Replies are filtered out after the limit. The panel disappears if none qualify.
+Run `./scripts/fetch-and-convert.sh` whenever you want to pick up changes. It requests the latest 20 kind 1 events separately so the limit does not affect the catalogue. Meanwhile... shows standalone notes newest first, including quotes. Replies are filtered out after the limit. The panel disappears if none qualify. The card shows the Lightning address from the kind 0 profile’s `lud16` field when available.
 
 | Content | Nostr kind | File under `data/` |
 | --- | ---: | --- |

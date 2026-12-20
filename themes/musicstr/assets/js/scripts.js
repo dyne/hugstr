@@ -591,7 +591,7 @@ function videoActionIcon(control, label, path) {
   return control;
 }
 
-function videoActions(info, frontend, id, url) {
+function eventActions(info, frontend, id, {url, boost = false} = {}) {
   const nevent = encodeNevent(id);
   const note = frontend && nevent ? frontend + '/' + nevent : '';
   if (!note && !url) return;
@@ -599,6 +599,8 @@ function videoActions(info, frontend, id, url) {
   actions.className = 'video-actions';
   if (note) actions.append(videoActionIcon(videoLink('', note), 'Comment on Nostr',
     'M21 11.5a9 9 0 0 1-9 9 10 10 0 0 1-4-.9L3 21l1.5-4.5A9 9 0 1 1 21 11.5Z'));
+  if (boost && note) actions.append(videoActionIcon(videoLink('', note), 'Boost on Nostr',
+    'M3 11V8a2 2 0 0 1 2-2h15m-4-4 4 4-4 4M21 13v3a2 2 0 0 1-2 2H4m4-4-4 4 4 4'));
   const share = document.createElement('button');
   videoActionIcon(share, 'Share', 'M21 10 13 3v4C6 7 3 12 3 20c2-5 5-7 10-7v4Z');
   share.setAttribute('aria-expanded', 'false');
@@ -681,6 +683,7 @@ function videoActions(info, frontend, id, url) {
   });
   options.append(status);
   info.append(actions, options);
+  return note;
 }
 
 function videoEntry(event) {
@@ -875,7 +878,7 @@ function videoInfo(clip, container, inDialog = false) {
     meta.append(size);
   }
   info.append(caption, meta);
-  videoActions(info, frontend, event.id, url);
+  eventActions(info, frontend, event.id, {url});
   return info;
 }
 
@@ -1412,10 +1415,10 @@ function initMeanwhile(panel) {
     const text = body.textContent;
     body.replaceChildren();
     renderCaption(body, text, frontend);
-    const id = encodeNevent(note.dataset.id);
-    if (frontend && id) {
+    const href = eventActions(note.querySelector('footer'), frontend, note.dataset.id, {boost: true});
+    if (href) {
       const date = note.querySelector('time');
-      const link = videoLink('', frontend + '/' + id);
+      const link = videoLink('', href);
       date.replaceWith(link);
       link.append(date, ' ↗');
     }
@@ -1431,16 +1434,54 @@ function initMeanwhile(panel) {
     }
   }
 
+  if (notes.length < 2) return;
+  const toggle = panel.querySelector('[data-rotation]');
+  const position = panel.querySelector('[data-position]');
+  const pages = panel.querySelector('.note-pages');
   let current = 0;
-  for (const button of panel.querySelectorAll('button[data-step]')) {
-    button.parentElement.hidden = false;
-    button.addEventListener('click', () => {
-      notes[current].querySelector('audio, video')?.pause();
-      notes[current].hidden = true;
-      current = (current + Number(button.dataset.step) + notes.length) % notes.length;
-      notes[current].hidden = false;
-    });
+  let timer;
+  let rotating = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function schedule() {
+    clearTimeout(timer);
+    const reading = panel.matches(':hover, :focus-within') && document.activeElement !== toggle;
+    const active = rotating && !document.hidden && !reading;
+    pages.setAttribute('aria-live', active ? 'off' : 'polite');
+    if (active) timer = setTimeout(() => advance(1), 12000);
   }
+
+  function setRotation(enabled) {
+    rotating = enabled;
+    toggle.textContent = enabled ? 'Ⅱ' : '▶';
+    toggle.title = enabled ? 'Pause notes' : 'Play notes';
+    toggle.setAttribute('aria-label', toggle.title);
+    schedule();
+  }
+
+  function advance(step) {
+    const previous = notes[current];
+    previous.querySelector('audio, video')?.pause();
+    previous.querySelector('[aria-expanded="true"]')?.click();
+    previous.hidden = true;
+    current = (current + step + notes.length) % notes.length;
+    notes[current].hidden = false;
+    position.textContent = (current + 1) + ' / ' + notes.length;
+    schedule();
+  }
+
+  toggle.parentElement.hidden = false;
+  position.hidden = false;
+  position.textContent = '1 / ' + notes.length;
+  for (const button of panel.querySelectorAll('[data-step]')) {
+    button.addEventListener('click', () => advance(Number(button.dataset.step)));
+  }
+  toggle.addEventListener('click', () => setRotation(!rotating));
+  panel.addEventListener('play', () => setRotation(false), true);
+  for (const event of ['pointerenter', 'pointerleave', 'focusin', 'focusout']) {
+    panel.addEventListener(event, () => queueMicrotask(schedule));
+  }
+  document.addEventListener('visibilitychange', schedule);
+  setRotation(rotating);
 }
 
 document.querySelectorAll('.meanwhile').forEach(initMeanwhile);
