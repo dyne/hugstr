@@ -2,7 +2,24 @@
   "publisher": {
     "pubkey": "3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40",
     "guid": "103cc025-e811-5182-b22a-daeef58a6073",
-    "filename": "setto-pubfeed.xml"
+    "filename": "setto-pubfeed.xml",
+    "name": "To Setto Setto",
+    "funding": "https://shop.basspistol.com/tosettosetto/",
+    "date": "2026-01-01T14:19:01Z",
+    "recipients": [
+      {
+        "name": "To Setto Setto",
+        "type": "lnaddress",
+        "address": "setto@basspistol.com",
+        "split": "97"
+      },
+      {
+        "name": "Sovereign Feeds",
+        "type": "lnaddress",
+        "address": "steven@getalby.com",
+        "split": "3"
+      }
+    ]
   },
   "releases": {
     "34139:3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40:darkweb-1765800968679": {

@@ -25,3 +25,8 @@ disableKinds = ["taxonomy", "term"]
 [permalinks]
   page = "/:contentbasename/"
   playlists = "/playlists/:slug/"
+
+[params.podcast]
+  enabled = true
+  language = "en"
+  category = "Music"
