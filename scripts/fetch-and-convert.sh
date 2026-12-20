@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-author=${NPUB:-${PUBKEY:-setto@basspistol.org}}
+AUTHOR=${NPUB:-${PUBKEY:-setto@basspistol.org}}
 RELAY=${RELAY:-wss://tortellino.basspistol.org}
 DATA_DIR=${DATA_DIR:-data}
 
@@ -30,8 +30,8 @@ for kind in "${!outputs[@]}"; do
     [[ $kind == 1 ]] && continue
     filters+=(-k "$kind")
 done
-if ! timeout 30 nak req "${filters[@]}" -a "$author" "$RELAY" </dev/null > "$events" ||
-   ! timeout 30 nak req -k 1 -l 20 -a "$author" "$RELAY" </dev/null > "$notes"; then
+if ! timeout 30 nak req "${filters[@]}" -a "$AUTHOR" "$RELAY" </dev/null > "$events" ||
+   ! timeout 30 nak req -k 1 -l 20 -a "$AUTHOR" "$RELAY" </dev/null > "$notes"; then
     echo "Warning: relay request failed. All cached files left unchanged." >&2
     exit 1
 fi
