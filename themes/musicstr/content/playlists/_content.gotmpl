@@ -44,6 +44,7 @@
           {{- $tracks = $tracks | append $track -}}
         {{- end -}}
         {{- $params := dict
+          "playlist_address" (.address | default "")
           "playlist_id" (.id | default "")
           "playlist_description" (.description | default "" | replaceRE "[\n\r]" "")
           "playlist_image" (.image | default "" | partial "blossom.html")
