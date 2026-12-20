@@ -4,7 +4,7 @@
   {{ $cover := $page.Params.article_image }}
   {{ if not .preview }}{{ $cover = $cover | default $profile.banner }}{{ end }}
   {{ with $cover }}
-    <img src="{{ partial "blossom.html" . }}" data-original-src="{{ . }}" alt="" class="blog-header-image" {{ if $.preview }}loading="lazy"{{ else }}fetchpriority="high"{{ end }}>
+    <img src="{{ . }}" data-blossom-src="{{ partial "blossom.html" . }}" alt="" class="blog-header-image" {{ if $.preview }}loading="lazy"{{ else }}fetchpriority="high"{{ end }}>
   {{ end }}
   <div class="article-heading">
     {{ if .preview }}

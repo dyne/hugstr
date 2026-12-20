@@ -19,7 +19,11 @@ function retryBlossomImage(event) {
   if (!(image instanceof HTMLImageElement)) return;
   let retry = imageRetries.get(image);
   if (!retry || retry.current !== image.src) {
-    const urls = window.blossomAlternates(image.src);
+    // Article covers start at the published URL, then try the full mirror list.
+    const mirror = image.dataset.blossomSrc;
+    const urls = mirror && mirror !== image.src
+      ? [mirror, ...window.blossomAlternates(mirror)].filter(url => url !== image.src)
+      : window.blossomAlternates(image.src);
     const original = image.dataset.originalSrc || window.photoOriginals?.[image.src];
     if (original && original !== image.src && !urls.includes(original)) urls.unshift(original);
     retry = { urls };

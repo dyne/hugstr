@@ -18,7 +18,7 @@
     {{- $ogType = "article" -}}
     {{- $title = $title | default (printf "Weblog · %s" (.Date.Format "January 2, 2006")) -}}
     {{- $description = $description | default .Plain -}}
-    {{- with .Params.article_image }}{{ $image = partial "blossom.html" . }}{{ end -}}
+    {{- with .Params.article_image }}{{ $image = . }}{{ end -}}
     {{- $date = .Date.Format "2006-01-02T15:04:05Z07:00" -}}
   {{- else if and .IsPage (eq .Section "playlists") -}}
     {{- $type = "MusicPlaylist" -}}

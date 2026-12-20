@@ -76,7 +76,7 @@ Blossom is optional. The same fetch command reads your newest kind `10063` event
 
 For URLs like `https://media.example.org/<64-hex-digit-hash>.jpg`, Hugo replaces the server with the first listed server. The hash must be at the root of the URL. The filename, extension, query and fragment stay intact.
 
-The browser can retry other listed servers when media fails to load. Gallery and slideshow photos, article covers and Markdown images also retain their original URL. If it’s outside the list, the browser tries it after the first server. Static link previews use only the first server.
+Article covers and their social previews use the original image URL from the article. If the cover fails to load in the browser, it tries the Blossom servers in order. Gallery and slideshow photos and Markdown images try the preferred server first, then the original URL if it’s outside the list, then the remaining servers. Static link previews can’t run browser retries.
 
 ## What gets cached
 
