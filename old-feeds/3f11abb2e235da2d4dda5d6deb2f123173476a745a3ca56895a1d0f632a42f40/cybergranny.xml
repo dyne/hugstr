@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:podcast="https://podcastindex.org/namespace/1.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" version="2.0">
+    <channel>
+        <title>Cyber Grany</title>
+        <itunes:author>To Setto Setto</itunes:author>
+        <description>
+            Got a friend request from my grandma
+But she spelled her name with an &quot;O&quot;
+Felt like it came from Futurama
+But I know my OP-sec yo!
+        </description>
+        <link>https://shop.basspistol.com/bpist-s006/</link>
+        <language>en</language>
+        <generator>MSP 2.0 - Music Side Project Studio</generator>
+        <pubDate>Sat, 27 Dec 2025 14:22:10 GMT</pubDate>
+        <lastBuildDate>Sat, 27 Dec 2025 14:22:10 GMT</lastBuildDate>
+        <podcast:guid>67d28ca5-280e-5071-9b86-665a25cd36f6</podcast:guid>
+        <itunes:category text="Music" />
+        <itunes:keywords>cybersoul, setto, trap, crooner</itunes:keywords>
+        <managingEditor>info+podcast@basspistol.com</managingEditor>
+        <image>
+            <url>https://shop.basspistol.com/bpist-s006/cover_1024.jpg</url>
+            <title>Cyber Grany</title>
+            <link>https://shop.basspistol.com/bpist-s006/</link>
+            <description>Got a friend request from my grandma
+But she spelled her name with an &quot;O&quot;
+Felt like it came from Futurama
+But I know my OP-sec yo!</description>
+        </image>
+        <itunes:image href="https://shop.basspistol.com/bpist-s006/cover_1024.jpg" />
+        <podcast:medium>music</podcast:medium>
+        <itunes:explicit>false</itunes:explicit>
+        <itunes:owner>
+            <itunes:name>To Setto Setto</itunes:name>
+            <itunes:email>setto@basspistol.com</itunes:email>
+        </itunes:owner>
+        <podcast:person href="https://setto.basspistol.com" img="https://pc2.basspistol.com/setto/setto.gif" group="creative direction" role="producer">To Setto Setto</podcast:person>
+        <podcast:value type="lightning" method="lnaddress" suggested="1">
+            <podcast:valueRecipient name="To Setto Setto" address="setto@basspistol.com" split="97" type="lnaddress" />
+            <podcast:valueRecipient name="Sovereign Feeds" address="steven@getalby.com" split="3" type="lnaddress" />
+        </podcast:value>
+        <podcast:funding url="https://shop.basspistol.com/bpist-s006/">Buy this Single</podcast:funding>
+        <podcast:publisher>
+            <podcast:remoteItem medium="publisher" feedGuid="103cc025-e811-5182-b22a-daeef58a6073" feedUrl="https://pc2.basspistol.com/setto/setto-pubfeed.xml" />
+        </podcast:publisher>
+        <podcast:complete archive="https://shop.basspistol.com/bpist-s006/">yes</podcast:complete>
+        <podcast:block>no</podcast:block>
+        <podcast:license url="">cc-by-nc-sa-4.0</podcast:license>
+        <category>Music</category>
+        <category></category>
+        <podcast:podroll>
+            <podcast:remoteItem feedGuid="575604d4-efdc-5aa1-a8bd-598798b65553" feedUrl="https://pc2.basspistol.com/setto/darkweb.xml" />
+            <podcast:remoteItem feedGuid="5de3c93e-b918-5aea-8c78-6cad01bfea00" feedUrl="https://pc2.basspistol.com/setto/satoshi-mon-ami.xml" />
+            <podcast:remoteItem feedGuid="15335a6b-cb3c-5cc2-8804-48b60868e557" feedUrl="https://pc2.basspistol.com/eardiod/isocyanates.xml" />
+            <podcast:remoteItem feedGuid="326667af-6f6c-5199-83e0-9f914ccf26c1" feedUrl="https://pc2.basspistol.com/SethyBowoy/AcidAlertEP.xml" />
+            <podcast:remoteItem feedGuid="a6654f7f-57a5-51af-9d52-6704ae9c4f57" feedUrl="https://pc2.basspistol.com/tfb/tfb-otk.xml" />
+            <podcast:remoteItem feedGuid="d78fc1ba-44b6-5a13-8ea5-88819437df3a" feedUrl="https://pc2.basspistol.com/sakrecoer/TheHouseOfSet.xml" />
+        </podcast:podroll>
+        <item>
+            <title> Grand&apos;ma Is A Cyborg Now</title>
+            <description>&lt;p&gt;Do I know what it does to democracy? &lt;br /&gt;How come we have to be registered? &lt;br /&gt;How can this promote any liberty,&lt;br /&gt;If all we do in it is monitored?&lt;/p&gt;</description>
+            <pubDate>Wed, 01 Oct 2025 16:22:00 GMT</pubDate>
+            <guid isPermaLink="false">e160a9fc-2157-4009-b5ad-827e6248d5a6</guid>
+            <itunes:image href="https://shop.basspistol.com/bpist-s006/cover_1024.jpg" />
+            <podcast:images srcset="https://shop.basspistol.com/bpist-s006/cover_1024.jpg" />
+            <enclosure url="https://media.basspistol.com/setto.basspistol.com/cyber-grany/2-grand-ma-is-a-cyborg-now.mp3" length="33" type="audio/mpeg"/>
+            <itunes:duration>199</itunes:duration>
+            <podcast:season>1</podcast:season>
+            <podcast:episode>1</podcast:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <podcast:person href="https://setto.basspistol.com" img="https://pc2.basspistol.com/setto/setto.gif" group="creative direction" role="producer">To Setto Setto</podcast:person>
+            <podcast:value type="lightning" method="lnaddress" suggested="1">
+                <podcast:valueRecipient name="To Setto Setto" address="setto@basspistol.com" split="97" type="lnaddress" />
+                <podcast:valueRecipient name="Sovereign Feeds" address="steven@getalby.com" split="3" type="lnaddress" />
+            </podcast:value>
+            <podcast:funding url="https://shop.basspistol.com/bpist-s006/1/">Buy this track</podcast:funding>
+            <podcast:socialInteract uri="https://s.basspistol.org/@setto" protocol="activitypub" accountId="@setto@s.basspistol.org" accountUrl="https://s.basspistol.org/@setto" />
+            <itunes:subtitle> Grand&apos;ma Is A Cyborg Now</itunes:subtitle>
+            <link>https://shop.basspistol.com/bpist-s006/1/</link>
+            <author>To Setto Setto</author>
+            <itunes:author>To Setto Setto</itunes:author>
+            <itunes:keywords>crooner, cybersoul, trap, r&apos;n&apos;b</itunes:keywords>
+            <itunes:summary>&lt;p&gt;Do I know what it does to democracy? &lt;br /&gt;How come we have to be registered? &lt;br /&gt;How can this promote any liberty,&lt;br /&gt;If all we do in it is monitored?&lt;/p&gt;</itunes:summary>
+        </item>
+    </channel>
+</rss>

@@ -230,20 +230,34 @@ are unnecessary once you have recorded the identities.
 3. Preview the import, then apply it to the current profile’s existing
    registry. The Bash importer uses jq, GNU coreutils and Perl with
    `XML::Twig` and `JSON::PP` for XML conversion.
-   Supply only this artist’s RSS files together so the
-   importer can recover filenames from reciprocal feed URLs. Otherwise it
-   uses the local XML filenames.
+
+   From the site root, create a folder for the artist you just fetched.
+   Check the printed hex public key before copying any files.
 
    ```sh
-   ./scripts/migrate-podcasts.sh old-feeds/*.xml
-   ./scripts/migrate-podcasts.sh --write old-feeds/*.xml
+   pubkey=$(jq -er '.[0].pubkey' data/profile/profile.json)
+   feeds="old-feeds/$pubkey"
+   echo "$feeds"
+   mkdir -p "$feeds"
+   ```
+
+   Copy the artist’s original publisher and album XML files into that folder.
+   See [Setto’s example](old-feeds/3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40/)
+   for six albums, one publisher and a URL map for a moved recording.
+   The importer selects `data/podcasts/<pubkey>.json` from the fetched profile,
+   so pass only that artist’s files. Reciprocal feed URLs supply the original
+   filenames when available. Otherwise the importer uses local filenames.
+
+   ```sh
+   ./scripts/migrate-podcasts.sh "$feeds"/*.xml
+   ./scripts/migrate-podcasts.sh --write "$feeds"/*.xml
    ```
 
    The importer matches exact enclosure URLs or known item GUIDs and checks
    playlist membership regardless of order. When no playlist matches, it
    keeps an existing feed with the same GUID or creates an unpublished
    reservation. Ambiguous matches and unknown tracks stop the entire import.
-   For moved audio, verify the recording and pass `--url-map urls.json` to
+   For moved audio, verify the recording and pass `--url-map "$feeds/urls.json"` to
    both commands. The file maps old enclosure URLs to current track URLs,
    for example `{"https://old.example/a.mp3":"https://new.example/a.mp3"}`.
    After a successful import skip to step 5.

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:podcast="https://podcastindex.org/namespace/1.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" version="2.0">
+    <channel>
+        <title>Little Bug EP</title>
+        <itunes:author>Settoshi Tonami</itunes:author>
+        <description>
+            Lofi Hiphop from planet Foss.
+
+Saxophone and flute: Randulo
+
+Mastered by Dr.Tikov at Chilled &amp; Study Robomagic Studios
+        </description>
+        <link>https://shop.basspistol.com/bpist-ep004/</link>
+        <language>en</language>
+        <generator>MSP 2.0 - Music Side Project Studio</generator>
+        <pubDate>Sun, 11 Jan 2026 12:14:48 GMT</pubDate>
+        <lastBuildDate>Sun, 11 Jan 2026 12:14:48 GMT</lastBuildDate>
+        <podcast:guid>89faae20-abcd-5f1f-8300-7cfd03d0f00d</podcast:guid>
+        <itunes:category text="Music" />
+        <itunes:keywords>lofi, hiphop, beats, instrumental</itunes:keywords>
+        <managingEditor>info+podcast@basspistol.com</managingEditor>
+        <image>
+            <url>https://media.basspistol.com/setto.basspistol.com/little-bug-ep/2-little-bug.jpeg</url>
+            <title>Little Bug EP</title>
+            <link>https://shop.basspistol.com/bpist-ep004/</link>
+            <description>Lofi Hiphop from planet Foss.
+
+Saxophone and flute: Randulo
+
+Mastered by Dr.Tikov at Chilled &amp; Study Robomagic Studios</description>
+        </image>
+        <itunes:image href="https://media.basspistol.com/setto.basspistol.com/little-bug-ep/2-little-bug.jpeg" />
+        <podcast:medium>music</podcast:medium>
+        <itunes:explicit>false</itunes:explicit>
+        <itunes:owner>
+            <itunes:name>Settoshi Tonami</itunes:name>
+            <itunes:email>info+podcast@basspistol.com</itunes:email>
+        </itunes:owner>
+        <podcast:person href="https://setto.basspistol.com" img="https://shop.basspistol.com/bpist-ep002/cover_1280.jpg" group="creative direction" role="producer">Settoshi Tonami</podcast:person>
+        <podcast:value type="lightning" method="lnaddress" suggested="1">
+            <podcast:valueRecipient name="Settoshi Tonami" address="setto@basspistol.com" split="97" type="lnaddress" />
+            <podcast:valueRecipient name="Sovereign Feeds" address="steven@getalby.com" split="3" type="lnaddress" />
+        </podcast:value>
+        <podcast:funding url="https://shop.basspistol.com/settoshi-tonami/">Support Settoshi Tonami</podcast:funding>
+        <podcast:publisher>
+            <podcast:remoteItem medium="publisher" feedGuid="103cc025-e811-5182-b22a-daeef58a6073" feedUrl="https://pc2.basspistol.com/setto/setto-pubfeed.xml" />
+        </podcast:publisher>
+        <podcast:complete>no</podcast:complete>
+        <podcast:block>no</podcast:block>
+        <podcast:license url="">cc-by-nc-sa-4.0</podcast:license>
+        <podcast:podroll>
+            <podcast:remoteItem feedGuid="8d3aa9e5-1e42-5108-a7e0-463883d35e14" feedUrl="https://mmmusic-project.ams3.cdn.digitaloceanspaces.com/Mutton_Mead__Music/feed.xml" />
+            <podcast:remoteItem feedGuid="ac746d09-7c3b-5bcd-b28a-f12d6456ca8f" feedUrl="https://feed.homegrownhits.xyz/feed.xml" />
+            <podcast:remoteItem feedGuid="c9de4288-73ae-577e-a890-d5b306155ead" feedUrl="https://pc2.basspistol.com/setto/cannelloni.xml" />
+            <podcast:remoteItem feedGuid="ff281af2-51e1-574b-a826-e452e5361ce6" feedUrl="https://pc2.basspistol.com/liessets/brasill.xml" />
+        </podcast:podroll>
+        <category>Music</category>
+        <category></category>
+        <item>
+            <title>Ding Ding World</title>
+            <description>&lt;p&gt;Lofi Hiphop from planet Foss.&lt;/p&gt;
+&lt;p&gt;Saxophone and flute: &lt;a href=&quot;https://archive.org/details/@randulo&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Randulo&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Mastered by &lt;a href=&quot;http://tikov.com/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Dr.Tikov&lt;/a&gt; at Chilled &amp;amp; Study Robomagic Studios&lt;/p&gt;</description>
+            <pubDate>Sun, 11 Jan 2026 12:05:59 GMT</pubDate>
+            <guid isPermaLink="false">56011c9e-7ce6-4e0b-9aed-cc05b454f005</guid>
+            <itunes:image href="https://media.basspistol.com/setto.basspistol.com/little-bug-ep/1-ding-ding-world.jpeg" />
+            <podcast:images srcset="https://media.basspistol.com/setto.basspistol.com/little-bug-ep/1-ding-ding-world.jpeg" />
+            <enclosure url="https://media.basspistol.com/setto.basspistol.com/little-bug-ep/1-ding-ding-world.mp3" length="5217045" type="audio/mpeg"/>
+            <itunes:duration>212</itunes:duration>
+            <podcast:season>1</podcast:season>
+            <podcast:episode>1</podcast:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <podcast:person href="https://setto.basspistol.com" img="https://shop.basspistol.com/bpist-ep002/cover_1280.jpg" group="creative direction" role="producer">Settoshi Tonami</podcast:person>
+            <podcast:value type="lightning" method="lnaddress" suggested="1">
+                <podcast:valueRecipient name="Settoshi Tonami" address="setto@basspistol.com" split="97" type="lnaddress" />
+                <podcast:valueRecipient name="Sovereign Feeds" address="steven@getalby.com" split="3" type="lnaddress" />
+            </podcast:value>
+            <podcast:funding url="https://shop.basspistol.com/settoshi-tonami/">Support Settoshi Tonami</podcast:funding>
+            <podcast:socialInteract uri="https://v.basspistol.org/w/f5M6Zycongwm4mB5qUVn9a" protocol="activitypub" accountId="@setto@v.basspistol.org" accountUrl="https://v.basspistol.org/a/setto" />
+            <podcast:license url="">cc-by-nc-sa-4.0</podcast:license>
+            <itunes:subtitle>Ding Ding World</itunes:subtitle>
+            <link>https://shop.basspistol.com/bpist-ep004/1/</link>
+            <author>Settoshi Tonami</author>
+            <itunes:author>Settoshi Tonami</itunes:author>
+            <itunes:keywords>LoFi, hiphop, beats, instrumental</itunes:keywords>
+            <itunes:summary>&lt;p&gt;Lofi Hiphop from planet Foss.&lt;/p&gt;
+&lt;p&gt;Saxophone and flute: &lt;a href=&quot;https://archive.org/details/@randulo&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Randulo&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Mastered by &lt;a href=&quot;http://tikov.com/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Dr.Tikov&lt;/a&gt; at Chilled &amp;amp; Study Robomagic Studios&lt;/p&gt;</itunes:summary>
+        </item>
+        <item>
+            <title>Little Bug</title>
+            <description>&lt;p&gt;Lofi Hiphop from planet Foss.&lt;/p&gt;
+&lt;p&gt;Saxophone and flute: &lt;a href=&quot;https://archive.org/details/@randulo&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Randulo&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Mastered by &lt;a href=&quot;http://tikov.com/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Dr.Tikov&lt;/a&gt; at Chilled &amp;amp; Study Robomagic Studios&lt;/p&gt;</description>
+            <pubDate>Sun, 11 Jan 2026 12:14:21 GMT</pubDate>
+            <guid isPermaLink="false">a476b25a-1b02-4448-9408-3becd61ceb6e</guid>
+            <itunes:image href="https://media.basspistol.com/setto.basspistol.com/little-bug-ep/2-little-bug.jpeg" />
+            <podcast:images srcset="https://media.basspistol.com/setto.basspistol.com/little-bug-ep/2-little-bug.jpeg" />
+            <enclosure url="https://media.basspistol.com/setto.basspistol.com/little-bug-ep/2-little-bug.mp3" length="3856055" type="audio/mpeg"/>
+            <itunes:duration>156</itunes:duration>
+            <podcast:season>1</podcast:season>
+            <podcast:episode>2</podcast:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <podcast:person href="https://setto.basspistol.com" img="https://shop.basspistol.com/bpist-ep002/cover_1280.jpg" group="creative direction" role="producer">Settoshi Tonami</podcast:person>
+            <podcast:value type="lightning" method="lnaddress" suggested="1">
+                <podcast:valueRecipient name="Settoshi Tonami" address="setto@basspistol.com" split="97" type="lnaddress" />
+                <podcast:valueRecipient name="Sovereign Feeds" address="steven@getalby.com" split="3" type="lnaddress" />
+            </podcast:value>
+            <podcast:funding url="https://shop.basspistol.com/settoshi-tonami/">Support Settoshi Tonami</podcast:funding>
+            <podcast:socialInteract uri="https://v.basspistol.org/w/h9bNeiyyPCP5SFJtKN7Sn2" protocol="activitypub" accountId="@setto@v.basspistol.org" accountUrl="https://v.basspistol.org/a/setto" />
+            <podcast:license url="">cc-by-nc-sa-4.0</podcast:license>
+            <itunes:subtitle>Little Bug</itunes:subtitle>
+            <link>https://shop.basspistol.com/bpist-ep004/2/</link>
+            <author>Settoshi Tonami</author>
+            <itunes:author>Settoshi Tonami</itunes:author>
+            <itunes:keywords>LoFi, hiphop, beats, instrumental</itunes:keywords>
+            <itunes:summary>&lt;p&gt;Lofi Hiphop from planet Foss.&lt;/p&gt;
+&lt;p&gt;Saxophone and flute: &lt;a href=&quot;https://archive.org/details/@randulo&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Randulo&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Mastered by &lt;a href=&quot;http://tikov.com/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Dr.Tikov&lt;/a&gt; at Chilled &amp;amp; Study Robomagic Studios&lt;/p&gt;</itunes:summary>
+        </item>
+    </channel>
+</rss>

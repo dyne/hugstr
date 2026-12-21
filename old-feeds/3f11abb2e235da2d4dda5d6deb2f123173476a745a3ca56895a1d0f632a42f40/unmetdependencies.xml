@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:podcast="https://podcastindex.org/namespace/1.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" version="2.0">
+    <channel>
+        <title>Unmet Dependencies</title>
+        <itunes:author>To Setto Setto</itunes:author>
+        <description>
+            Proprietary tools, consultancies, remote labor... The reality in the digital industry is as hard to cope with as it is building software in Haskell. Freedom is luxury, but also a burden. Open your mind, open the source!
+
+It is through these 2 tracks that 徒 setto セット came to be. Cybersoul bangers of rank; weird and wonderful mixes between autotuned R’n’B, boombass and dope geekery. Blurring the lines of cooldom and cuteness.
+        </description>
+        <link>https://shop.basspistol.com/bpist-ep003/</link>
+        <language>en</language>
+        <generator>MSP 2.0 - Music Side Project Studio</generator>
+        <pubDate>Mon, 29 Dec 2025 14:21:04 GMT</pubDate>
+        <lastBuildDate>Mon, 29 Dec 2025 14:21:04 GMT</lastBuildDate>
+        <podcast:guid>fcf75475-d752-5a31-9b5e-bdde6472ead9</podcast:guid>
+        <itunes:category text="Music" />
+        <itunes:keywords>ciphercloud, cybersoul, r&amp;b, trap, soul</itunes:keywords>
+        <managingEditor>info+podcast@basspistol.com</managingEditor>
+        <image>
+            <url>https://shop.basspistol.com/bpist-ep003/cover_1280.jpg</url>
+            <title>Unmet Dependencies</title>
+            <link>https://shop.basspistol.com/bpist-ep003/</link>
+            <description>Proprietary tools, consultancies, remote labor... The reality in the digital industry is as hard to cope with as it is building software in Haskell. Freedom is luxury, but also a burden. Open your mind, open the source!
+
+It is through these 2 tracks that 徒 setto セット came to be. Cybersoul bangers of rank; weird and wonderful mixes between autotuned R’n’B, boombass and dope geekery. Blurring the lines of cooldom and cuteness.</description>
+        </image>
+        <itunes:image href="https://shop.basspistol.com/bpist-ep003/cover_1280.jpg" />
+        <podcast:medium>music</podcast:medium>
+        <itunes:explicit>false</itunes:explicit>
+        <itunes:owner>
+            <itunes:name>徒 Setto セット</itunes:name>
+            <itunes:email>setto@basspistol.com</itunes:email>
+        </itunes:owner>
+        <podcast:person href="https://setto.basspistol.com" img="https://shop.basspistol.com/bpist-ep002/cover_1280.jpg" group="creative direction" role="producer">徒 Setto セット</podcast:person>
+        <podcast:value type="lightning" method="lnaddress" suggested="1">
+            <podcast:valueRecipient name="To Setto Setto" address="setto@basspistol.com" split="97" type="lnaddress" />
+            <podcast:valueRecipient name="Sovereign Feeds" address="steven@getalby.com" split="3" type="lnaddress" />
+        </podcast:value>
+        <podcast:funding url="https://shop.basspistol.com/bpist-ep003/">Buy this EP</podcast:funding>
+        <podcast:publisher>
+            <podcast:remoteItem medium="publisher" feedGuid="103cc025-e811-5182-b22a-daeef58a6073" feedUrl="https://pc2.basspistol.com/setto/setto-pubfeed.xml" />
+        </podcast:publisher>
+        <podcast:complete>no</podcast:complete>
+        <podcast:block>no</podcast:block>
+        <podcast:license url="">cc-by-nc-sa-4.0</podcast:license>
+        <podcast:podroll>
+            <podcast:remoteItem feedGuid="0caa8dc3-5502-504d-9af3-a8435569a554" feedUrl="https://pc2.basspistol.com/sakrecoer/TLHCT.xml" />
+            <podcast:remoteItem feedGuid="15335a6b-cb3c-5cc2-8804-48b60868e557" feedUrl="https://pc2.basspistol.com/eardiod/isocyanates.xml" />
+            <podcast:remoteItem feedGuid="a6654f7f-57a5-51af-9d52-6704ae9c4f57" feedUrl="https://pc2.basspistol.com/tfb/tfb-otk.xml" />
+            <podcast:remoteItem feedGuid="009d6a63-0008-5525-83a0-96de6550ae0a" feedUrl="https://pc2.basspistol.com/synapset/musicaltourism.xml" />
+            <podcast:remoteItem feedGuid="575604d4-efdc-5aa1-a8bd-598798b65553" feedUrl="https://pc2.basspistol.com/setto/darkweb.xml" />
+        </podcast:podroll>
+        <category>Music</category>
+        <category></category>
+        <item>
+            <title>Dependency Error</title>
+            <description>&lt;p&gt;Sudo apt update,&lt;br /&gt;Sudo apt upgrade,&lt;br /&gt;Sudo apt update,&lt;br /&gt;Sudo apt upgrade.&lt;/p&gt;
+&lt;p&gt;There is an error with my dependencies,&lt;br /&gt;Consultd 1.2 and emplyomentd 1.70.&lt;br /&gt;I cannot pay my rent without their libraries,&lt;br /&gt;And to install I need to share my salary.&lt;br /&gt;Where do I fit in this society?&lt;br /&gt;The more I look and the less I see.&lt;br /&gt;They want no robots nor do they want me,&lt;br /&gt;Because work is a point in the agenda of the party.&lt;/p&gt;
+&lt;p&gt;Sudo apt update,&lt;br /&gt;Sudo apt upgrade,&lt;br /&gt;Sudo apt update,&lt;br /&gt;Sudo apt upgrade.&lt;/p&gt;
+&lt;p&gt;My liver isn&apos;t black market worthy,&lt;br /&gt;And my master degree from a street university.&lt;br /&gt;My ambitions are low and I am debt free,&lt;br /&gt;There is no room in the industry for robots like me.&lt;br /&gt;Don&apos;t get me wrong I would also like to be,&lt;br /&gt;Installed and running and compatible with society.&lt;br /&gt;But I am running a different library,&lt;br /&gt;Because my kernel is still libre and free.&lt;/p&gt;
+&lt;p&gt;Sudo apt update,&lt;br /&gt;Sudo apt upgrade,&lt;br /&gt;Sudo apt update,&lt;br /&gt;Sudo apt upgrade.&lt;/p&gt;</description>
+            <pubDate>Mon, 29 Dec 2025 14:01:56 GMT</pubDate>
+            <guid isPermaLink="false">01ab8d74-9ba0-49c1-8dde-e508b2448ffe</guid>
+            <podcast:transcript url="https://media.basspistol.com/setto.basspistol.com/unmet-dependencies/2-pingnu.srt" type="application/srt" />
+            <itunes:image href="https://shop.basspistol.com/bpist-ep003/cover_1280.jpg" />
+            <podcast:images srcset="https://shop.basspistol.com/bpist-ep003/cover_1280.jpg" />
+            <enclosure url="https://media.basspistol.com/setto.basspistol.com/unmet-dependencies/1-dependency-error.mp3" length="5192770" type="audio/mpeg"/>
+            <itunes:duration>313</itunes:duration>
+            <podcast:season>1</podcast:season>
+            <podcast:episode>1</podcast:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <podcast:person href="https://setto.basspistol.com" img="https://shop.basspistol.com/bpist-ep002/cover_1280.jpg" group="creative direction" role="producer">徒 Setto セット</podcast:person>
+            <podcast:value type="lightning" method="lnaddress" suggested="1">
+                <podcast:valueRecipient name="Sovereign Feeds" address="steven@getalby.com" split="3" type="lnaddress" />
+                <podcast:valueRecipient name="To Setto Setto" address="setto@basspistol.com" split="97" type="lnaddress" />
+            </podcast:value>
+            <podcast:funding url="https://shop.basspistol.com/bpist-ep003/2/">Buy this track</podcast:funding>
+            <podcast:socialInteract uri="https://v.basspistol.org/a/setto" protocol="activitypub" accountId="@setto@v.basspistol.org" accountUrl="https://v.basspistol.org/a/setto" />
+            <podcast:license url="">cc-by-nc-sa-4.0</podcast:license>
+            <itunes:subtitle>Dependency Error</itunes:subtitle>
+            <link>https://shop.basspistol.com/bpist-ep003/1/</link>
+            <author>徒 Setto セット</author>
+            <itunes:author>徒 Setto セット</itunes:author>
+            <itunes:keywords>cybersoul, cipher cloud, trap, r&amp;b, soul</itunes:keywords>
+            <itunes:summary>&lt;p&gt;Sudo apt update,&lt;br /&gt;Sudo apt upgrade,&lt;br /&gt;Sudo apt update,&lt;br /&gt;Sudo apt upgrade.&lt;/p&gt;
+&lt;p&gt;There is an error with my dependencies,&lt;br /&gt;Consultd 1.2 and emplyomentd 1.70.&lt;br /&gt;I cannot pay my rent without their libraries,&lt;br /&gt;And to install I need to share my salary.&lt;br /&gt;Where do I fit in this society?&lt;br /&gt;The more I look and the less I see.&lt;br /&gt;They want no robots nor do they want me,&lt;br /&gt;Because work is a point in the agenda of the party.&lt;/p&gt;
+&lt;p&gt;Sudo apt update,&lt;br /&gt;Sudo apt upgrade,&lt;br /&gt;Sudo apt update,&lt;br /&gt;Sudo apt upgrade.&lt;/p&gt;
+&lt;p&gt;My liver isn&apos;t black market worthy,&lt;br /&gt;And my master degree from a street university.&lt;br /&gt;My ambitions are low and I am debt free,&lt;br /&gt;There is no room in the industry for robots like me.&lt;br /&gt;Don&apos;t get me wrong I would also like to be,&lt;br /&gt;Installed and running and compatible with society.&lt;br /&gt;But I am running a different library,&lt;br /&gt;Because my kernel is still libre and free.&lt;/p&gt;
+&lt;p&gt;Sudo apt update,&lt;br /&gt;Sudo apt upgrade,&lt;br /&gt;Sudo apt update,&lt;br /&gt;Sudo apt upgrade.&lt;/p&gt;</itunes:summary>
+        </item>
+        <item>
+            <title>PinGNU</title>
+            <description>&lt;p&gt;I&amp;rsquo;m a little Pingu, riding on a GNU.&lt;br /&gt;Looking at the world, looking at you.&lt;br /&gt;Free at the core, i wonder why don&amp;rsquo;t you,&lt;br /&gt;Look at me the way i look at you.&lt;/p&gt;
+&lt;p&gt;It would be so nice, if you could take me in.&lt;br /&gt;Your computer and i could change the world we&amp;rsquo;re in.&lt;br /&gt;Your freedom is being diluted.&lt;br /&gt;And your code is being polluted.&lt;/p&gt;
+&lt;p&gt;I&amp;rsquo;m a big GNU with my little Pingu,&lt;br /&gt;Looking at the world, looking at you.&lt;br /&gt;Free at the core, i wonder why don&amp;rsquo;t you,&lt;br /&gt;Look at me the way i look at you.&lt;/p&gt;
+&lt;p&gt;It would be so nice, if you could compute.&lt;br /&gt;Your freedom is not to dilute,&lt;br /&gt;Someone has taken your tool into dispute,&lt;br /&gt;This is what together we should refute.&lt;/p&gt;</description>
+            <pubDate>Mon, 29 Dec 2025 14:17:34 GMT</pubDate>
+            <guid isPermaLink="false">c8d2b2f8-e982-4a10-ad19-21152faca857</guid>
+            <itunes:image href="https://shop.basspistol.com/bpist-ep003/cover_1280.jpg" />
+            <podcast:images srcset="https://shop.basspistol.com/bpist-ep003/cover_1280.jpg" />
+            <enclosure url="https://media.basspistol.com/setto.basspistol.com/unmet-dependencies/2-pingnu.mp3" length="3734930" type="audio/mpeg"/>
+            <itunes:duration>222</itunes:duration>
+            <podcast:season>1</podcast:season>
+            <podcast:episode>2</podcast:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <podcast:person href="https://setto.basspistol.com" img="https://shop.basspistol.com/bpist-ep002/cover_1280.jpg" group="creative direction" role="producer">徒 Setto セット</podcast:person>
+            <podcast:value type="lightning" method="lnaddress" suggested="1">
+                <podcast:valueRecipient name="Sovereign Feeds" address="steven@getalby.com" split="3" type="lnaddress" />
+                <podcast:valueRecipient name="To Setto Setto" address="setto@basspistol.com" split="97" type="lnaddress" />
+            </podcast:value>
+            <podcast:funding url="https://shop.basspistol.com/bpist-ep003/1/">Buy this track</podcast:funding>
+            <podcast:socialInteract uri="https://v.basspistol.org/a/setto" protocol="activitypub" accountId="@setto@v.basspistol.org" accountUrl="https://v.basspistol.org/a/setto" />
+            <podcast:license url="">cc-by-nc-sa-4.0</podcast:license>
+            <itunes:subtitle>PinGNU</itunes:subtitle>
+            <link>https://shop.basspistol.com/bpist-ep003/2/</link>
+            <author>徒 Setto セット</author>
+            <itunes:author>徒 Setto セット</itunes:author>
+            <itunes:keywords>cybersoul, cipher cloud, trap, r&amp;b, soul</itunes:keywords>
+            <itunes:summary>&lt;p&gt;I&amp;rsquo;m a little Pingu, riding on a GNU.&lt;br /&gt;Looking at the world, looking at you.&lt;br /&gt;Free at the core, i wonder why don&amp;rsquo;t you,&lt;br /&gt;Look at me the way i look at you.&lt;/p&gt;
+&lt;p&gt;It would be so nice, if you could take me in.&lt;br /&gt;Your computer and i could change the world we&amp;rsquo;re in.&lt;br /&gt;Your freedom is being diluted.&lt;br /&gt;And your code is being polluted.&lt;/p&gt;
+&lt;p&gt;I&amp;rsquo;m a big GNU with my little Pingu,&lt;br /&gt;Looking at the world, looking at you.&lt;br /&gt;Free at the core, i wonder why don&amp;rsquo;t you,&lt;br /&gt;Look at me the way i look at you.&lt;/p&gt;
+&lt;p&gt;It would be so nice, if you could compute.&lt;br /&gt;Your freedom is not to dilute,&lt;br /&gt;Someone has taken your tool into dispute,&lt;br /&gt;This is what together we should refute.&lt;/p&gt;</itunes:summary>
+        </item>
+    </channel>
+</rss>
