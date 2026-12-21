@@ -9,7 +9,7 @@
 <section class="profile-row" aria-label="Bio">
   <div class="profile-about">
     {{ with .about }}
-      {{ . | markdownify }}
+      <div data-profile-bio data-frontend="{{ site.Params.nostrFrontend | default "" }}">{{ . | markdownify }}</div>
     {{ else }}
       <p>{{ .page.Site.Params.description }}</p>
     {{ end }}

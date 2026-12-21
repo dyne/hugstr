@@ -492,6 +492,29 @@ function articleReferenceURL(token, frontend) {
   return '';
 }
 
+function markdownTextNodes(body) {
+  // Work on text nodes so Markdown markup, code and existing links stay intact.
+  const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) {
+    if (!walker.currentNode.parentElement.closest('a, code, pre, kbd, samp, script, style')) {
+      nodes.push(walker.currentNode);
+    }
+  }
+  return nodes;
+}
+
+function linkProfileBio(bio) {
+  const frontend = httpMediaURL(bio.dataset.frontend).replace(/\/+$/, '');
+  if (!frontend) return;
+  for (const node of markdownTextNodes(bio)) {
+    if (!/npub1/i.test(node.data)) continue;
+    const fragment = document.createDocumentFragment();
+    renderCaption(fragment, node.data, frontend, {profilesOnly: true});
+    node.replaceWith(fragment);
+  }
+}
+
 function linkArticleReferences(section) {
   const frontend = httpMediaURL(section.dataset.articleFrontend).replace(/\/+$/, '');
   if (!frontend) return;
@@ -501,15 +524,7 @@ function linkArticleReferences(section) {
       if (url) link.href = url;
     }
 
-    // Work on text nodes so Markdown markup, code and existing links stay intact.
-    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
-    const nodes = [];
-    while (walker.nextNode()) {
-      if (!walker.currentNode.parentElement.closest('a, code, pre, kbd, samp, script, style')) {
-        nodes.push(walker.currentNode);
-      }
-    }
-    for (const node of nodes) {
+    for (const node of markdownTextNodes(body)) {
       const parts = nostrReferenceParts(node.data, frontend);
       if (parts.length) node.replaceWith(...parts);
     }
@@ -546,12 +561,13 @@ function normalizeCaptionKeys(text) {
     token => /^npub1/i.test(token) ? 'nostr:' + token.toLowerCase() : token);
 }
 
-function renderCaption(caption, text, frontend) {
+function renderCaption(caption, text, frontend, {profilesOnly = false} = {}) {
   if (frontend) text = normalizeCaptionKeys(text);
   const tokens = /https?:\/\/[^\s<>"']+|nostr:(?:npub1|nprofile1|nevent1)[a-z0-9]+|#[\p{L}\p{N}_]+/gu;
   let start = 0;
   for (const match of text.matchAll(tokens)) {
     const token = match[0].replace(/[.,!?;:)]+$/, '');
+    if (profilesOnly && !token.startsWith('nostr:npub1')) continue;
     let label = token;
     let href = httpMediaURL(token);
     if (frontend && token.startsWith('nostr:nevent1')) {
@@ -1529,4 +1545,5 @@ function initMeanwhile(panel) {
   setRotation(rotating);
 }
 
+document.querySelectorAll('[data-profile-bio]').forEach(linkProfileBio);
 document.querySelectorAll('.meanwhile').forEach(initMeanwhile);
