@@ -2369,7 +2369,7 @@ html:has(.playlist-deck:not([hidden])) {
   }
 
   .playlist-backdrop img {
-    animation: playlist-spin 600s linear infinite paused;
+    animation: playlist-spin 480s linear infinite paused;
   }
 
   .playlist-stage[data-playing="true"] .playlist-backdrop img {
@@ -2597,6 +2597,21 @@ html:has(.playlist-deck:not([hidden])) {
 
 .playlist-detail .music-card {
   padding: 1rem;
+}
+
+.track-actions {
+  margin-top: 1rem;
+}
+
+.track-actions .video-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.track-actions .video-share:not([hidden]) {
+  position: static;
+  width: 100%;
+  margin-top: .5rem;
 }
 
 .playlist-detail .music-image {

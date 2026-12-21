@@ -225,6 +225,7 @@ function appendMusicTracks(container, queue, indexes = Array.from(queue.keys()),
     return;
   }
 
+  const frontend = onSelect ? httpMediaURL(container.dataset.nostrFrontend).replace(/\/+$/, '') : '';
   for (const index of indexes) {
     const track = queue[index];
     const card = addMusicElement(container, 'div', 'music-card clickable');
@@ -281,8 +282,13 @@ function appendMusicTracks(container, queue, indexes = Array.from(queue.keys()),
       lyrics.style.display = 'none';
     }
 
+    if (onSelect) {
+      const actions = addMusicElement(inner, 'div', 'track-actions');
+      eventActions(actions, frontend, track.id, {audioUrl: track.url});
+    }
+
     card.addEventListener('click', event => {
-      if (event.target.closest('.lyrics-toggle, .lyrics')) return;
+      if (event.target.closest('.lyrics-toggle, .lyrics, .track-actions')) return;
       if (onSelect) onSelect(index);
       else openMusicLightbox(index, queue, playButton);
     });
@@ -625,14 +631,14 @@ function videoActionIcon(control, label, path) {
   return control;
 }
 
-function eventActions(info, frontend, id, {url, boost = false, article} = {}) {
+function eventActions(info, frontend, id, {url, audioUrl, boost = false, article} = {}) {
   const nevent = encodeNevent(id);
   const note = frontend && nevent ? frontend + '/' + nevent : '';
-  if (!note && !url && !article) return;
+  if (!note && !url && !audioUrl && !article) return;
   const actions = document.createElement('div');
   actions.className = 'video-actions';
   if (note) {
-    const reply = videoActionIcon(videoLink('', note), article ? 'Reply on Nostr' : 'Comment on Nostr',
+    const reply = videoActionIcon(videoLink('', note), article || audioUrl ? 'Reply on Nostr' : 'Comment on Nostr',
       'M21 11.5a9 9 0 0 1-9 9 10 10 0 0 1-4-.9L3 21l1.5-4.5A9 9 0 1 1 21 11.5Z');
     if (article) {
       const group = document.createElement('div');
@@ -723,8 +729,9 @@ function eventActions(info, frontend, id, {url, boost = false, article} = {}) {
   if (note) copy('Copy post link', note);
   if (nevent) copy('Copy Nostr reference', 'nostr:' + nevent);
   if (url) copy('Copy video URL', url);
+  if (audioUrl) copy('Copy audio URL', audioUrl);
   if (window.navigator?.share) option('Share via…', async () => {
-    try { await navigator.share({url: article?.dataset.url || note || url}); }
+    try { await navigator.share({url: article?.dataset.url || note || audioUrl || url}); }
     catch (error) { if (error.name !== 'AbortError') status.textContent = 'Could not share. Try copying the link.'; }
   });
   options.append(status);
