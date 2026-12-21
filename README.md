@@ -227,7 +227,25 @@ are unnecessary once you have recorded the identities.
 2. Run `./scripts/fetch-and-convert.sh` locally. The fetcher creates a
    registry for the kind 0 public key. Leave other artists’ registries in place. Wait to deploy until
    you’ve checked the identities below.
-3. Edit your registry in [data/podcasts/](data/podcasts/). Replace the generated
+3. Preview the import, then apply it to the current profile’s existing
+   registry. The Bash importer uses jq, GNU coreutils and Perl with
+   `XML::Twig` and `JSON::PP` for XML conversion.
+   Supply only this artist’s RSS files together so the
+   importer can recover filenames from reciprocal feed URLs. Otherwise it
+   uses the local XML filenames.
+
+   ```sh
+   ./scripts/migrate-podcasts.sh old-feeds/*.xml
+   ./scripts/migrate-podcasts.sh --write old-feeds/*.xml
+   ```
+
+   The importer matches exact enclosure URLs or known item GUIDs and checks
+   playlist membership regardless of order. When no playlist matches, it
+   keeps an existing feed with the same GUID or creates an unpublished
+   reservation. Ambiguous matches and unknown tracks stop the entire import.
+   After a successful import skip to step 5.
+
+   For manual migration, edit [data/podcasts/](data/podcasts/). Replace the generated
    `publisher.guid` and `publisher.filename` with the original values. Under
    `releases`, find each playlist by its full `34139:<pubkey>:<d>` address and
    replace its `guid` and `filename`. For example, Darkweb keeps
