@@ -353,6 +353,37 @@ h1 {
   background: var(--accent-yellow);
 }
 
+/* Mirror the heading with the section offset, keeping the count inboard. */
+.main-header ~ .section > h2 {
+  display: flex;
+  align-items: center;
+  gap: .35em;
+  font-size: clamp(1.75rem, 8.5vw, 3.3rem);
+}
+
+.main-header ~ .section > h2::before {
+  margin: 0;
+  flex: none;
+}
+
+.main-header ~ .section > h2 .section-count {
+  flex: none;
+}
+
+.main-header ~ .section:nth-of-type(odd) > h2 {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.main-header ~ .section:nth-of-type(odd) > h2::before {
+  transform: scaleX(-1);
+}
+
+.main-header ~ .section:nth-of-type(odd) > h2::after {
+  left: auto;
+  right: 0;
+}
+
 /* Blog Grid */
 .blog-archive-link {
   margin-top: 2rem;
@@ -824,10 +855,14 @@ button,
 /* Homepage catalogue controls */
 .catalogue-order:not([hidden]) {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   flex-wrap: wrap;
   gap: .5rem;
   margin-bottom: 1rem;
+}
+
+.main-header ~ .section:nth-of-type(odd) > .catalogue-order {
+  justify-content: flex-end;
 }
 
 .catalogue-order .refresh-button {
