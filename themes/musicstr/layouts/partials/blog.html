@@ -1,7 +1,7 @@
 {{ with site.GetPage "blog" }}
   {{ $posts := .RegularPages.ByDate.Reverse }}
   <section id="blog" class="section" data-article-frontend="{{ site.Params.nostrFrontend | default "" }}">
-    <h2>Now Log <span class="section-count">{{ len $posts }}</span></h2>
+    <h2>Web Log <span class="section-count">{{ len $posts }}</span></h2>
     <div class="blog-grid">
       {{ range first 2 $posts }}
         {{ partial "article-card.html" . }}
