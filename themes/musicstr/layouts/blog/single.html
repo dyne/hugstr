@@ -8,7 +8,7 @@
       <p class="fraktur" hidden>What stayed with you after reading? Join the conversation on Nostr and share your thoughts.</p>
       <div class="article-buttons">
         {{ with $author.lud16 }}
-          <div>{{ partial "support.html" (dict "address" . "label" "Zap") }}</div>
+          <div>{{ partial "support.html" (dict "address" . "label" "Zap" "context" $.Title) }}</div>
         {{ end }}
       </div>
       <div class="article-actions"></div>

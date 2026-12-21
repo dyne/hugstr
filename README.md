@@ -73,6 +73,18 @@ These keys belong under `[params]`.
 To enable **Support me**, add a Lightning address to the `lud16` field of your
 Nostr profile and refresh the site. Hugo generates the QR code locally.
 
+Opening the support dialog checks the address provider for LNURL-pay comment
+support. **Send with a message** appears when the provider advertises a
+positive `commentAllowed` limit and a usable whole-sat range. Playlist pages
+suggest the album and selected track. Article pages suggest the post title.
+Listeners can edit or clear the message before creating an invoice.
+
+The provider must allow browser requests to both HTTPS endpoints. The amount
+and message are sent to the displayed callback host as URL parameters and
+may appear in its logs. The site checks the mainnet invoice amount and hands
+the invoice to the wallet for validation and payment confirmation. The static
+QR and direct wallet link always pay the address without the form's message.
+
 #### Permalinks
 
 Under `[permalinks]`, `page = "/:contentbasename/"` sets the URL pattern for

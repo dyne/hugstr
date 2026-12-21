@@ -1492,16 +1492,168 @@ function initHeroSlideshow(hero, pictures) {
 // 8. INIT
 // ============================================
 
+// Check the BOLT11 amount before handing the invoice to the wallet for validation.
+function matchesInvoiceAmount(invoice, sats) {
+  if (typeof invoice !== 'string' || invoice.length > 8192) return false;
+  const match = /^lnbc([1-9][0-9]{0,19})([munp]?)1[02-9ac-hj-np-z]{117,}$/.exec(invoice);
+  if (!match) return false;
+  const picoBTC = {'': 1000000000000, m: 1000000000, u: 1000000, n: 1000, p: 1};
+  return BigInt(match[1]) * BigInt(picoBTC[match[2]]) === BigInt(sats) * BigInt(10000);
+}
+
+async function supportRequest(url, signal, discovery = false) {
+  const response = await fetch(url, {
+    signal, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
+    redirect: discovery ? 'follow' : 'error'
+  });
+  if (response.redirected && new URL(response.url).protocol !== 'https:') {
+    throw new Error('Insecure Lightning provider redirect');
+  }
+  if (!response.ok) throw new Error('Lightning request failed');
+  const data = await response.json();
+  if (data.status === 'ERROR') throw new Error('Lightning request declined');
+  return data;
+}
+
+function supportMessages(dialog, address) {
+  const panel = dialog.querySelector('.support-message');
+  const notice = dialog.querySelector('.support-discovery');
+  const form = panel.querySelector('form');
+  const {sats, comment} = form.elements;
+  const submit = form.querySelector('button');
+  const wallet = form.querySelector('.support-invoice');
+  const error = form.querySelector('[role="alert"]');
+  let callback;
+  let request;
+
+  function resetInvoice() {
+    request?.abort();
+    request = null;
+    wallet.hidden = true;
+    wallet.removeAttribute('href');
+    submit.disabled = false;
+    submit.hidden = false;
+    submit.textContent = 'Create invoice';
+    error.textContent = '';
+  }
+
+  function resetDialog() {
+    resetInvoice();
+    notice.textContent = '';
+    callback = null;
+    panel.hidden = true;
+    panel.open = false;
+    form.reset();
+  }
+
+  dialog.addEventListener('close', resetDialog);
+  form.addEventListener('input', resetInvoice);
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!callback || submit.disabled || submit.hidden || !form.reportValidity()) return;
+    const amount = sats.valueAsNumber;
+    const url = new URL(callback);
+    url.searchParams.set('amount', String(amount * 1000));
+    url.searchParams.delete('comment');
+    if (comment.value) url.searchParams.set('comment', comment.value);
+
+    const pending = new AbortController();
+    request = pending;
+    const timeout = setTimeout(() => pending.abort(), 12000);
+    submit.disabled = true;
+    submit.textContent = 'Creating invoice…';
+    error.textContent = '';
+    try {
+      const {pr} = await supportRequest(url, pending.signal);
+      if (request !== pending) return;
+      if (!matchesInvoiceAmount(pr, amount)) throw new Error('Invalid invoice amount');
+      wallet.href = 'lightning:' + pr;
+      wallet.textContent = 'Open ' + amount + ' sat invoice in wallet';
+      wallet.hidden = false;
+      submit.hidden = true;
+      wallet.focus();
+    } catch {
+      if (request !== pending) return;
+      resetInvoice();
+      error.textContent = 'Could not get a matching invoice. Retry or use the address below.';
+    } finally {
+      clearTimeout(timeout);
+    }
+  });
+
+  // Discover LUD-12 only on user interaction. The address and QR work independently.
+  return async function discover() {
+    resetDialog();
+    const parts = /^([a-z0-9._+-]+)@([a-z0-9.-]+)$/i.exec(address);
+    if (!parts) {
+      notice.textContent = 'This address does not support a message lookup.';
+      return;
+    }
+    notice.textContent = 'Checking message support…';
+    const pending = new AbortController();
+    request = pending;
+    const timeout = setTimeout(() => pending.abort(), 6000);
+    try {
+      const endpoint = new URL('https://' + parts[2] + '/.well-known/lnurlp/' + parts[1]);
+      const data = await supportRequest(endpoint, pending.signal, true);
+      if (request !== pending || !dialog.open) return;
+      if (data.tag !== 'payRequest') throw new Error('Expected LNURL-pay metadata');
+      const integer = value => typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value;
+      const commentAllowed = integer(data.commentAllowed ?? 0);
+      if (commentAllowed === 0) {
+        notice.textContent = 'This provider does not accept messages.';
+        return;
+      }
+      const minSendable = integer(data.minSendable);
+      const maxSendable = integer(data.maxSendable);
+      if (![minSendable, maxSendable, commentAllowed].every(Number.isSafeInteger)
+          || minSendable < 1 || commentAllowed < 1 || commentAllowed > 2147483647) {
+        throw new Error('Invalid LNURL-pay limits');
+      }
+      const min = Math.ceil(minSendable / 1000);
+      const max = Math.floor(maxSendable / 1000);
+      const target = new URL(data.callback);
+      if (min > max || target.protocol !== 'https:' || target.username || target.password) {
+        throw new Error('Unsupported payment range or callback');
+      }
+
+      callback = target;
+      sats.min = min;
+      sats.max = max;
+      sats.placeholder = min === max ? String(min) : min + ' – ' + max;
+      if (min === max) sats.value = min;
+      comment.maxLength = commentAllowed;
+      const context = dialog.dataset.context;
+      const track = document.getElementById('playlistTitle')?.textContent;
+      const message = context ? 'Supporting ' + context + (track ? ' — ' + track : '') : '';
+      comment.value = message.slice(0, commentAllowed).replace(/[\uD800-\uDBFF]$/, '');
+      form.querySelector('.support-provider').textContent = target.host;
+      notice.textContent = '';
+      panel.hidden = false;
+    } catch (reason) {
+      if (request !== pending) return;
+      notice.textContent = pending.signal.aborted
+        ? 'Message lookup timed out. Reopen to retry.'
+        : 'Could not check message support. You can still pay directly.';
+      console.warn('Lightning message lookup failed:', reason.message);
+    } finally {
+      clearTimeout(timeout);
+    }
+  };
+}
+
 function initSupport() {
   const dialog = document.getElementById('support-dialog');
   if (!dialog) return;
   const address = dialog.querySelector('.support-address').textContent;
   const status = dialog.querySelector('[role="status"]');
+  const discover = supportMessages(dialog, address);
   document.querySelector('[aria-controls="support-dialog"]').addEventListener('click', () => {
     status.textContent = '';
     dialog.showModal();
+    discover();
   });
-  dialog.querySelector('.support-copy').addEventListener('click', async () => {
+  dialog.querySelector('.support-address').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(address);
       status.textContent = 'Address copied!';

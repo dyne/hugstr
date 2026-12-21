@@ -7,9 +7,18 @@
     {{ with $image }}
       <div class="playlist-backdrop"><img src="{{ . }}" alt=""></div>
     {{ end }}
+    {{ $author := index (split (.Params.playlist_address | default "::") ":") 1 }}
+    {{ $address := (partial "profile.html" (dict "Site" .Site "author" $author)).lud16 }}
     <div class="playlist-header-content">
-      {{ with $image }}
-        <img src="{{ . }}" alt="{{ $.Title }}" class="playlist-header-image" fetchpriority="high">
+      {{ if or $image $address }}
+        <div class="playlist-art">
+          {{ with $image }}
+            <img src="{{ . }}" alt="{{ $.Title }}" class="playlist-header-image" fetchpriority="high">
+          {{ end }}
+          {{ with $address }}
+            {{ partial "support.html" (dict "address" . "label" "Support the artist" "context" $.Title) }}
+          {{ end }}
+        </div>
       {{ end }}
       <div class="playlist-header-info">
         <div class="playlist-meta">
