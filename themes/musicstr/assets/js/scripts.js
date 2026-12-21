@@ -219,7 +219,7 @@ function renderPlaylistSummary(queue) {
   }
 }
 
-function appendMusicTracks(container, queue, indexes = Array.from(queue.keys())) {
+function appendMusicTracks(container, queue, indexes = Array.from(queue.keys()), onSelect) {
   if (indexes.length === 0) {
     container.textContent = 'No playable tracks available.';
     return;
@@ -233,7 +233,7 @@ function appendMusicTracks(container, queue, indexes = Array.from(queue.keys()))
     const playButton = addMusicElement(imageWrapper, 'button', 'photo-trigger');
     playButton.type = 'button';
     playButton.setAttribute('aria-label', `Play ${track.title} by ${track.artist}`);
-    playButton.setAttribute('aria-haspopup', 'dialog');
+    if (!onSelect) playButton.setAttribute('aria-haspopup', 'dialog');
     if (track.image) {
       const image = addMusicElement(playButton, 'img', 'music-image');
       image.src = track.image;
@@ -283,7 +283,8 @@ function appendMusicTracks(container, queue, indexes = Array.from(queue.keys()))
 
     card.addEventListener('click', event => {
       if (event.target.closest('.lyrics-toggle, .lyrics')) return;
-      openMusicLightbox(index, queue, playButton);
+      if (onSelect) onSelect(index);
+      else openMusicLightbox(index, queue, playButton);
     });
   }
 }
@@ -976,25 +977,7 @@ function releaseMusicPlayer() {
   previous.load();
 }
 
-function playMusicTrack(index) {
-  const count = activeMusicQueue.length;
-  if (count === 0) return;
-
-  releaseMusicPlayer();
-  currentMusicIndex = ((index % count) + count) % count;
-  const track = activeMusicQueue[currentMusicIndex];
-
-  const lightbox        = document.getElementById('musicLightbox');
-  const bg              = document.getElementById('musicLightboxBg');
-  const img             = document.getElementById('musicLightboxImage');
-  const title           = document.getElementById('musicLightboxTitle');
-  const artist          = document.getElementById('musicLightboxArtist');
-  const album           = document.getElementById('musicLightboxAlbum');
-  const durationDisplay = document.getElementById('musicLightboxDuration');
-  const currentTimeEl   = document.getElementById('musicLightboxCurrentTime');
-  const seek            = document.getElementById('musicLightboxSeek');
-  const playIcon2       = document.getElementById('musicPlayIcon2');
-  const lyricsDisplay   = document.getElementById('musicLightboxLyrics');
+function bindTrackShare(track, host) {
   const shareBtn        = document.getElementById('musicShareBtn');
 
   // --- Share button ---
@@ -1021,15 +1004,37 @@ function playMusicTrack(index) {
           navigator.clipboard.writeText(shareUrl).then(showCopied).catch(() => {
             const ta = document.createElement('textarea');
             ta.value = shareUrl;
-            lightbox.appendChild(ta);
+            host.appendChild(ta);
             ta.select();
             try { if (document.execCommand('copy')) showCopied(); } catch(e) {}
-            lightbox.removeChild(ta);
+            host.removeChild(ta);
           });
         }
       }
     };
   }
+}
+
+function playMusicTrack(index) {
+  const count = activeMusicQueue.length;
+  if (count === 0) return;
+
+  releaseMusicPlayer();
+  currentMusicIndex = ((index % count) + count) % count;
+  const track = activeMusicQueue[currentMusicIndex];
+
+  const lightbox        = document.getElementById('musicLightbox');
+  const bg              = document.getElementById('musicLightboxBg');
+  const img             = document.getElementById('musicLightboxImage');
+  const title           = document.getElementById('musicLightboxTitle');
+  const artist          = document.getElementById('musicLightboxArtist');
+  const album           = document.getElementById('musicLightboxAlbum');
+  const durationDisplay = document.getElementById('musicLightboxDuration');
+  const currentTimeEl   = document.getElementById('musicLightboxCurrentTime');
+  const seek            = document.getElementById('musicLightboxSeek');
+  const playIcon2       = document.getElementById('musicPlayIcon2');
+  const lyricsDisplay   = document.getElementById('musicLightboxLyrics');
+  bindTrackShare(track, lightbox);
 
   // --- Album art + info ---
   img.parentElement.hidden = !track.image;
@@ -1044,21 +1049,32 @@ function playMusicTrack(index) {
   lyricsDisplay.textContent = track.content || '';
   lyricsDisplay.style.display = track.content ? 'block' : 'none';
 
-  // --- Progress ---
+  playIcon2.textContent = '▶';
+  if (!lightbox.open) lightbox.showModal();
+  startTrackAudio(track, seek, currentTimeEl, durationDisplay, nextMusicTrack);
+}
+
+function resetProgress(track, seek, currentTimeEl, durationDisplay) {
   seek.disabled = true;
   seek.max = 0;
   seek.value = 0;
   seek.setAttribute('aria-valuetext', '0:00');
   currentTimeEl.textContent = '0:00';
   durationDisplay.textContent = track.duration ? formatTime(track.duration) : '0:00';
-  playIcon2.textContent = '▶';
+}
 
-  // --- Audio player ---
+function startTrackAudio(track, seek, currentTimeEl, durationDisplay, onEnded, onError) {
+  resetProgress(track, seek, currentTimeEl, durationDisplay);
+
   const player = new Audio(track.url);
   musicPlayer = player;
   const mirrors = window.blossomAlternates?.(track.url) || [];
   player.addEventListener('error', () => {
-    if (musicPlayer !== player || !mirrors.length) return;
+    if (musicPlayer !== player) return;
+    if (!mirrors.length) {
+      onError?.();
+      return;
+    }
     player.src = mirrors.shift();
     playMusic();
   });
@@ -1073,29 +1089,31 @@ function playMusicTrack(index) {
     }
   });
   player.addEventListener('ended', () => {
-    if (musicPlayer === player) nextMusicTrack();
+    if (musicPlayer === player) onEnded();
   });
   player.addEventListener('timeupdate', () => {
     if (musicPlayer !== player) return;
     if (Number.isFinite(player.duration) && player.duration > 0) {
       seek.value = player.currentTime;
+      seek.style.setProperty('--played', (player.currentTime / player.duration) * 100 + '%');
     }
     const currentTime = formatTime(player.currentTime);
     seek.setAttribute('aria-valuetext', currentTime);
     currentTimeEl.textContent = currentTime;
   });
 
-  if (!lightbox.open) lightbox.showModal();
   playMusic();
+  return player;
 }
 
 function playMusic() {
   if (!musicPlayer) return;
   const player = musicPlayer;
+  const icon = document.getElementById('musicPlayIcon2');
   player.play()
     .then(() => {
-      if (musicPlayer === player && !player.paused) {
-        document.getElementById('musicPlayIcon2').textContent = '⏸️';
+      if (icon && musicPlayer === player && !player.paused) {
+        icon.textContent = '⏸️';
       }
     })
     .catch(e => console.log('Playback prevented:', e));
@@ -1104,7 +1122,8 @@ function playMusic() {
 function pauseMusic() {
   if (!musicPlayer) return;
   musicPlayer.pause();
-  document.getElementById('musicPlayIcon2').textContent = '▶️';
+  const icon = document.getElementById('musicPlayIcon2');
+  if (icon) icon.textContent = '▶️';
 }
 
 function toggleMusic() {
@@ -1257,10 +1276,100 @@ function initPlaylistPlayback() {
   if (!grid) return;
   const queue = normalizePlaylistTracks(JSON.parse(grid.dataset.playlistTracks));
   renderPlaylistSummary(queue);
-  appendMusicTracks(grid, queue);
-  const playAll = document.getElementById('playlistPlayAll');
-  playAll.hidden = queue.length === 0;
-  playAll.addEventListener('click', () => openMusicLightbox(0, queue, playAll));
+  const deck = document.getElementById('playlistDeck');
+  appendMusicTracks(grid, queue, undefined, select);
+  if (!queue.length) return;
+
+  const stage = document.getElementById('playlistStage');
+  const list = document.getElementById('playlistQueue');
+  const timeline = document.getElementById('playlistTimeline');
+  const toggle = document.getElementById('playlistToggle');
+  const seek = document.getElementById('playlistSeek');
+  const elapsed = document.getElementById('playlistElapsed');
+  const duration = document.getElementById('playlistDuration');
+  const error = document.getElementById('playlistError');
+  let current = 0;
+  const rows = queue.map((track, index) => {
+    const row = addMusicElement(list, 'button', 'queue-row');
+    row.type = 'button';
+    row.setAttribute('aria-label', 'Play ' + track.title + ' by ' + track.artist);
+    addMusicElement(row, 'span', 'queue-number', String(index + 1).padStart(2, '0'));
+    addMusicElement(row, 'span', 'queue-title', track.title);
+    addMusicElement(row, 'span', 'queue-time', formatTime(track.duration));
+    row.addEventListener('click', () => select(index));
+    return row;
+  });
+
+  function updateEntry(index, active, playing) {
+    const track = queue[index];
+    const card = grid.children[index];
+    for (const target of [rows[index], card, timeline.children[index]]) {
+      if (target) target.setAttribute('aria-current', String(active));
+    }
+    const label = (playing ? 'Pause ' : 'Play ') + track.title + ' by ' + track.artist;
+    rows[index].setAttribute('aria-label', label);
+    card.querySelector('.photo-trigger').setAttribute('aria-label', label);
+    card.querySelector('.music-play-btn').textContent = playing ? 'Ⅱ' : '▶';
+  }
+
+  function showState(playing) {
+    stage.setAttribute('data-playing', String(playing));
+    toggle.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    updateEntry(current, true, playing);
+  }
+
+  function showTrack() {
+    const track = queue[current];
+    document.getElementById('playlistTitle').textContent = track.title;
+    document.getElementById('playlistArtist').textContent = track.artist;
+    bindTrackShare(track, deck);
+    showState(false);
+    // Keep the queue in view without pulling a reader away from the cards.
+    const row = rows[current];
+    const top = row.offsetTop;
+    if (top < list.scrollTop || top + row.offsetHeight > list.scrollTop + list.clientHeight) {
+      list.scrollTop = top;
+    }
+  }
+
+  function start(index) {
+    releaseMusicPlayer();
+    updateEntry(current, false, false);
+    current = (index + queue.length) % queue.length;
+    error.textContent = '';
+    showTrack();
+    const player = startTrackAudio(queue[current], seek, elapsed, duration, next, () => {
+      error.textContent = 'Audio unavailable. Try again or skip.';
+      showState(false);
+    });
+    seek.style.setProperty('--played', '0%');
+    for (const event of ['playing', 'pause']) {
+      player.addEventListener(event, () => {
+        if (musicPlayer === player) showState(!player.paused);
+      });
+    }
+  }
+
+  function select(index) {
+    if (index === current && musicPlayer && !musicPlayer.error) toggleMusic();
+    else start(index);
+  }
+
+  function next() { start(current + 1); }
+  document.getElementById('playlistPrev').addEventListener('click', () => start(current - 1));
+  document.getElementById('playlistNext').addEventListener('click', next);
+  toggle.addEventListener('click', () => select(current));
+  seek.addEventListener('input', () => {
+    if (!musicPlayer || seek.disabled) return;
+    musicPlayer.currentTime = seek.valueAsNumber;
+    seek.style.setProperty('--played', (seek.valueAsNumber / seek.max) * 100 + '%');
+  });
+  deck.hidden = false;
+  const measureDeck = () => document.documentElement.style.setProperty('--deck-height', deck.offsetHeight + 'px');
+  measureDeck();
+  new ResizeObserver(measureDeck).observe(deck);
+  resetProgress(queue[0], seek, elapsed, duration);
+  showTrack();
 }
 
 // Use the browser's line breaks and font runs to mask the moving backdrop.
