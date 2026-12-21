@@ -57,6 +57,14 @@ for kind in "${!outputs[@]}"; do
             if $kind == 1 then
                 unique_by(.id) | sort_by(-.created_at, .id) | .[:20] |
                 map(select(all(.tags[]; .[0] != "e" or .[3] == "mention")))
+            elif $kind == 34139 then
+                # Resolve revisions first, then collapse identical re-posts under
+                # different d tags. Keep distinct titles, track order and metadata.
+                sort_by(-.created_at, .id) |
+                unique_by([.pubkey, ([.tags[] | select(.[0]=="d") | .[1]] | last // .id)]) |
+                sort_by(-.created_at, .id) |
+                unique_by([.pubkey, .content, [.tags[] | select(.[0]!="d")]]) |
+                sort_by(-.created_at, .id)
             else . end
         ' "$input" > "$tmp"; then
         mv -- "$tmp" "$output"

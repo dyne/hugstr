@@ -30,6 +30,7 @@
   --tag-bg: #242624;
   --font-display: 'WD-XLLubrifontJPN', system-ui, sans-serif;
   --font-body: var(--font-display);
+  --font-mono: 'BIZ UD Gothic', 'BIZ UDGothic', 'UDEV Gothic', ui-monospace, 'DejaVu Sans Mono', monospace;
 }
 
 * {
@@ -2760,17 +2761,97 @@ body:has(.main-header, .blog-article) .site-nav:not(.scrolled):not(:focus-within
   line-height: 1.65;
 }
 
-.blog-full-content > * + * {
-  margin-top: 1em;
+/* Markdown in articles and the smaller rotating note panel. */
+:is(.blog-full-content, .note-text) {
+  --block-gap: 1em;
+  line-height: 1.55;
 }
 
-.blog-full-content ul,
-.blog-full-content ol {
-  padding-inline-start: 1.5em;
+:is(.blog-full-content, .note-text) > * + * {
+  margin-block-start: var(--block-gap);
 }
 
-.blog-full-content pre {
-  overflow: auto;
+:is(.blog-full-content, .note-text) :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--text-primary);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+:is(.blog-full-content, .note-text) :is(h1, h2, h3, h4, h5, h6) + * {
+  margin-block-start: .35em;
+}
+
+:is(.blog-full-content, .note-text) :is(ul, ol) {
+  padding-inline-start: 1.45em;
+}
+
+:is(.blog-full-content, .note-text) li + li {
+  margin-block-start: .2em;
+}
+
+:is(.blog-full-content, .note-text) strong {
+  color: var(--text-primary);
+}
+
+:is(.blog-full-content, .note-text) li::marker {
+  color: var(--accent-yellow);
+}
+
+:is(.blog-full-content, .note-text) blockquote {
+  border-inline-start: .18em solid var(--accent-yellow);
+  padding: .35em .8em;
+  background: var(--card-bg);
+}
+
+:is(.blog-full-content, .note-text) blockquote > * + * {
+  margin-block-start: .5em;
+}
+
+:is(.blog-full-content, .note-text) hr {
+  border: 0;
+  border-top: 1px solid var(--border-color);
+}
+
+:is(.blog-full-content, .note-text) :is(pre, code, kbd) {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+}
+
+:is(.blog-full-content, .note-text) :is(:not(pre) > code, kbd) {
+  padding: .1em .3em;
+  border-radius: .2em;
+  color: var(--accent-yellow);
+  background: var(--bg-primary);
+  font-size: .85em;
+  box-decoration-break: clone;
+}
+
+:is(.blog-full-content, .note-text) pre {
+  padding: .8em 1em;
+  border: 1px solid var(--border-color);
+  border-radius: .35rem;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: .85em;
+  line-height: 1.5;
+  tab-size: 2;
+  overflow-x: auto;
+}
+
+:is(.blog-full-content, .note-text) table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+:is(.blog-full-content, .note-text) :is(th, td) {
+  padding: .25em .6em;
+  border: 1px solid var(--border-color);
+}
+
+:is(.blog-full-content, .note-text) th {
+  color: var(--accent-yellow);
+  background: var(--card-bg);
 }
 
 .article-heading h3 a {
@@ -3071,9 +3152,26 @@ body:has(.custom-lightbox[open], .music-lightbox[open]) {
   height: 2.75rem;
 }
 
-.meanwhile p {
+.note-text {
+  --block-gap: .65em;
+  line-height: 1.4;
+}
+
+.note-text p {
   white-space: pre-line;
-  margin-bottom: .6rem;
+}
+
+.note-text :is(h1, h2) {
+  font-size: 1.3em;
+}
+
+.note-text :is(h3, h4, h5, h6) {
+  font-size: 1.1em;
+}
+
+.meanwhile .note-text a {
+  text-decoration-color: var(--accent-yellow);
+  text-decoration-thickness: .08em;
 }
 
 .meanwhile a {

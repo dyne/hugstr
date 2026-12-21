@@ -51,6 +51,13 @@ class Migration(unittest.TestCase):
                          dict(guid="album-id", filename="original.xml", published=True))
         self.assertIn("0 records changed", self.invoke("--write").stdout)
 
+    def test_moved_enclosure(self):
+        self.xml.write_text(self.xml.read_text().replace("audio", "old-url"))
+        mapping = self.root / "urls.json"
+        mapping.write_text(json.dumps({"old-url": "audio"}))
+        self.invoke("--url-map", mapping, "--write").check_returncode()
+        self.assertEqual(json.loads(self.registry.read_text())["tracks"][self.song]["guid"], "song-id")
+
     def test_unknown_track_aborts(self):
         before = self.registry.read_bytes()
         self.xml.write_text(self.xml.read_text().replace("audio", "unknown"))

@@ -27,7 +27,7 @@ if .publisher.pubkey != $author then error("Publisher and profile differ") else 
       {key, members:(.value | tags("a") | sort)})) as $playlists |
 
 def resolve_item:
-  .url as $url | (.guid | required) as $guid |
+  .url as $oldUrl | ($urlMap[0][$oldUrl] // $oldUrl) as $url | (.guid | required) as $guid |
   ([$songs[] | select($url and .url == $url) | .ref] +
    [$original.tracks | to_entries[] | select(.value.guid == $guid) | .key] | unique) as $refs |
   if ($refs | length) != 1 then error("\($refs | length) track matches for \($url) (\($guid))")

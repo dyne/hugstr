@@ -507,10 +507,14 @@ function markdownTextNodes(body) {
 function linkProfileBio(bio) {
   const frontend = httpMediaURL(bio.dataset.frontend).replace(/\/+$/, '');
   if (!frontend) return;
-  for (const node of markdownTextNodes(bio)) {
-    if (!/npub1/i.test(node.data)) continue;
+  linkMarkdownCaptions(bio, frontend, {profilesOnly: true});
+}
+
+function linkMarkdownCaptions(body, frontend, options) {
+  for (const node of markdownTextNodes(body)) {
+    if (options?.profilesOnly && !/npub1/i.test(node.data)) continue;
     const fragment = document.createDocumentFragment();
-    renderCaption(fragment, node.data, frontend, {profilesOnly: true});
+    renderCaption(fragment, node.data, frontend, options);
     node.replaceWith(fragment);
   }
 }
@@ -1472,10 +1476,7 @@ function initMeanwhile(panel) {
   const notes = panel.querySelectorAll('article');
   const frontend = httpMediaURL(panel.dataset.frontend).replace(/\/+$/, '');
   for (const note of notes) {
-    const body = note.querySelector('p');
-    const text = body.textContent;
-    body.replaceChildren();
-    renderCaption(body, text, frontend);
+    linkMarkdownCaptions(note.querySelector('.note-text'), frontend);
     const href = eventActions(note.querySelector('footer'), frontend, note.dataset.id, {boost: true});
     if (href) {
       const date = note.querySelector('time');

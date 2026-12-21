@@ -243,6 +243,9 @@ are unnecessary once you have recorded the identities.
    playlist membership regardless of order. When no playlist matches, it
    keeps an existing feed with the same GUID or creates an unpublished
    reservation. Ambiguous matches and unknown tracks stop the entire import.
+   For moved audio, verify the recording and pass `--url-map urls.json` to
+   both commands. The file maps old enclosure URLs to current track URLs,
+   for example `{"https://old.example/a.mp3":"https://new.example/a.mp3"}`.
    After a successful import skip to step 5.
 
    For manual migration, edit [data/podcasts/](data/podcasts/). Replace the generated
@@ -440,7 +443,19 @@ Article covers and their social previews use the original image URL from the art
 | Playlists | 34139 | `playlists/events.json` |
 | Music tracks | 36787 | `music/tracks.json` |
 
+For playlists, the fetcher keeps the newest revision per address. If the
+same artist reposts identical content and tags under different `d` values,
+only the newest copy is used. A different title, track order or other metadata
+keeps the playlists separate.
+
 The fetcher requests the latest 20 notes separately so the limit doesn’t affect the catalogue. It filters replies after applying the limit. The **Meanwhile...** panel shows standalone notes and quotes, newest first, and disappears when none qualify.
+
+Hugo renders note Markdown at build time. Keep Goldmark’s `renderer.unsafe` disabled
+(the default) so raw HTML and unsafe link destinations stay inactive. Use
+`![description](https://…)` for inline images. External images can disclose
+reader requests to their hosts. The panel still promotes the first bare media
+URL to an attachment. Nostr mentions and hashtags in code and existing links
+are left alone.
 
 Playlists match tracks by kind, author and track identifier. The player preserves order and repeated songs and skips missing tracks. Older installations can keep using `data/playlists/playlists.json` until the first successful playlist refresh.
 

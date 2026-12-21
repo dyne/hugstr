@@ -2,12 +2,17 @@
 # Import original RSS identities into the current profile's podcast registry.
 set -euo pipefail
 fail() { echo "$*" >&2; exit 1; }
-usage="Usage: $0 [--write] FILE.xml ..."
+usage="Usage: $0 [--write] [--url-map FILE.json] FILE.xml ..."
+url_map=/dev/null
 write=false
 files=()
 while (($#)); do
     case $1 in
         --write) write=true ;;
+        --url-map)
+            [[ $# -ge 2 && -f $2 ]] || fail "$usage"
+            url_map=$2
+            shift ;;
         -h|--help) echo "$usage"; exit 0 ;;
         --) shift; files+=("$@"); break ;;
         -*) fail "$usage" ;;
@@ -56,6 +61,7 @@ for file in "${files[@]}"; do
 done
 
 jq -e --arg author "$author" --slurpfile feeds "$work/feeds" \
+    --slurpfile urlMap "$url_map" \
     --slurpfile music data/music/tracks.json --slurpfile lists data/playlists/events.json \
     -f "$(dirname "$0")/migrate-podcasts.jq" "$registry" > "$work/plan"
 jq -r '.report[]' "$work/plan"

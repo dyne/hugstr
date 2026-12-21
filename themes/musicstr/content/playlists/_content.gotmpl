@@ -52,8 +52,15 @@
           "playlist_tracks" $tracks
           "playlist_created_at" $createdAt
         -}}
-        {{/* The old generator overwrote earlier files with the same slug. */}}
-        {{- $pages.Set $slug (dict "path" $slug "title" $name "draft" false "dates" (dict "date" $date) "params" $params) -}}
+        {{/* Different playlist addresses can share a title. Keep every page addressable. */}}
+        {{- if $pages.Get $slug -}}
+          {{- $base := $slug -}}
+          {{- range seq 2 (add 1 (len $items)) -}}
+            {{- $slug = printf "%s-%d" $base . -}}
+            {{- if not ($pages.Get $slug) }}{{ break }}{{ end -}}
+          {{- end -}}
+        {{- end -}}
+        {{- $pages.Set $slug (dict "path" $slug "slug" $slug "title" $name "draft" false "dates" (dict "date" $date) "params" $params) -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}
