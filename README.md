@@ -10,6 +10,18 @@ Keep publishing through compatible Nostr clients. Hugstr brings those publicatio
 
 **[Explore a website powered by Hugstr →](https://setto.basspistol.com)**
 
+### 🌐 Nostr without the Nostr learning curve.
+Your audience doesn't need a Nostr account, client or relay connection to discover your work.
+
+### 💿 An independent home for music.
+Not just a collection of posts, but an actual artist website with releases, listening experiences, artwork and lyrics.
+
+### 🛰️ A bridge between open protocols.
+Nostr publications become shareable websites and Podcasting 2.0 music feeds.
+
+### 🧾 Deliberate technological simplicity.
+`Hugo`, `nak`, `jq` and `Bash`. No database or application backend to maintain. Ordinary static web hosting.
+
 ## Give your work a home
 
 - **Music:** An artist catalogue with a built-in music player, track information, artwork and lyrics.
