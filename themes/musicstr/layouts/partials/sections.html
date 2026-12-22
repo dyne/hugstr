@@ -1,6 +1,6 @@
 {{/* SPDX-License-Identifier: GPL-3.0-or-later */}}
 {{- $sections := slice -}}
-{{- range slice "blog" "music" "playlists" "pictures" "videos" -}}
+{{- range slice "music" "playlists" "pictures" "videos" "blog" -}}
   {{- $name := . -}}
   {{- if in (slice "blog" "playlists") $name -}}
     {{- with site.GetPage $name -}}

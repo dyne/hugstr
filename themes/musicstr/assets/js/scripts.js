@@ -1176,7 +1176,7 @@ function initPlaylistSharing() {
       } catch {
         fallback.value = url;
         fallback.hidden = false;
-        status.textContent = 'Copy the playlist link below.';
+        status.textContent = 'Copy the release link below.';
         fallback.focus();
         fallback.select();
       }

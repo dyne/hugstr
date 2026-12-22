@@ -17,13 +17,15 @@
   {{- end -}}
   {{- with $items -}}
     {{- range . -}}
-      {{- $name := "Untitled Playlist" -}}
+      {{- $name := "Untitled Release" -}}
       {{- if and (isset . "name") (ne .name nil) -}}
         {{- $name = .name -}}
       {{- end -}}
       {{- if and $name (ne $name "null") -}}
         {{/* Match the old generator's ASCII slug and event-ID fallback. */}}
         {{- $slug := $name | replaceRE "[^a-zA-Z0-9]+" "-" | lower | strings.TrimPrefix "-" | strings.TrimSuffix "-" -}}
+        {{/* Keep previously shared links for releases without a title. */}}
+        {{- if or .untitled (eq .name nil) }}{{ $slug = "untitled-playlist" }}{{ end -}}
         {{- if not $slug -}}
           {{- $slug = substr (.id | default "") 0 12 -}}
         {{- end -}}

@@ -3,7 +3,7 @@
     {{ with .picture }}<img src="{{ . }}" alt="" class="nav-avatar" width="40" height="40">{{ end }}
     <span>{{ .displayName }}</span>
   </a>
-  {{ $labels := dict "blog" "Weblog" "music" "Trax" "playlists" "Playlists" "pictures" "Pix" "videos" "Vidz" }}
+  {{ $labels := dict "blog" "Weblog" "music" "Trax" "playlists" "Releases" "pictures" "Pix" "videos" "Vidz" }}
   {{ with partialCached "sections.html" .page }}
   <div class="nav-links">
     {{ range . }}

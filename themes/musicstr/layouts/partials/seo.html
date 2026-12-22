@@ -23,9 +23,9 @@
   {{- else if and .IsPage (eq .Section "playlists") -}}
     {{- $type = "MusicPlaylist" -}}
     {{- $ogType = "music.playlist" -}}
-    {{- $title = $title | default "Untitled Playlist" -}}
+    {{- $title = $title | default "Untitled Release" -}}
     {{- $count := len .Params.playlist_tracks -}}
-    {{- $description = .Params.playlist_description | default (printf "Listen to %s, a playlist by %s with %d %s." $title $artist $count (cond (eq $count 1) "track" "tracks")) -}}
+    {{- $description = .Params.playlist_description | default (printf "Listen to %s, a release by %s with %d %s." $title $artist $count (cond (eq $count 1) "track" "tracks")) -}}
     {{- with .Params.playlist_image }}{{ $image = . }}{{ end -}}
     {{- with .Params.playlist_created_at }}{{ $date = (time.AsTime (int .)).Format "2006-01-02T15:04:05Z07:00" }}{{ end -}}
   {{- else if eq .Section "blog" -}}
@@ -39,7 +39,7 @@
     {{- range first 3 $archive.Pages }}{{ with .Title }}{{ $titles = $titles | append . }}{{ end }}{{ end -}}
     {{- $description = $description | default (printf "%s by %s. %s" $title $artist (delimit $titles " · ")) -}}
   {{- else if eq .Section "playlists" -}}
-    {{- $description = $description | default .Plain | default (printf "Explore playlists curated by %s." $artist) -}}
+    {{- $description = $description | default .Plain | default (printf "Explore releases by %s." $artist) -}}
   {{- end -}}
 
   {{- if not .IsHome -}}

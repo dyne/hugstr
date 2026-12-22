@@ -4,7 +4,7 @@
     {{ if .Content }}
       <div class="section-description">{{ .Content }}</div>
     {{ else }}
-      <p class="section-description">Explore all my curated playlists from the Nostr network</p>
+      <p class="section-description">Explore my releases on Nostr.</p>
     {{ end }}
 
     {{ if .Pages }}
@@ -15,7 +15,7 @@
     </div>
     <div id="playlistShareFeedback" class="share-feedback" role="status"></div>
     {{ else }}
-    <p class="no-tracks">No playlists found. Run <code>./scripts/fetch-and-convert.sh</code> and rebuild with Hugo.</p>
+    <p class="no-tracks">No releases are available yet.</p>
     {{ end }}
 </section>
 {{ end }}

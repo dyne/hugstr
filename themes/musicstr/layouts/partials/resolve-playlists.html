@@ -4,7 +4,8 @@
   {{- $d := "" -}}
   {{- $tags := slice -}}
   {{- $references := 0 -}}
-  {{- $name := "Untitled Playlist" -}}
+  {{- $name := "Untitled Release" -}}
+  {{- $untitled := true -}}
   {{- $description := .content | default "" -}}
   {{- $image := "" -}}
   {{- $metadata := newScratch -}} -}}
@@ -16,7 +17,7 @@
       {{- $value := index . 1 -}}
       {{- if eq (index . 0) "d" -}}{{- $d = $value -}}
       {{- else if eq (index . 0) "t" -}}{{- $tags = $tags | append $value -}}
-      {{- else if eq (index . 0) "title" -}}{{- $name = $value -}}
+      {{- else if eq (index . 0) "title" -}}{{- $name = $value -}}{{- $untitled = false -}}
       {{- else if eq (index . 0) "description" -}}{{- $description = $value -}}
       {{- else if eq (index . 0) "image" -}}{{- $image = $value -}}
       {{- else if in (slice "public" "license" "language" "released" "published_at") (index . 0) -}}
@@ -27,6 +28,6 @@
       {{- end -}}
     {{- end -}}
   {{- end -}}
-  {{- $items = $items | append (dict "id" .id "pubkey" .pubkey "created_at" .created_at "d" $d "address" (printf "%v:%v:%s" .kind .pubkey $d) "tags" $tags "references" $references "metadata" $metadata.Values "name" $name "description" $description "image" $image "tracks" $tracks) -}}
+  {{- $items = $items | append (dict "id" .id "pubkey" .pubkey "created_at" .created_at "d" $d "address" (printf "%v:%v:%s" .kind .pubkey $d) "tags" $tags "references" $references "metadata" $metadata.Values "name" $name "untitled" $untitled "description" $description "image" $image "tracks" $tracks) -}}
 {{- end -}}
 {{- return $items -}}

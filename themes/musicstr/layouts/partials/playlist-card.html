@@ -6,7 +6,7 @@
         <div class="playlist-cover">
             <img src="{{ . }}" alt="" class="playlist-image" loading="lazy">
             <div class="playlist-hover-overlay" aria-hidden="true">
-                <span class="playlist-view-btn">▶ View Playlist</span>
+                <span class="playlist-view-btn">▶ View Release</span>
             </div>
         </div>
         {{ end }}
@@ -23,7 +23,7 @@
     <div class="playlist-card-share">
         {{ partial "share-button.html" (dict "playlist" .) }}
         <p class="playlist-share-status" role="status"></p>
-        <input class="playlist-share-url" type="url" aria-label="Playlist link for {{ .Title }}" readonly hidden>
+        <input class="playlist-share-url" type="url" aria-label="Release link for {{ .Title }}" readonly hidden>
     </div>
     {{ end }}
 </article>

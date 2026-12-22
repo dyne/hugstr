@@ -52,7 +52,7 @@
     </div>
   </header>
 
-  <div class="playlist-deck" id="playlistDeck" role="region" aria-label="Playlist player" hidden>
+  <div class="playlist-deck" id="playlistDeck" role="region" aria-label="{{ if .IsHome }}Music{{ else }}Release{{ end }} player" hidden>
     <div class="deck-inner">
       <div class="deck-current" aria-live="polite" aria-atomic="true">
         <strong id="playlistTitle"></strong>
