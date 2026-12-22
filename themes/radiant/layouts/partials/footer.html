@@ -1,0 +1,15 @@
+<footer class="site-footer">
+  <img src="{{ "images/orbit.svg" | relURL }}" alt="" width="68" height="61">
+  <p>🄯 {{ .Site.Params.publihser }} {{ now.Format "2006" }} · {{ .Site.Params.description }}</p>
+  <div class="footer-social">
+    {{ range seq 4 }}
+      {{ $link := printf "footlinks%d_" . }}
+      {{ with index site.Params (print $link "url") }}
+        <a href="{{ . }}" target="_blank" rel="noopener noreferrer">{{ index site.Params (print $link "name") }}</a>
+      {{ end }}
+    {{ end }}
+    <a href="{{ "licenses/GPL-3.0.txt" | relURL }}">JavaScript license</a>
+  </div>
+  <small>Built {{ now.Format "Jan 2, 2006 · 15:04" }} with <a href="https://gohugo.io/">Hugo</a> &amp; <a href="https://nostr.org/">Nostr</a>
+    {{ with site.Params.relay }} · Relay {{ . }}{{ end }} · No cookies, no trackers</small>
+</footer>

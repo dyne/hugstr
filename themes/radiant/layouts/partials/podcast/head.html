@@ -1,0 +1,76 @@
+{{- $key := (index hugo.Data.profile.profile 0).pubkey -}}
+{{- $registry := index hugo.Data.podcasts $key -}}
+{{- if not $registry }}{{ return }}{{ end -}}
+{{- $publisher := $registry.publisher -}}
+{{- if .IsHome -}}
+  {{- $profiles := where (hugo.Data.profile.profile | default slice) "pubkey" $publisher.pubkey -}}
+  {{- if not $profiles -}}
+    {{- warnf "Skipping podcast feeds: no matching publisher profile" -}}
+  {{- else -}}
+    {{- $profile := transform.Unmarshal (index $profiles 0).content -}}
+    {{- $refs := hugo.Data.podcastrefs | default dict -}}
+    {{- if ne $refs.pubkey $key -}}
+      {{- warnf "Run scripts/podcast.sh to generate Nostr feed references" -}}
+      {{- $refs = dict -}}
+    {{- end -}}
+    {{- $albums := slice -}}
+    {{- $filenames := slice $publisher.filename -}}
+    {{- $guids := slice $publisher.guid -}}
+    {{- $lists := partial "resolve-playlists.html" (hugo.Data.playlists.events | default slice) -}}
+    {{- range $address, $release := $registry.releases -}}
+      {{- if not $release.published }}{{ continue }}{{ end -}}
+      {{- if not (hasPrefix $address (printf "34139:%s:" $publisher.pubkey)) }}{{ continue }}{{ end -}}
+      {{- $matches := where $lists "address" $address -}}
+      {{- if not $matches }}{{ continue }}{{ end -}}
+      {{- if gt (len $matches) 1 }}{{ errorf "Duplicate playlist for %s" $address }}{{ continue }}{{ end -}}
+      {{- $list := index $matches 0 -}}
+      {{- if or (eq $list.metadata.public "false") (not $list.references) }}{{ continue }}{{ end -}}
+      {{- if or (not $release.guid) (in $guids $release.guid) (in $filenames $release.filename) -}}
+        {{- errorf "Missing or conflicting podcast identity for %s" $address -}}
+      {{- end -}}
+      {{- $filenames = $filenames | append $release.filename -}}
+      {{- $guids = $guids | append $release.guid -}}
+      {{- $pages := where site.RegularPages "Params.playlist_address" $address -}}
+      {{- if not $pages }}{{ errorf "No playlist page for %s" $address }}{{ continue }}{{ end -}}
+      {{- $link := (index $pages 0).Permalink -}}
+      {{- if or (not $list.tracks) (ne $list.references (len $list.tracks)) -}}
+        {{- errorf "Incomplete podcast playlist %s" $address -}}
+      {{- end -}}
+      {{- $items := slice -}}
+      {{- range $list.tracks -}}
+        {{- $item := index $registry.tracks .address -}}
+        {{- if or (not $item.guid) (in $items $item.guid) (ne $item.url .url) (le (int $item.size) 0) (not $item.mime) -}}
+          {{- errorf "Missing, duplicate or stale podcast item for %s. Run scripts/podcast.sh" .address -}}
+        {{- end -}}
+        {{- $items = $items | append $item.guid -}}
+      {{- end -}}
+      {{- $discussion := "" -}}
+      {{- with site.Params.nostrFrontend -}}
+        {{- $frontend := strings.TrimSuffix "/" . -}}
+        {{- with index ($refs.events | default dict) $list.id -}}
+          {{- $discussion = printf "%s/%s" $frontend . -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $albums = $albums | append (dict "discussion" $discussion "feed" $release "list" $list "link" $link) -}}
+    {{- end -}}
+    {{- $published := "" -}}
+    {{- range (index $profiles 0).tags -}}
+      {{- if and (ge (len .) 2) (eq (index . 0) "published_at") }}{{ $published = index . 1 }}{{ end -}}
+    {{- end -}}
+    {{- $funding := or site.Params.podcast.fundingurl (index (site.Params.podcast.fundingbypubkey | default dict) $key) -}}
+    {{- $ctx := dict "npub" $refs.npub "funding" $funding "payees" $registry.payees "published" $published "publisher" $publisher "profile" $profile "albums" $albums "tracks" $registry.tracks "settings" site.Params.podcast "base" ("podcast/" | absURL) "home" site.Home.Permalink -}}
+    {{- $template := resources.Get "podcast.xml" -}}
+    {{- range $album := $albums | append (dict "feed" $publisher) -}}
+      {{- $path := printf "podcast/%s" $album.feed.filename -}}
+      {{- $xml := $template | resources.ExecuteAsTemplate $path (merge $ctx $album) -}}
+      {{- $xml.Publish -}}
+    {{- end -}}
+    <link rel="alternate" type="application/rss+xml" title="Publisher" href="{{ printf "podcast/%s" $publisher.filename | absURL }}">
+  {{- end -}}
+{{- else if and .Params.playlist_address .Params.playlist_tracks (not .Params.playlist_private) -}}
+  {{- with index $registry.releases .Params.playlist_address -}}
+    {{- if and .published (hasPrefix $.Params.playlist_address (printf "34139:%s:" $publisher.pubkey)) (where (hugo.Data.profile.profile | default slice) "pubkey" $publisher.pubkey) -}}
+      <link rel="alternate" type="application/rss+xml" title="Music" href="{{ printf "podcast/%s" .filename | absURL }}">
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

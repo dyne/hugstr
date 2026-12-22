@@ -1,0 +1,10 @@
+{{- /* SPDX-License-Identifier: GPL-3.0-or-later */ -}}
+{{- $src := partial "blossom.html" . -}}
+{{- $path := index (split (index (split . "?") 0) "#") 0 -}}
+{{- if findRE `(?i)\.(mp3|ogg|wav|flac|m4a)$` $path -}}
+  <audio controls preload="none" src="{{ $src }}" data-original-src="{{ . }}"></audio>
+{{- else if findRE `(?i)\.(mp4|webm|mov)$` $path -}}
+  <video controls playsinline preload="none" src="{{ $src }}" data-original-src="{{ . }}"></video>
+{{- else -}}
+  <a href="{{ . }}"><img loading="lazy" src="{{ $src }}" data-original-src="{{ . }}" alt="View attached image"></a>
+{{- end -}}

@@ -1,0 +1,2 @@
+{{- $src := partial "blossom.html" .Destination -}}
+<img loading="lazy" src="{{ $src }}"{{ if ne $src .Destination }} data-original-src="{{ .Destination }}"{{ end }} alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }}>
