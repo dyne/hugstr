@@ -13,7 +13,9 @@
       {{ if or $image $address }}
         <div class="playlist-art">
           {{ with $image }}
-            <img src="{{ . }}" alt="{{ $.Title }}" class="playlist-header-image" fetchpriority="high">
+            <div class="playlist-sleeve">
+              <img src="{{ . }}" alt="{{ $.Title }}" class="playlist-header-image" fetchpriority="high">
+            </div>
           {{ end }}
           {{ with $address }}
             {{ partial "support.html" (dict "address" . "label" "Support the artist" "context" $.Title) }}
