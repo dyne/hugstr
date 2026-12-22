@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Resolve events in the same revision order as podcast.jq.
 def catalogue($kind):
   map(select(.kind == $kind)) | sort_by(.created_at)

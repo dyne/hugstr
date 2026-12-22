@@ -27,6 +27,8 @@
     </dialog>
     {{ $videosData := jsonify $allVideos | partial "blossom.html" }}
     <script>
+        {{ "// @license magnet:?xt=urn:btih:1f739d935676111cfff4b4693e3816e664797050&dn=gpl-3.0.txt GPL-3.0\n// SPDX-License-Identifier: GPL-3.0-or-later\n" | safeJS }}
         window.allVideosData = {{ $videosData | safeJS }};
+        {{ "// @license-end\n" | safeJS }}
     </script>
 </section>

@@ -44,3 +44,8 @@ disableKinds = ["taxonomy", "term"]
 # The bundled artist's link applies only to this Nostr public key.
 [params.podcast.fundingByPubkey]
   "3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40" = "https://liberapay.com/setto/"
+
+# Preserve LibreJS markers in both external and embedded JavaScript.
+[minify]
+  disableHTML = true
+  disableJS = true

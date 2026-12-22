@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Register releases and refresh enclosure metadata before an offline Hugo build.
 set -euo pipefail
 author=$(jq -er '.[0].pubkey | select(test("^[0-9a-f]{64}$"))' data/profile/profile.json) || {

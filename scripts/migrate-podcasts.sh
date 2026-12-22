@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Import original RSS identities into the current profile's podcast registry.
 set -euo pipefail
 fail() { echo "$*" >&2; exit 1; }

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Use the same full addresses and newest revisions as resolve-playlists.html.
 def catalogue($kind):
   map(select(.kind == $kind)) | sort_by(.created_at)
