@@ -1,7 +1,6 @@
 # Hugstr
 
-**Publish on Nostr. Own your website.**
-
+## Publish on Nostr. Publish Everywhere.
 Your music, words and pictures deserve a home of their own on the wider web.
 
 Hugstr turns your public Nostr presence into a personal website that you can host on your own domain. Built with musicians and independent artists in mind, it works just as well for anyone who wants a place on the web to call their own.
