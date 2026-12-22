@@ -1378,8 +1378,9 @@ function initHeroSlideshow(hero, pictures) {
   const slides = hero.querySelector('.hero-slides');
   const toggle = hero.querySelector('.hero-toggle');
   const banner = slides.firstElementChild;
-  // The gallery is newest first. Keep the profile banner as the initial cover only.
-  const urls = [...new Set(pictures.map(photo => httpMediaURL(photo.url)).filter(Boolean))].slice(0, 7);
+  // Sample once per page load without changing gallery or lightbox order.
+  const unique = new Set(pictures.map(photo => httpMediaURL(photo.url)).filter(Boolean));
+  const urls = shuffleArray(unique).slice(0, 7);
 
   if (banner && urls.length === 1) {
     banner.src = urls[0];
