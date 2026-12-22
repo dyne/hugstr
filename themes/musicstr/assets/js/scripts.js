@@ -1396,57 +1396,88 @@ function initHeroSlideshow(hero, pictures) {
   const unique = new Set(pictures.map(photo => httpMediaURL(photo.url)).filter(Boolean));
   const urls = shuffleArray(unique).slice(0, 7);
 
-  if (banner && urls.length === 1) {
-    banner.src = urls[0];
-  } else if (!banner && urls.length) {
+  if (!urls.length) return;
+  if (banner && banner.src === urls[0]) {
+    if (urls.length === 1) return;
+    urls.push(urls.shift());
+  }
+  if (!banner) {
     const first = new Image();
     first.alt = '';
     first.src = urls[0];
     slides.append(first);
+    if (urls.length === 1) return;
   }
-  if (urls.length < 2) return;
 
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let paused = motion.matches;
+  const rotating = urls.length > 1;
+  let scrolled = window.scrollY > 0;
+  let paused = rotating && motion.matches;
   let visible = false;
   let timer;
-  let index = banner && banner.src !== urls[0] ? -1 : 0;
+  let index = banner ? -1 : 0;
   let pending;
 
+  function active() {
+    return !paused && visible && !document.hidden;
+  }
+
   function advance() {
-    if (pending) return;
-    index = (index + 1) % urls.length;
+    clearTimeout(timer);
+    if (pending || !active()) return;
+    const nextIndex = (index + 1) % urls.length;
     const next = new Image();
     pending = next;
     next.alt = '';
     next.onload = () => {
       pending = null;
-      if (!timer) return;
+      if (!active()) return;
+      index = nextIndex;
       // Keep the previous photo underneath until the incoming photo has faded in.
       if (slides.childElementCount > 1) slides.firstElementChild.remove();
       slides.append(next);
+      schedule();
     };
     // This preload is detached, so its errors never reach document.
     if (window.blossomAlternates) next.addEventListener('error', retryBlossomImage);
-    next.onerror = () => { pending = null; };
-    next.src = urls[index];
+    next.onerror = () => {
+      pending = null;
+      index = nextIndex;
+      schedule();
+    };
+    next.src = urls[nextIndex];
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (pending || !active() || (!rotating && index !== -1)) return;
+    // Scroll can bring forward the banner transition only.
+    if (index === -1 && scrolled) advance();
+    else timer = setTimeout(advance, 3000);
   }
 
   function update() {
-    clearInterval(timer);
-    timer = !paused && visible && !document.hidden ? setInterval(advance, 3000) : null;
+    schedule();
     toggle.textContent = paused ? 'Play slideshow' : 'Pause slideshow';
   }
 
-  toggle.hidden = false;
-  toggle.addEventListener('click', () => {
-    paused = !paused;
-    update();
-  });
-  motion.addEventListener('change', () => {
-    if (motion.matches) paused = true;
-    update();
-  });
+  if (banner && !scrolled) {
+    document.addEventListener('scroll', () => {
+      scrolled = true;
+      if (index === -1) schedule();
+    }, {once: true});
+  }
+  if (rotating) {
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      paused = !paused;
+      update();
+    });
+    motion.addEventListener('change', () => {
+      if (motion.matches) paused = true;
+      update();
+    });
+  }
   document.addEventListener('visibilitychange', update);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
