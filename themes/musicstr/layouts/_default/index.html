@@ -1,9 +1,5 @@
 {{ define "main" }}
-
-        {{ partial "blog.html" . }}
-        {{ partial "music.html" . }}
-        {{ partial "playlists.html" . }}
-        {{ partial "pictures.html" . }}
-        {{ partial "videos.html" . }}
-
+  {{ range partialCached "sections.html" . }}
+    {{ partial (printf "%s.html" .) $ }}
+  {{ end }}
 {{ end }}

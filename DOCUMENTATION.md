@@ -505,16 +505,9 @@ Weblog URLs use a SHA-256 hash of the article’s Nostr address, `30023:<author 
 Keep `data/` between runs for the same artist. **Use a fresh cache when switching artists** so a missing event can’t leave the previous artist’s content on the site.
 
 - If either relay request fails or exceeds its 30-second timeout, all cached files stay in place.
-- If a content kind is empty or fails validation, its previous file stays in place. Other valid kinds can update. The script exits with status 1. A missing Blossom list alone doesn’t cause a failure.
-- A valid, nonempty result replaces that kind’s entire file. If the relay returns 49 of 50 photos, the next build shows those 49.
-
-If you deliberately removed **all** events of one content kind, first check that the relay is working. Then allow an empty result for that kind for one run. For example, to clear photos, run
-
-```bash
-./scripts/fetch-and-convert.sh --allow-empty 20
-```
-
-The flag accepts one of `0`, `1`, `20`, `22`, `30023`, `34139` or `36787`. It doesn’t override a failed relay request or clear Blossom preferences. Rebuild to show the change.
+- Kind 0 is required. An empty profile result or a validation error keeps the previous file for that kind and returns status 1. Other valid kinds can update. A missing Blossom list keeps the cached preferences.
+- A successful pull replaces each optional content file, even with an empty array. Rebuild to remove empty sections from the homepage and navigation. Notes disappear from the bio when none remain. Without tracks, podcast updates and feed generation pause.
+- The old `--allow-empty KIND` option is redundant for optional kinds and cannot clear kind 0.
 
 ## Software licensing and LibreJS
 

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {{ partial "seo.html" (dict "page" . "profile" $profile) }}
-    {{ if and site.Params.podcast.enabled hugo.Data.podcasts hugo.Data.profile.profile }}{{ partial "podcast/head.html" . }}{{ end }}
+    {{ if and site.Params.podcast.enabled (in (partialCached "sections.html" .) "music") hugo.Data.podcasts hugo.Data.profile.profile }}{{ partial "podcast/head.html" . }}{{ end }}
     {{ with hugo.Data.blossom }}
       <script>
         {{ "// @license magnet:?xt=urn:btih:1f739d935676111cfff4b4693e3816e664797050&dn=gpl-3.0.txt GPL-3.0\n// SPDX-License-Identifier: GPL-3.0-or-later\n" | safeJS }}

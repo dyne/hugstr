@@ -11,13 +11,12 @@ declare -A outputs=(
     [30023]=longform/blog [36787]=music/tracks [34139]=playlists/events
 )
 
-allow_empty=
+# Accept legacy invocations for optional kinds.
 if (( $# )); then
-    if [[ $# != 2 || $1 != --allow-empty || ! ${2:-} =~ ^(0|1|20|22|30023|36787|34139)$ ]]; then
+    if [[ $# != 2 || $1 != --allow-empty || ! ${2:-} =~ ^(1|20|22|30023|36787|34139)$ ]]; then
         echo "Usage: $0 [--allow-empty KIND]" >&2
         exit 2
     fi
-    allow_empty=$2
 fi
 
 # Keep the note limit separate from the catalogue. Never publish a partial stream from a failed command.
@@ -46,9 +45,10 @@ for kind in "${!outputs[@]}"; do
     output="$DATA_DIR/${outputs[$kind]}.json"
     mkdir -p "$(dirname "$output")"
     tmp=$(mktemp "${output%/*}/.fetch.XXXXXX")
-    if jq -se --argjson kind "$kind" --arg allow "$allow_empty" '
+    if jq -se --argjson kind "$kind" '
+            select(all(.[]; (.kind | type) == "number")) |
             map(select(.kind == $kind)) |
-            select(length > 0 or ($kind | tostring) == $allow) |
+            select($kind != 0 or length > 0) |
             select(all(.[]; (.tags | type == "array")
                 and all(.tags[]; type == "array" and all(.[]; type == "string"))
                 and (.id | type == "string" and length > 0)
@@ -68,6 +68,9 @@ for kind in "${!outputs[@]}"; do
                 sort_by(-.created_at, .id)
             else . end
         ' "$input" > "$tmp"; then
+        if [[ $kind == 36787 ]] && jq -e 'length == 0' "$tmp" >/dev/null; then
+            podcast_ready=false
+        fi
         mv -- "$tmp" "$output"
         echo "Saved kind $kind to $output"
     else
