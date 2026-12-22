@@ -1415,6 +1415,7 @@ function initHeroSlideshow(hero, pictures) {
 
   function update() {
     schedule();
+    toggle.dataset.running = String(active());
     toggle.textContent = paused ? 'Play slideshow' : 'Pause slideshow';
   }
 

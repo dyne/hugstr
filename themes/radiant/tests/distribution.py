@@ -73,6 +73,10 @@ for url in re.findall(r'url\(["\']?([^)"\']+)', css):
     assert (site / "css" / url).is_file(), url
 for notice in ("Forum-OFL.txt", "Manrope-OFL.txt", "LICENSE.txt"):
     assert "SIL OPEN FONT LICENSE" in (site / "fonts" / notice).read_text().upper()
+film = (site / "images/film-dirt.webp").read_bytes()
+assert film[:4] == b"RIFF" and film[8:12] == b"WEBP"
+assert b"ANIM" in film and film.count(b"ANMF") > 1
+assert "film-dirt.webp" in css and "prefers-reduced-motion" in css
 for svg in (site / "images").glob("*.svg"):
     ET.parse(svg)
 feeds = list((site / "podcast").glob("*.xml"))

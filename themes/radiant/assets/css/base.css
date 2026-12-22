@@ -78,17 +78,28 @@ h1, h2, h3, h4 { font: 400 1.7rem/1.12 var(--font-display) }
   position: relative;
   display: grid;
   align-items: center;
-  min-height: clamp(34rem, 47vw, 54rem);
+  min-height: calc(100vh - var(--nav-height, 4.5rem));
+  min-height: calc(100svh - var(--nav-height, 4.5rem));
   padding: 5rem var(--gutter);
   border-bottom: 1px solid #bc9e6366;
 }
-.firmament {
+.hero-slides, .firmament, .main-header::before, .main-header::after {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background: linear-gradient(90deg, #060d12 0%, #060d12b0 30%, transparent 57%),
-              linear-gradient(0deg,#080e12, transparent 20%),
-              url(../images/eclipse.webp) 64% center / cover no-repeat;
+  pointer-events: none;
+}
+.hero-slides { z-index: -4; opacity: .46 }
+.hero-slides img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.firmament {
+  z-index: -3;
+  mix-blend-mode: screen;
+  background: url(../images/eclipse.webp) 64% center / cover no-repeat;
+}
+.main-header::before {
+  content: "";
+  z-index: -2;
+  background: linear-gradient(90deg, #040b10c9, #040b1070 35%, transparent 58%),
+              linear-gradient(0deg, #080e12cc, transparent 20%);
 }
 .identity { max-width: min(46vw, 44rem) }
 .eyebrow { color: var(--accent-yellow); gap: 1rem; letter-spacing: .32em }
@@ -118,20 +129,24 @@ h1, h2, h3, h4 { font: 400 1.7rem/1.12 var(--font-display) }
 .shortcuts a:first-child { color: #0d1417; background: var(--accent-yellow) }
 .shortcuts span { font-size: 1.1rem; line-height: 1 }
 .shortcuts a:hover { background: white; color: black }
-.exposure {
+.hero-toggle {
   position: absolute;
   right: var(--gutter);
   bottom: 1.5rem;
-  display: flex;
-  align-items: center;
-  background: #080e12de;
-  border: 1px solid #e7c78c66;
+  background: #080e12cc;
+  border: 1px solid #e7c78c88;
+  padding: .9rem 1.1rem;
+  color: var(--accent-yellow);
+  cursor: pointer;
 }
-.hero-slides { position: relative; width: 7rem; aspect-ratio: 1.8; overflow: hidden }
-.hero-slides img { position: absolute; width: 100%; height: 100%; object-fit: cover }
-.hero-toggle { border: none; padding: 1rem; color: var(--accent-yellow); font-size: .64rem; background: none; cursor: pointer }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-slides img + img { animation: exposure .5s ease-out }
+  .hero-slides img + img { animation: exposure 1s ease-out }
+  .main-header:has(.hero-toggle[data-running="true"])::after {
+    content: "";
+    z-index: -1;
+    background: url(../images/film-dirt.webp) center / cover no-repeat;
+    opacity: .54;
+  }
 }
 @keyframes exposure { from { opacity: 0 } }
 .profile-row, .section { margin-inline: var(--gutter); padding-block: clamp(3rem, 6vw, 6rem); position: relative }
@@ -153,13 +168,16 @@ h1, h2, h3, h4 { font: 400 1.7rem/1.12 var(--font-display) }
 @media (max-width: 40rem) {
   .main-header { padding: min(72vw, 24rem) var(--gutter) 7rem }
   .firmament {
-    background: linear-gradient(0deg, #080e12, transparent 48%) 0 0 / 100% min(100vw, 34rem) no-repeat,
-                url(../images/eclipse.webp) 87% top / auto min(100vw, 34rem) no-repeat;
+    background-position: 87% top;
+    background-size: auto min(100vw, 34rem);
+    mask-image: linear-gradient(black 62%, transparent);
+    height: min(100vw, 34rem);
   }
+  .main-header::before { background: linear-gradient(0deg, #040b10b0 25%, transparent 75%) }
   .identity { max-width: 100% }
   .identity h1 { margin: .9rem 0 1.75rem; font-size: clamp(2.1rem, 11vw, 3.8rem) }
   .shortcuts a { padding: .85rem; letter-spacing: .1em; gap: .5rem; font-size: .7rem }
   .eyebrow span { width: 2rem }
-  .exposure { right: auto; left: var(--gutter) }
+  .hero-toggle { right: auto; left: var(--gutter) }
   .nav-links { font-size: .65rem; gap: 0 .65rem }
 }

@@ -1,4 +1,7 @@
 <header id="top" class="main-header">
+  <div class="hero-slides" aria-hidden="true">
+    {{ with .banner }}<img id="bannerino" src="{{ . }}" alt="" fetchpriority="high">{{ end }}
+  </div>
   <div class="firmament" aria-hidden="true"></div>
   <div class="identity">
     <p class="eyebrow"><span aria-hidden="true"></span>Artist archive</p>
@@ -9,13 +12,8 @@
       {{ if in $sections "playlists" }}<a href="{{ (site.GetPage "playlists").RelPermalink }}">Releases <span aria-hidden="true">↗</span></a>{{ end }}
     </div>
   </div>
-  {{ if or .banner (in $sections "pictures") }}
-    <div class="exposure">
-      <div class="hero-slides" aria-hidden="true">
-        {{ with .banner }}<img id="bannerino" src="{{ . }}" alt="" fetchpriority="high">{{ end }}
-      </div>
-      <button type="button" class="hero-toggle" hidden></button>
-    </div>
+  {{ if in $sections "pictures" }}
+    <button type="button" class="hero-toggle" hidden></button>
   {{ end }}
 </header>
 
