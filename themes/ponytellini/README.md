@@ -23,3 +23,16 @@ Two font files are included under SIL OFL 1.1. Keep their notices with them.
   [notice](static/fonts/LICENSE.txt).
 
 Profile data, articles and media retain their respective authors' rights.
+
+## Verify a build
+
+Use a fresh destination so files from previous themes cannot affect the checks.
+
+```sh
+hugo --theme ponytellini --minify --destination public-ponytellini
+python3 themes/ponytellini/tests/distribution.py public-ponytellini
+```
+
+This checks generated script notices and source equality, local assets, font
+notices and podcast XML. Test the deployed pages in GNU LibreJS as well.
+Make the corresponding source of your deployed version available to visitors.
