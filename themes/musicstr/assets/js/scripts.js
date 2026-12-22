@@ -1225,6 +1225,7 @@ function createPlaylistPlayer(queue, grid) {
   const duration = document.getElementById('playlistDuration');
   const error = document.getElementById('playlistError');
   let current = 0;
+  let playing = false;
   const rows = queue.map((track, index) => {
     const row = addMusicElement(list, 'button', 'queue-row');
     row.type = 'button';
@@ -1249,7 +1250,8 @@ function createPlaylistPlayer(queue, grid) {
     card.querySelector('.music-play-btn').textContent = playing ? 'Ⅱ' : '▶';
   }
 
-  function showState(playing) {
+  function showState(active) {
+    playing = active;
     stage.setAttribute('data-playing', String(playing));
     toggle.setAttribute('aria-label', playing ? 'Pause' : 'Play');
     updateEntry(current, true, playing);
@@ -1263,7 +1265,8 @@ function createPlaylistPlayer(queue, grid) {
     actions.replaceChildren();
     const host = addMusicElement(actions, 'div', 'deck-actions');
     eventActions(host, frontend, track.id, {audioUrl: track.url});
-    showState(false);
+    // Keep the disc spinning while the next song buffers.
+    showState(playing);
     // Keep the queue in view without pulling a reader away from the cards.
     const row = rows[current];
     const top = row.offsetTop;
@@ -1284,6 +1287,7 @@ function createPlaylistPlayer(queue, grid) {
     if (track.image) {
       const cover = addMusicElement(disc, 'img', 'track-cover');
       cover.alt = track.title + ' by ' + track.artist;
+      cover.addEventListener('load', () => cover.classList.add('loaded'));
       cover.addEventListener('error', () => cover.remove());
       cover.src = track.image;
     }
@@ -1308,7 +1312,9 @@ function createPlaylistPlayer(queue, grid) {
     seek.style.setProperty('--played', '0%');
     for (const event of ['playing', 'pause']) {
       player.addEventListener(event, () => {
-        if (musicPlayer === player) showState(!player.paused);
+        if (musicPlayer !== player || player.ended) return;
+        if (!player.paused) disc.firstElementChild?.classList.add('started');
+        showState(!player.paused);
       });
     }
   }

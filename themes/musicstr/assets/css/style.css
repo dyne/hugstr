@@ -2125,6 +2125,11 @@ html:has(main .playlist-deck:not([hidden])) {
   object-fit: cover;
 }
 
+/* Keep the vinyl visible until both the audio and artwork are ready. */
+.track-cover:not(.loaded.started) {
+  opacity: 0;
+}
+
 #playlistDisc {
   display: none;
   height: 100%;
@@ -2150,6 +2155,10 @@ main .playlist-stage:not([data-playing="true"]) .playlist-art:not(:has(.playlist
 @media (prefers-reduced-motion: no-preference) {
   .playlist-sleeve {
     transition: border-radius .6s ease, transform .6s ease, box-shadow .6s ease;
+  }
+
+  .playlist-stage[data-playing="true"] .track-cover.loaded.started {
+    animation: fadeIn .8s ease-in-out;
   }
 
   /* Spin inside the tilted frame so the disc keeps a fixed footprint. */
