@@ -96,13 +96,14 @@ h1, h2, h3, h4 {
 
 .hero-slides,
 #texture {
-  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
+/* The header clips the fixed photos while the title and grit scroll together. */
 .hero-slides {
+  position: fixed;
   z-index: -2;
 }
 
@@ -126,23 +127,6 @@ h1, h2, h3, h4 {
       animation-range: entry 0% entry 45%;
     }
   }
-
-  @supports (animation-timeline: scroll()) and (animation-range: 0 100dvh) {
-    .main-header {
-      overflow: clip;
-    }
-
-    /* Offset part of the scroll while the hero leaves the viewport. */
-    .hero-slides {
-      animation: hero-parallax linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0 100dvh;
-    }
-  }
-}
-
-@keyframes hero-parallax {
-  to { transform: translateY(30%); }
 }
 
 @keyframes bio-arrive {
@@ -175,6 +159,7 @@ h1, h2, h3, h4 {
 }
 
 #texture {
+  position: absolute;
   z-index: -1;
   pointer-events: none;
   background: rgb(12 13 14 / 20%) url('../images/texture.png') center / cover no-repeat;
