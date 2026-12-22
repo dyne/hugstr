@@ -1290,6 +1290,7 @@ function initPlaylistPlayback() {
   if (!queue.length) return;
 
   const stage = document.getElementById('playlistStage');
+  const disc = document.getElementById('playlistDisc');
   const list = document.getElementById('playlistQueue');
   const timeline = document.getElementById('playlistTimeline');
   const toggle = document.getElementById('playlistToggle');
@@ -1347,7 +1348,15 @@ function initPlaylistPlayback() {
     current = (index + queue.length) % queue.length;
     error.textContent = '';
     showTrack();
-    const player = startTrackAudio(queue[current], seek, elapsed, duration, next, () => {
+    const track = queue[current];
+    disc.replaceChildren();
+    if (track.image) {
+      const cover = addMusicElement(disc, 'img', 'track-cover');
+      cover.alt = track.title + ' by ' + track.artist;
+      cover.addEventListener('error', () => cover.remove());
+      cover.src = track.image;
+    }
+    const player = startTrackAudio(track, seek, elapsed, duration, next, () => {
       error.textContent = 'Audio unavailable. Try again or skip.';
       showState(false);
     });

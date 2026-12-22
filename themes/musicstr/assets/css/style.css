@@ -2392,7 +2392,8 @@ html:has(.playlist-deck:not([hidden])) {
   position: relative;
 }
 
-.playlist-art:has(.playlist-sleeve) {
+.playlist-art:has(.playlist-header-image),
+.playlist-stage[data-playing="true"] .playlist-art:has(.playlist-sleeve) {
   width: min(42%, 56svh);
 }
 
@@ -2403,11 +2404,28 @@ html:has(.playlist-deck:not([hidden])) {
   border: 1px solid #fff3;
 }
 
-.playlist-header-image {
+.playlist-header-image,
+#playlistDisc img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+#playlistDisc {
+  display: none;
+  height: 100%;
+  background: radial-gradient(circle, #111 2%, #bbb 2% 20%, #181818 20% 100%);
+}
+
+.playlist-stage:not([data-playing="true"]) .playlist-sleeve:not(:has(.playlist-header-image)),
+.playlist-stage:not([data-playing="true"]) .playlist-art:not(:has(.playlist-header-image, .support-button)),
+.playlist-stage[data-playing="true"] .playlist-header-image {
+  display: none;
+}
+
+.playlist-stage[data-playing="true"] #playlistDisc {
+  display: block;
 }
 
 .playlist-stage[data-playing="true"] .playlist-sleeve {
@@ -2422,7 +2440,7 @@ html:has(.playlist-deck:not([hidden])) {
   }
 
   /* Spin inside the tilted frame so the disc keeps a fixed footprint. */
-  .playlist-stage[data-playing="true"] .playlist-header-image {
+  .playlist-stage[data-playing="true"] #playlistDisc {
     animation: playlist-spin 30s linear infinite;
   }
 }
@@ -2672,7 +2690,8 @@ html:has(.playlist-deck:not([hidden])) {
     display: contents;
   }
 
-  .playlist-art:has(.playlist-sleeve) {
+  .playlist-art:has(.playlist-header-image),
+  .playlist-stage[data-playing="true"] .playlist-art:has(.playlist-sleeve) {
     width: 100%;
   }
 
@@ -3700,7 +3719,8 @@ body:has(.custom-lightbox[open], .music-lightbox[open]) {
   aspect-ratio: 1;
 }
 
-.playlist-art .playlist-sleeve + .support-button {
+.playlist-art .playlist-sleeve:has(.playlist-header-image) + .support-button,
+.playlist-stage[data-playing="true"] .playlist-sleeve + .support-button {
   position: absolute;
   top: -10px;
   right: -10px;
