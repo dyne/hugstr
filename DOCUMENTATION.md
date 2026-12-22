@@ -33,6 +33,14 @@ If you see warnings for content you’ve never published, such as videos or play
 
 The exports last for the current shell session. Without overrides, Hugstr uses the live site’s artist and relay. Existing setups can use `PUBKEY` for a hex public key or NIP-05 address. `NPUB` takes precedence.
 
+### Homepage music player
+
+Select a track to open the playlist player at that song. The queue includes every playable track, newest first. Shuffling changes the cards on the homepage and keeps playback in the same order. Close the player or press Escape to stop playback and return to the card.
+
+In both music players, the speech bubble opens the current song’s Nostr discussion. Share lets you copy the post link, Nostr reference or audio URL, or use your device’s share menu when available.
+
+Hugo includes compact track metadata on the homepage. The browser builds the queue when you open the player and loads audio for the selected song. **Show Info** fetches lyrics and notes on demand. Publish the generated `track-info/` directory along with the rest of the site.
+
 ## Personalize the site
 
 ### Hugo configuration
@@ -60,7 +68,7 @@ These keys belong under `[params]`.
 
 | Key | Effect |
 | --- | --- |
-| `nostrFrontend` | Base URL for links such as `https://example.org/<nevent>`. Set to `""` to omit playlist discussion links and hide the track sharing button. |
+| `nostrFrontend` | Base URL for links such as `https://example.org/<nevent>`. Set to `""` to omit discussion and post links. Listeners can still copy audio URLs and available Nostr references. |
 | `description` | Site description used in the footer and as a fallback for profile text and page metadata. |
 | `publihser` | Name beside the copyleft symbol in the footer. Keep this spelling because the template reads it literally. |
 | `relay` | Relay address shown in the footer. Set the `RELAY` environment variable separately to select the relay used by the fetcher. |

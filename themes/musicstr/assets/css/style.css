@@ -252,9 +252,8 @@ h1 {
 .fraktur,
 .article-heading :is(h1, h3),
 .music-card h4,
-.music-lightbox-info h2,
 .playlist-info :is(h2, h3),
-.playlist-header-info h1,
+.playlist-header-info :is(h1, h2),
 .note-heading h2 {
   font-family: 'Jacquard 12', var(--font-body);
   font-weight: 400;
@@ -480,8 +479,6 @@ button,
 .blog-card,
 .music-card,
 .music-image-wrapper,
-.music-lightbox-album-art,
-.music-lightbox-lyrics,
 .photo-item,
 .video-item,
 .video-stage,
@@ -674,61 +671,6 @@ button,
   font-size: 0.9rem;
   white-space: pre-wrap;
 }
-/* Music lightbox lyrics - below controls */
-.music-lightbox-lyrics {
-  margin-top: 1.5rem;
-  padding: 1.2rem 1.5rem;
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid var(--accent-yellow);
-  color: rgba(255, 255, 255, 0.85);
-  font-family: var(--font-body);
-  font-weight: 400;
-  font-size: 0.85rem;
-  line-height: 1.8;
-  max-height: 200px;
-  overflow-y: auto;
-  text-align: left;
-  width: 100%;
-  max-width: 500px;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  scrollbar-width: thin;
-  scrollbar-color: var(--accent-yellow) rgba(255, 255, 255, 0.1);
-  box-shadow: 0 10px 40px var(--shadow-color);
-}
-
-.music-lightbox-lyrics::-webkit-scrollbar {
-  width: 4px;
-}
-
-.music-lightbox-lyrics::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 2px;
-}
-
-.music-lightbox-lyrics::-webkit-scrollbar-thumb {
-  background: var(--accent-yellow);
-  border-radius: 2px;
-}
-
-.music-lightbox-lyrics p {
-  margin-bottom: 0.5rem;
-}
-
-.music-lightbox-lyrics br {
-  display: block;
-  margin: 0.2rem 0;
-}
-
-/* Share button row - between controls and lyrics */
-.music-lightbox-share-row {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin: 2rem 0;
-  width: 100%;
-}
-
 /* Clean share button - smaller, no circle mask */
 .share-button {
   background: none;
@@ -1685,281 +1627,63 @@ button,
  *  ============================================ */
 
 .music-lightbox {
-  display: none;
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   max-width: none;
   max-height: none;
+  padding: 0;
   margin: 0;
   border: 0;
-  background: rgba(0, 0, 0, 0.25);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  align-items: center;
-  justify-content: center;
-  animation: musicFadeIn 0.4s ease;  /* Changed from fadeIn to musicFadeIn */
+  background: var(--bg-primary);
+  color: var(--text-primary);
 }
 
 .music-lightbox[open] {
-  display: flex;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
 }
 
-.music-lightbox-background {
-  position: absolute;
-  pointer-events: none;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-size: cover;
-  background-position: center;
-  opacity: 0.4;
-  filter: blur(40px);
-  z-index: 0;
-}
-
-.music-lightbox-content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  max-width: 38rem;
-  width: 94%;
-  max-height: 100%;
+.music-lightbox .playlist-stage {
+  min-height: 0;
   overflow: auto;
-  padding: clamp(1rem, 3vw, 2rem);
-  background: rgb(12 13 14 / 82%);
-  border: 1px solid var(--border-color);
-  backdrop-filter: blur(20px);
+  padding-top: 3.5rem;
 }
 
-/* Album art image container */
-.music-lightbox-album-art {
-  position: relative;
-  width: min(100%, 17.5rem, 40dvh);
-  aspect-ratio: 1;
-  overflow: hidden;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
-  border: 2px solid var(--accent-yellow);
-  background: rgba(0, 0, 0, 0.3);
-}
-
-.music-lightbox-album-art img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-/* Album name text in info section */
-.music-lightbox-album-name {
-  font-family: var(--font-body);
-  font-weight: 400;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  letter-spacing: 1px;
-  margin-bottom: 1rem;
-  max-width: 100%;
-  text-align: center;
-}
-
-
-
-.music-lightbox-info {
-  text-align: center;
-  width: 100%;
-  color: white;
-}
-
-.music-lightbox-info h2 {
-  font-size: 1.8rem;
-  margin-bottom: 0.3rem;
-  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
-}
-
-.music-lightbox-artist {
-  font-family: var(--font-body);
-  font-weight: 400;
-  font-size: 1.1rem;
-  color: var(--accent-yellow);
-  letter-spacing: 0.04em;
-  margin-bottom: 0.2rem;
-}
-
-.music-lightbox-album {
-  font-family: var(--font-body);
-  font-weight: 400;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  letter-spacing: 1px;
-  margin-bottom: 1rem;
-}
-
-.music-lightbox-progress {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  width: 100%;
-  max-width: 400px;
-  margin: 0 auto 1rem;
-}
-
-.music-lightbox-time {
-  font-family: var(--font-body);
-  font-weight: 400;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  letter-spacing: 1px;
-  min-width: 40px;
-}
-
-.music-lightbox-seek {
-  flex: 1;
-  min-width: 0;
-  accent-color: var(--accent-yellow);
-  cursor: pointer;
-}
-
-.music-lightbox-controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.music-lightbox-control-btn {
-  background: none;
-  border: none;
-  color: white;
-  font-size: 3rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-/*  padding: 0.5rem;*/
-/*  width: 60px;
-  height: 60px;*/
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0.9;
-}
-
-.music-lightbox-control-btn:hover {
-  opacity: 1;
-/*  transform: scale(1.1);*/
-/*  background: rgba(255, 255, 255, 0.1);*/
-}
-
-.music-lightbox-control-btn.play-btn {
-  background: transparent;
-  color: var(--accent-black);
-  font-size: 3em;
-/*  width: 70px;
-  height: 70px;*/
-  opacity: 1;
-/*  box-shadow: 0 4px 30px var(--shadow-color);*/
-}
-
-.music-lightbox-control-btn.play-btn:hover {
-/*  transform: scale(1.1);*/
-/*  box-shadow: 0 8px 40px var(--shadow-color);*/
+.music-lightbox .playlist-deck {
+  position: static;
 }
 
 .music-lightbox-close {
-  position: fixed;
-  top: 20px;
-  right: 30px;
-  z-index: 10001;
-  background: none;
-  border: none;
+  position: absolute;
+  z-index: 1;
+  top: .5rem;
+  right: .75rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
   color: white;
-  font-size: 2.5rem;
+  background: #111e;
+  font-size: 1.3rem;
   cursor: pointer;
-  transition: all 0.3s ease;
-  opacity: 0.6;
 }
 
 .music-lightbox-close:hover {
-  opacity: 1;
+  color: var(--accent-yellow);
 }
 
-/* Responsive music lightbox */
-@media (max-width: 768px) {
-  .music-lightbox-info h2 {
-    font-size: 1.4rem;
-  }
-
-  .music-lightbox-control-btn {
-    width: 50px;
-    height: 50px;
-    font-size: 1.4rem;
-  }
-
-  .music-lightbox-control-btn.play-btn {
-    width: 60px;
-    height: 60px;
-    font-size: 1.6rem;
-  }
-
-  /* Music lightbox play button - clean version */
-  .music-lightbox-play-btn {
-    width: 80px;
-    height: 80px;
-    background: var(--accent-yellow);
-    color: var(--accent-black);
-    border: 3px solid rgba(255, 255, 255, 0.3);
-    font-size: 2.5rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 30px var(--shadow-color);
-    line-height: 1;
-    padding: 0;
-  }
-
-  .music-lightbox-play-btn:hover {
-    transform: scale(1.1);
-    box-shadow: 0 8px 40px var(--shadow-color);
-  }
-
-  .music-lightbox-close {
-    font-size: 2rem;
-    top: 15px;
-    right: 20px;
-  }
+.music-lightbox #playlistDisc {
+  display: block;
 }
 
-@media (max-width: 480px) {
-  .music-lightbox-info h2 {
-    font-size: 1.2rem;
-  }
-
-  .music-lightbox-controls {
-    gap: 1rem;
-  }
-
-  .music-lightbox-control-btn {
-    width: 40px;
-    height: 40px;
-    font-size: 2rem;
-  }
-
-  .music-lightbox-control-btn.play-btn {
-    width: 50px;
-    height: 50px;
-    font-size: 3rem;
-  }
+#musicLightboxTitle {
+  overflow-wrap: anywhere;
 }
 
-@keyframes musicFadeIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
+#musicInfo:empty, #musicAlbum:empty {
+  display: none;
 }
 
 /* Music card play overlay - Clean version without circle */
@@ -2319,7 +2043,7 @@ button,
  *  ============================================ */
 
 /* Playlist page: the deck docks below navigation as the artwork scrolls away. */
-html:has(.playlist-deck:not([hidden])) {
+html:has(main .playlist-deck:not([hidden])) {
   scroll-padding-top: calc(var(--nav-height, 4rem) + var(--deck-height, 7rem) + .5rem);
 }
 
@@ -2392,6 +2116,7 @@ html:has(.playlist-deck:not([hidden])) {
   position: relative;
 }
 
+.music-lightbox .playlist-art,
 .playlist-art:has(.playlist-header-image),
 .playlist-stage[data-playing="true"] .playlist-art:has(.playlist-sleeve) {
   width: min(42%, 56svh);
@@ -2418,8 +2143,8 @@ html:has(.playlist-deck:not([hidden])) {
   background: radial-gradient(circle, #111 2%, #bbb 2% 20%, #181818 20% 100%);
 }
 
-.playlist-stage:not([data-playing="true"]) .playlist-sleeve:not(:has(.playlist-header-image)),
-.playlist-stage:not([data-playing="true"]) .playlist-art:not(:has(.playlist-header-image, .support-button)),
+main .playlist-stage:not([data-playing="true"]) .playlist-sleeve:not(:has(.playlist-header-image)),
+main .playlist-stage:not([data-playing="true"]) .playlist-art:not(:has(.playlist-header-image, .support-button)),
 .playlist-stage[data-playing="true"] .playlist-header-image {
   display: none;
 }
@@ -2450,7 +2175,7 @@ html:has(.playlist-deck:not([hidden])) {
   min-width: 0;
 }
 
-.playlist-header-info h1 {
+.playlist-header-info :is(h1, h2) {
   font-size: clamp(3.5rem, 6vw, 6rem);
   line-height: .96;
   text-wrap: balance;
@@ -2596,13 +2321,28 @@ html:has(.playlist-deck:not([hidden])) {
   justify-content: flex-end;
 }
 
-.deck-links .share-icon {
-  display: none;
+#playlistActions {
+  position: relative;
 }
 
-.deck-links .share-button {
-  opacity: 1;
-  min-height: 44px;
+.deck-actions .video-actions {
+  display: flex;
+  gap: .25rem;
+}
+
+.deck-actions .video-share:not([hidden]) {
+  z-index: 2;
+  right: 0;
+  top: calc(100% + .5rem);
+  bottom: auto;
+  width: min(14rem, 90vw);
+  max-height: calc(50dvh - 2rem);
+  overflow: auto;
+}
+
+.deck-actions .video-share.open-above {
+  top: auto;
+  bottom: calc(100% + .5rem);
 }
 
 .deck-progress {
@@ -2690,6 +2430,7 @@ html:has(.playlist-deck:not([hidden])) {
     display: contents;
   }
 
+  .music-lightbox .playlist-art,
   .playlist-art:has(.playlist-header-image),
   .playlist-stage[data-playing="true"] .playlist-art:has(.playlist-sleeve) {
     width: 100%;
@@ -2699,7 +2440,7 @@ html:has(.playlist-deck:not([hidden])) {
     margin: 0;
   }
 
-  .playlist-header-info h1 {
+  .playlist-header-info :is(h1, h2) {
     order: -1;
     margin: 0;
     font-size: clamp(2.15rem, 9.5vw, 4rem);
@@ -2743,12 +2484,8 @@ html:has(.playlist-deck:not([hidden])) {
     gap: 0;
   }
 
-  .deck-links a {
+  .deck-links > a {
     display: none;
-  }
-
-  .deck-links .share-button {
-    padding: .2rem .4rem;
   }
 
   #playlistToggle {
@@ -2758,6 +2495,16 @@ html:has(.playlist-deck:not([hidden])) {
 
   .deck-current strong, .queue-row {
     font-size: 1.05rem;
+  }
+}
+
+@media (max-width: 440px) {
+  .deck-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .deck-current {
+    grid-column: 1 / -1;
   }
 }
 

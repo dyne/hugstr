@@ -1,41 +1,4 @@
-<!-- Music Lightbox -->
 <dialog class="music-lightbox" id="musicLightbox" aria-labelledby="musicLightboxTitle">
-    <div class="music-lightbox-background" id="musicLightboxBg"></div>
-    <button class="music-lightbox-close" id="musicLightboxClose" autofocus aria-label="Close music player">✕</button>
-
-    <div class="music-lightbox-content">
-        <div class="music-lightbox-album-art">
-            <img id="musicLightboxImage" alt="Album art">
-        </div>
-
-        <div class="music-lightbox-info">
-            <h2 id="musicLightboxTitle">Title</h2>
-            <p class="music-lightbox-artist" id="musicLightboxArtist">Artist</p>
-            <p class="music-lightbox-album-name" id="musicLightboxAlbum">Album</p>
-
-            <div class="music-lightbox-progress">
-                <span class="music-lightbox-time" id="musicLightboxCurrentTime">0:00</span>
-                <input class="music-lightbox-seek" id="musicLightboxSeek" type="range"
-                       min="0" max="0" step="1" value="0" aria-label="Seek in track" aria-valuetext="0:00" disabled>
-                <span class="music-lightbox-time" id="musicLightboxDuration">0:00</span>
-            </div>
-
-            <div class="music-lightbox-controls">
-                <button class="music-lightbox-control-btn" id="musicLightboxPrev" aria-label="Previous track">⏮</button>
-                <button class="music-lightbox-control-btn play-btn" id="musicLightboxPlayBtn2" aria-label="Play or pause">
-                    <span id="musicPlayIcon2">▶</span>
-                </button>
-                <button class="music-lightbox-control-btn" id="musicLightboxNext" aria-label="Next track">⏭</button>
-            </div>
-
-            <div class="music-lightbox-share-row">
-                {{ with site.Params.nostrFrontend }}
-                    {{ partial "share-button.html" (dict "frontend" .) }}
-                {{ end }}
-            </div>
-
-            <div class="music-lightbox-lyrics" id="musicLightboxLyrics" style="display: none; white-space: pre-wrap;"></div>
-        </div>
-    </div>
-    <div id="shareFeedbackPopout" class="share-feedback" role="status"></div>
+  <button type="button" class="music-lightbox-close" id="musicLightboxClose" autofocus aria-label="Close music player">✕</button>
+  {{ partial "playlist-player.html" . }}
 </dialog>
