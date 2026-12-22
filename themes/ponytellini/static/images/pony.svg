@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 440 400">
+  <title>Ravi, a rainbow-maned pony wearing tortellini headphones</title>
+  <defs>
+    <linearGradient id="mane" x2="0" y2="1">
+      <stop stop-color="#ff71bd"/><stop offset=".32" stop-color="#ff98cf"/>
+      <stop offset=".33" stop-color="#ffce72"/><stop offset=".51" stop-color="#ffec96"/>
+      <stop offset=".52" stop-color="#64eddc"/><stop offset=".7" stop-color="#5bdeed"/>
+      <stop offset=".71" stop-color="#a58dff"/><stop offset="1" stop-color="#ed98ff"/>
+    </linearGradient>
+    <path id="star" d="M0-23Q3-3 17 0Q3 3 0 23Q-3 3-17 0Q-3-3 0-23Z" fill="#ffed86"/>
+    <g id="eye">
+      <ellipse rx="27" ry="38" fill="white"/>
+      <ellipse cx="-5" cy="3" rx="20" ry="31" fill="#45decf"/>
+      <ellipse cx="-7" cy="-2" rx="15" ry="24" fill="#402454"/>
+      <g fill="white" stroke="none"><circle cx="-13" cy="-14" r="10"/><circle cx="4" cy="8" r="5"/></g>
+      <path d="M-25-14Q-5-58 24-20Q31-18 36-26M18-29Q23-27 28-38" fill="none" stroke-width="7"/>
+    </g>
+  </defs>
+  <g stroke="#49265e" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="#fff5ed">
+    <use xlink:href="#star" x="48" y="146"/><use xlink:href="#star" x="380" y="74"/>
+    <path fill="url(#mane)" d="M220 126Q344 54 348 197C352 265 422 245 413 203C458 257 386 306 346 270C389 318 348 377 301 343Q260 325 258 257Z"/>
+    <path d="M163 129Q116 108 144 32Q191 51 201 107"/>
+    <path d="M152 65L169 99" stroke="#ff9fbf" stroke-width="15"/>
+    <path d="M200 225Q215 271 170 309C130 333 186 374 248 361Q347 347 303 274L269 181Z"/>
+    <path fill="#fac3df" stroke="none" d="M204 240L269 232Q260 280 195 284Z"/>
+    <path d="M121 205C102 107 173 66 242 86C339 112 309 236 231 255Q166 277 105 250C73 236 79 205 121 205Z"/>
+    <use xlink:href="#eye" transform="translate(144 175) scale(.71 .84)"/>
+    <use xlink:href="#eye" transform="translate(222 180) rotate(7)"/>
+    <ellipse cx="243" cy="223" rx="19" ry="9" stroke="none" fill="#ff9ab9"/>
+    <path d="M107 222l3-2M132 221l3-2M144 241q16 8 27-6" fill="none" stroke-width="5"/>
+    <path fill="url(#mane)" d="M285 153Q240 154 217 104Q190 157 133 136Q80 135 84 81Q106 115 148 72Q213 12 280 73Q326 99 285 153Z"/>
+    <path d="M234 89Q231 47 286 21Q309 93 269 119"/>
+    <path d="M253 82Q254 65 277 48Q283 80 265 93" fill="#ff9cbd" stroke="none"/>
+    <path d="M181 56Q314-9 322 166" stroke-width="21" fill="none"/>
+    <path d="M181 56Q314-9 322 166" stroke="#ff88d1" stroke-width="10" fill="none"/>
+    <circle cx="313" cy="180" r="50" fill="#a882fd"/>
+    <circle cx="313" cy="180" r="41" fill="#ffb5eb" stroke-width="3"/>
+    <g transform="translate(313 179) rotate(-17) scale(.74)">
+      <path fill="#ffd260" d="M-45-7Q-33-9-28-22Q-24-36-14-31Q-3-43 9-33Q28-33 30-19L45-8Q49 33 0 38Q-44 36-45-7Z"/>
+      <path fill="#ed8b36" d="M-29 1Q0-34 29 1Q0 41-29 1Z"/>
+      <path fill="#fff08c" d="M-26 0Q-22-37 0-24Q24-24 26 0Q0-10-26 0Z"/>
+      <path fill="#ffd76e" d="M-41-8Q-12 25 33-4Q29 19 0 26Q-29 23-41-8Z"/>
+    </g>
+    <path d="M332 226Q395 326 296 324" fill="none"/>
+    <path fill="#b9a4ff" d="M52 328H340L366 363Q371 380 354 380H43Q28 380 32 362Z"/>
+    <ellipse cx="147" cy="336" rx="96" ry="21" fill="#553379"/>
+    <ellipse cx="147" cy="336" rx="33" ry="10" fill="#fb94cd" stroke="none"/>
+    <path d="M188 287Q183 276 148 300C110 335 184 346 207 314M262 285Q252 333 288 337Q331 339 310 294"/>
+    <path d="M255 352h12m13 0h12m13 0h12" stroke="#fff9a6" stroke-width="10"/>
+    <use xlink:href="#star" x="73" y="287"/><use xlink:href="#star" x="389" y="153"/>
+  </g>
+</svg>
