@@ -1,4 +1,4 @@
-{{ with .Description }}<p class="blog-description">{{ . }}</p>{{ end }}
+{{ with .Description }}<div class="blog-description">{{ site.Home.RenderString (dict "display" "block") . }}</div>{{ end }}
 {{ with .Params.article_topics }}
   <div class="blog-tags">
     {{ range . }}

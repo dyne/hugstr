@@ -31,14 +31,7 @@
               {{ if or (mod (strings.Count "`" $before) 2) (mod (strings.Count "~~~" $before) 2) }}{{ continue }}{{ end }}
               {{ $text = replace $text (index . 0) (index . 1) 1 }}
               {{ with index . 2 }}
-                {{ $src := partial "blossom.html" . }}
-                {{ if findRE `(?i)\.(mp3|ogg|wav|flac|m4a)\b` . }}
-                  <audio controls preload="none" src="{{ $src }}" data-original-src="{{ . }}"></audio>
-                {{ else if findRE `(?i)\.(mp4|webm|mov)\b` . }}
-                  <video controls playsinline preload="none" src="{{ $src }}" data-original-src="{{ . }}"></video>
-                {{ else }}
-                  <a href="{{ . }}"><img loading="lazy" src="{{ $src }}" data-original-src="{{ . }}" alt="View attached image"></a>
-                {{ end }}
+                {{ partial "markdown-media.html" . }}
               {{ end }}
               {{ break }}
             {{ end }}

@@ -497,12 +497,14 @@ keeps the playlists separate.
 
 The fetcher requests the latest 20 notes separately so the limit doesn’t affect the catalogue. It filters replies after applying the limit. The **Meanwhile...** panel shows standalone notes and quotes, newest first, and disappears when none qualify.
 
-Hugo renders note Markdown at build time. Keep Goldmark’s `renderer.unsafe` disabled
+Hugo renders Markdown in notes, Weblog articles and article summaries at build time. Keep Goldmark’s `renderer.unsafe` disabled
 (the default) so raw HTML and unsafe link destinations stay inactive. Use
 `![description](https://…)` for inline images. External images can disclose
 reader requests to their hosts. The panel still promotes the first bare media
-URL to an attachment. Nostr mentions and hashtags in code and existing links
-are left alone.
+URL to an attachment. Article bodies embed bare image, audio and video URLs
+in place. Use a labeled link such as `[Listen](https://example.org/song.mp3)`
+to keep a link instead. Notes and articles preserve line breaks and link Nostr
+mentions and hashtags outside code and existing links.
 
 Playlists match tracks by kind, author and track identifier. The player preserves order and repeated songs and skips missing tracks. Older installations can keep using `data/playlists/playlists.json` until the first successful playlist refresh.
 

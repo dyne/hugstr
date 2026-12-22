@@ -502,7 +502,7 @@ function initWeblog() {
 }
 
 function articleReferenceURL(token, frontend) {
-  if (/^nostr:(?:npub1|nevent1)[a-z0-9]+$/i.test(token)) {
+  if (/^nostr:(?:npub1|nprofile1|nevent1)[a-z0-9]+$/i.test(token)) {
     return frontend + '/' + token.slice(6);
   }
   if (token.startsWith('#')) return frontend + '/search?t=notes&q=' + encodeURIComponent(token);
@@ -536,19 +536,27 @@ function linkMarkdownCaptions(body, frontend, options) {
   }
 }
 
+function initMarkdownMedia(media) {
+  const mirrors = new Set([media.dataset.originalSrc, ...(window.blossomAlternates?.(media.src) || [])]);
+  mirrors.delete(media.src);
+  const urls = mirrors.values();
+  media.addEventListener('error', () => {
+    const next = urls.next();
+    if (!next.done) media.src = next.value;
+  });
+}
+
 function linkArticleReferences(section) {
   const frontend = httpMediaURL(section.dataset.articleFrontend).replace(/\/+$/, '');
-  if (!frontend) return;
   for (const body of section.querySelectorAll('.blog-full-content, .blog-description')) {
-    for (const link of body.querySelectorAll('a[href^="nostr:" i]')) {
-      const url = articleReferenceURL(link.getAttribute('href'), frontend);
-      if (url) link.href = url;
+    body.querySelectorAll('audio, video').forEach(initMarkdownMedia);
+    if (frontend) {
+      for (const link of body.querySelectorAll('a[href^="nostr:" i]')) {
+        const url = articleReferenceURL(link.getAttribute('href'), frontend);
+        if (url) link.href = url;
+      }
     }
-
-    for (const node of markdownTextNodes(body)) {
-      const parts = nostrReferenceParts(node.data, frontend);
-      if (parts.length) node.replaceWith(...parts);
-    }
+    linkMarkdownCaptions(body, frontend);
   }
 }
 
@@ -1707,15 +1715,7 @@ function initMeanwhile(panel) {
       link.append(date, ' ↗');
     }
     const media = note.querySelector('audio, video');
-    if (media) {
-      const mirrors = new Set([media.dataset.originalSrc, ...(window.blossomAlternates?.(media.src) || [])]);
-      mirrors.delete(media.src);
-      const urls = mirrors.values();
-      media.addEventListener('error', () => {
-        const next = urls.next();
-        if (!next.done) media.src = next.value;
-      });
-    }
+    if (media) initMarkdownMedia(media);
   }
 
   if (notes.length < 2) return;

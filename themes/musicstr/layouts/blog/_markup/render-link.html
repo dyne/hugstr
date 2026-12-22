@@ -1,0 +1,11 @@
+{{- /* SPDX-License-Identifier: GPL-3.0-or-later */ -}}
+{{- /* Goldmark has already separated links from code and image syntax. */ -}}
+{{- $url := .Destination -}}
+{{- if and (not .Title) (eq .PlainText $url) (findRE `(?i)^https?://[^?#]+\.(jpe?g|png|gif|webp|avif|mp3|ogg|wav|flac|m4a|mp4|webm|mov)([?#].*)?$` $url) -}}
+  {{- partial "markdown-media.html" $url -}}
+{{- else -}}
+  {{- if findRE `(?i)^nostr:(npub1|nprofile1|nevent1)[a-z0-9]+$` $url -}}
+    {{- $url = $url | safeURL -}}
+  {{- end -}}
+  <a href="{{ $url }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
+{{- end -}}
