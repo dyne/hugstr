@@ -1,0 +1,7 @@
+{{- /* Match root-level Blossom filenames in URLs, Markdown and serialized events.
+      Leave the filename, extension, query and fragment intact. */ -}}
+{{- $text := . -}}
+{{- with hugo.Data.blossom -}}
+  {{- $text = replaceRE `(?i)https?://[a-z0-9.-]+(:[0-9]+)?/([a-f0-9]{64})\b` (printf "%s/${2}" (index . 0)) $text -}}
+{{- end -}}
+{{- return $text -}}

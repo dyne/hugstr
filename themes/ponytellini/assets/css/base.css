@@ -1,0 +1,195 @@
+/*! SPDX-License-Identifier: GPL-3.0-or-later */
+@font-face {
+  font-family: Fredoka;
+  src: url('../fonts/Fredoka.ttf') format('truetype');
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: WDXL;
+  src: url('../fonts/wdxl-lubrifont-jp-n-custom-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --ink: #47275e;
+  --berry: #aa2060;
+  --sugar: #fffaf0;
+  --pink: #ff99cd;
+  --butter: #ffdf71;
+  --mint: #a5f3df;
+  --lilac: #ddceff;
+  --bg-primary: #fff8f5;
+  --bg-secondary: #f7eaff;
+  --text-primary: var(--ink);
+  --text-secondary: #604276;
+  --accent-yellow: var(--berry);
+  --accent-grey: #725080;
+  --accent-black: var(--ink);
+  --border-color: #b79ac9;
+  --article-hero-size: clamp(1.25rem, min(6vw, 4dvh), 2rem);
+  --shadow-color: #eeadfa42;
+  --surface-shadow: 0 .35rem 0 #dcc4ed;
+  --card-bg: white;
+  --tag-bg: #f5e5ff;
+  --font-body: Fredoka, WDXL, sans-serif;
+  --font-display: var(--font-body);
+  --font-mono: monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box }
+body {
+  font: 1.075rem/1.55 var(--font-body);
+  color: var(--ink);
+  background: radial-gradient(#eddae8 1.3px, transparent 1.5px) center / 22px 22px, var(--bg-primary);
+  overflow-wrap: anywhere;
+}
+a { color: var(--accent-yellow); text-underline-offset: .2em }
+:focus-visible { outline: 3px solid #00679a; outline-offset: 3px; box-shadow: 0 0 0 3px white }
+button, input, select, textarea, code, pre { font: inherit }
+h1, h2, h3, h4 { line-height: 1.1; font-weight: 650 }
+.site-nav, .nav-brand, .nav-links, .nav-links a, .shortcuts, .footer-social, .profile-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  padding: .75rem max(4%, (100% - 74rem) / 2);
+  background: var(--sugar);
+  justify-content: space-between;
+  border-bottom: 3px solid var(--ink);
+}
+.site-nav a, .shortcuts a { color: var(--ink); text-decoration: none; font-weight: 600 }
+.nav-brand { flex-wrap: nowrap; font-size: 1.25rem }
+.nav-avatar { border-radius: 50%; border: 2px solid; object-fit: cover }
+.nav-links a { min-height: 44px; padding: .4rem .8rem; border-radius: 2rem }
+.nav-links a:is(:hover, [aria-current]) { background: var(--butter) }
+.main-header {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.1fr 1fr;
+  padding: 2rem max(5%, (100% - 72rem) / 2) 3rem;
+  background: linear-gradient(160deg, #a5efff, #dfc5ff 52%, #ffbce3);
+  border-bottom: 3px solid;
+  overflow: hidden;
+}
+.main-header::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 5rem;
+  background: radial-gradient(ellipse at 50% 108%, #fffaf0 65%, transparent 66%) 0 0 / 11rem 100%,
+              radial-gradient(ellipse at 50% 110%, white 65%, transparent 66%) 5rem 1rem / 14rem 100%;
+  z-index: -1;
+}
+.bill { position: relative; z-index: 1; padding-block: 1.5rem }
+.bill::before, .bill::after {
+  content: "";
+  position: absolute;
+  width: clamp(3rem, 6vw, 5rem);
+  aspect-ratio: 1;
+  background: url('../images/tortellino.svg') center / contain no-repeat;
+  transform: rotate(-24deg);
+  top: -2rem;
+  right: 12%;
+}
+.bill::after { top: auto; bottom: -1rem; right: 3%; transform: rotate(28deg) scale(.8); z-index: -1 }
+.bill h1 {
+  font-size: clamp(3rem, 6.35vw, 5.4rem);
+  color: #fff9ec;
+  -webkit-text-stroke: .095em var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 .075em var(--ink), 0 .14em #f557aa;
+  text-wrap: balance;
+  transform: rotate(-3deg);
+  margin-bottom: 2.4rem;
+}
+.shortcuts { gap: .8rem }
+.shortcuts a, .hero-toggle {
+  border-radius: 3rem;
+  border: 2px solid var(--ink);
+  box-shadow: 0 4px var(--ink);
+  background: var(--sugar);
+  padding: .65rem 1.2rem;
+  color: var(--ink);
+}
+.shortcuts a:first-child { background: var(--butter) }
+.shortcuts a:hover, .hero-toggle:hover { background: var(--mint) }
+.booth { position: relative; aspect-ratio: 1.13 }
+.hero-slides {
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 79%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  border: clamp(12px, 2vw, 26px) solid var(--ink);
+  background: repeating-radial-gradient(#693f7a 0 3px, var(--ink) 4px 7px);
+  box-shadow: 0 0 0 5px white, 0 8px 0 4px #af76bb;
+}
+.hero-slides img { position: absolute; width: 100%; height: 100%; object-fit: cover }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-slides img + img { animation: reveal .6s ease-out }
+}
+@keyframes reveal { from { opacity: 0 } }
+.dj {
+  position: absolute;
+  bottom: 0;
+  left: -3%;
+  width: 75%;
+  aspect-ratio: 1.1;
+  background: url(../images/pony.svg) center / contain no-repeat;
+  filter: drop-shadow(0 5px white) drop-shadow(0 -3px white);
+}
+.hero-toggle {
+  position: absolute;
+  right: 0;
+  bottom: 3%;
+  min-height: 44px;
+  font-size: .95rem;
+  cursor: pointer;
+}
+.profile-row, .section {
+  position: relative;
+  max-width: 76rem;
+  margin: auto;
+  padding: clamp(2rem, 5vw, 4rem) 4%;
+}
+.profile-about {
+  max-width: 40rem;
+  margin: auto;
+  font-size: 1.23rem;
+  text-align: center;
+  padding: 1.6rem;
+  background: var(--sugar);
+  border: 2px solid;
+  border-radius: 2rem;
+  box-shadow: 6px 6px var(--pink);
+}
+.profile-about h2 { margin-bottom: .65rem; font-size: 2rem }
+.profile-about p + p { margin-top: .6em }
+.profile-links, .footer-social { justify-content: center; gap: .5em 1em; margin: .8rem 0; list-style: none }
+.site-footer {
+  text-align: center;
+  padding: 2.5rem 5%;
+  background: repeating-linear-gradient(45deg, #fff4 0 16px, transparent 16px 32px), var(--lilac);
+  border-top: 3px solid;
+}
+.footer-social a { color: var(--ink); font-weight: 600 }
+@media (max-width: 54rem) {
+  .site-nav, .nav-links, .shortcuts { justify-content: center }
+  .site-nav { padding: .4rem 1%; gap: .1rem 1rem }
+  .nav-links { gap: 0; font-size: 1rem }
+  .nav-links a { padding-inline: .4rem }
+  .main-header { grid-template-columns: 100%; padding: 2rem 4% }
+  .bill { text-align: center }
+  .bill::before { right: 0 }
+  .bill::after { left: 0; bottom: auto; top: -2rem }
+  .booth { width: min(100%, 24rem); margin: auto }
+  .shortcuts a { font-size: 1rem; padding: .6rem .8rem }
+  .hero-toggle { bottom: -4%; padding: .4rem .75rem }
+}

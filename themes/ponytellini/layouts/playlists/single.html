@@ -1,0 +1,12 @@
+{{ define "main" }}
+  {{ partial "playlist-player.html" . }}
+  {{ $tracks := .Params.playlist_tracks | default slice }}
+  <section class="section playlist-detail" id="trackDetails">
+    <h2>Tracks</h2>
+    <div class="music-grid" id="playlistTrackGrid" data-nostr-frontend="{{ site.Params.nostrFrontend | default "" }}" data-playlist-tracks="{{ $tracks | jsonify | partial "blossom.html" }}"></div>
+    <div class="playlist-back">
+      <a href="#playlistStage" class="back-link">↑ Player</a>
+      {{ with site.GetPage "playlists" }}<a href="{{ .RelPermalink }}" class="back-link">← Back to All Releases</a>{{ end }}
+    </div>
+  </section>
+{{ end }}

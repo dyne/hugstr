@@ -1,0 +1,90 @@
+/*! SPDX-License-Identifier: GPL-3.0-or-later */
+.section > :is(h1, h2) {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  margin-bottom: 1.4rem;
+  text-shadow: 0 .065em white, 0 .12em var(--pink);
+}
+.section > :is(h1, h2)::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 1.3em;
+  aspect-ratio: 1;
+  background: url('../images/tortellino.svg') center / contain no-repeat;
+  transform: rotate(-15deg);
+  margin-right: .25em;
+}
+.section-count {
+  background: var(--butter);
+  color: var(--ink);
+  text-shadow: none;
+  border: 2px solid;
+}
+.section + .section { border-top: 3px dashed var(--border-color) }
+.section :is(.refresh-button, .lyrics-toggle, .read-more-link, .back-link) {
+  border-radius: 2rem;
+  font-size: 1rem;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.section :is(.music-grid, .playlists-grid, .blog-grid) { gap: 1.75rem }
+.section :is(.music-card, .playlist-card, .blog-card, .video-item, .photo-item), .note-file {
+  border: 2px solid var(--ink);
+  border-radius: 1.6rem;
+  box-shadow: 4px 5px var(--ink);
+}
+.section :is(.music-card, .playlist-card, .blog-card):hover { box-shadow: 4px 5px var(--berry) }
+.music-card { padding: 1rem }
+.music-image-wrapper { border-radius: 1rem; margin-bottom: .85rem }
+.music-card .music-image { aspect-ratio: 1; height: auto; margin: 0; filter: none }
+.music-play-btn { filter: drop-shadow(0 3px 4px #32134499) }
+.music-card h4, .playlist-info :is(h2,h3), .article-heading h3 { font-size: 1.75rem }
+.music-card:nth-child(3n+1) { background: #fff6cf }
+.music-card:nth-child(3n+2) { background: #defbf5 }
+.music-card:nth-child(3n) { background: #ffe5f3 }
+.note-heading h2 {
+  background: var(--mint);
+  border: 2px solid;
+  border-bottom: none;
+  border-radius: 1.5rem 1.5rem 0 0;
+  top: 2px;
+}
+.note-file { border-top-left-radius: 0; background: white }
+.blog-full-content { background: white }
+.playlist-stage, .playlist-deck, .custom-lightbox, .music-lightbox,
+.video-item, .blog-article .article-header, .playlist-hover-overlay {
+  --bg-primary: #35164e;
+  --bg-secondary: #593175;
+  --text-primary: #fffaf0;
+  --text-secondary: #f6e5ff;
+  --accent-yellow: var(--butter);
+  --accent-grey: var(--lilac);
+  --accent-black: white;
+  --card-bg: #462259;
+  --tag-bg: #673676;
+  color: var(--text-primary);
+}
+.playlist-stage { background: radial-gradient(ellipse at top, #823da5, #35164e 80%) }
+.playlist-deck { border-top: 4px solid var(--pink) }
+.blog-article .article-header { min-height: 65svh }
+.blog-article .article-header::before { background: linear-gradient(105deg, #391950ed, #59227880) }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important }
+}
+.music-card span.music-image {
+  background: url(../images/tortellino.svg) center / 60% no-repeat, var(--lilac);
+}
+.music-card .music-play-btn {
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  width: 4.5rem;
+  aspect-ratio: 1;
+  background: #47275ecd;
+  border: 3px solid white;
+  border-radius: 50%;
+  color: white;
+}
+.playlist-detail .music-card[aria-current="true"] .music-play-btn { color: var(--butter) }
+.playlist-card .playlist-image { height: auto; aspect-ratio: 1 }
+.track-actions .video-share { --accent-yellow: var(--butter); color: white }
