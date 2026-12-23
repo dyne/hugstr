@@ -1,0 +1,34 @@
+{{- $allMusic := slice -}}
+{{- range $path, $entries := hugo.Data.music -}}
+    {{- range $entries -}}
+        {{- /* Only send playback and card metadata. Publish long text separately. */ -}}
+        {{- $tags := slice -}}
+        {{- range .tags -}}
+            {{- if and (ge (len .) 2) (in (slice "title" "artist" "album" "url" "image" "duration" "released" "t") (index . 0)) -}}
+                {{- $tags = $tags | append (dict "pair" (first 2 .)) -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $tags = apply $tags "index" "." "pair" -}}
+        {{- $track := dict "id" .id "kind" .kind "created_at" .created_at "tags" $tags -}}
+        {{- with .content -}}
+            {{- $info := resources.FromString (printf "track-info/%s.txt" (crypto.SHA256 .)) . -}}
+            {{- $track = merge $track (dict "infoUrl" $info.RelPermalink) -}}
+        {{- end -}}
+        {{- $allMusic = $allMusic | append $track -}}
+    {{- end -}}
+{{- end -}}
+<!-- MUSIC SECTION -->
+<section id="music" class="section">
+    <h2>Music Traxxx <span class="section-count" id="musicCount">{{ len $allMusic }}</span></h2>
+    {{ $controls := dict "id" "music" "grid" "musicGrid" "label" "Music" }}
+    {{ partial "catalogue-order.html" $controls }}
+    <div class="music-grid" id="musicGrid">
+        {{ $musicData := jsonify $allMusic | partial "blossom.html" }}
+        <script>
+            {{ "// @license magnet:?xt=urn:btih:1f739d935676111cfff4b4693e3816e664797050&dn=gpl-3.0.txt GPL-3.0\n// SPDX-License-Identifier: GPL-3.0-or-later\n" | safeJS }}
+            window.allMusicData = {{ $musicData | safeJS }};
+            {{ "// @license-end\n" | safeJS }}
+        </script>
+    </div>
+    {{ partial "catalogue-more.html" $controls }}
+</section>

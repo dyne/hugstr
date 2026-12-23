@@ -1,0 +1,47 @@
+{{- $feed := .feed -}}
+{{- $publisher := $feed.publisher.pubkey -}}
+{{- $zaps := .track.zap -}}
+{{- if not $zaps -}}
+  {{- $zaps = slice (dict "pubkey" $publisher) -}}
+{{- end -}}
+{{- $rows := slice -}}
+{{- $total := 0 -}}
+{{- $valid := true -}}
+{{- range $zaps -}}
+  {{- $person := index ($feed.payees | default dict) .pubkey -}}
+  {{- if eq .pubkey $publisher }}{{ $person = $feed.profile }}{{ end -}}
+  {{- $weight := 1 -}}
+  {{- if ge (len (.tag | default slice)) 4 -}}
+    {{- $raw := index .tag 3 -}}
+    {{- if findRE "^[1-9][0-9]{0,9}$" $raw -}}
+      {{- $weight = int $raw -}}
+    {{- else -}}
+      {{- $valid = false -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not $person.lud16 -}}
+    {{- $valid = false -}}
+  {{- else -}}
+    {{- $name := or $person.display_name $person.name .pubkey -}}
+    {{- $rows = $rows | append (dict "name" $name "address" $person.lud16 "split" $weight) -}}
+    {{- $total = add $total $weight -}}
+  {{- end -}}
+{{- end -}}
+{{- $result := slice -}}
+{{- if not $valid -}}
+  {{- warnf "Omitting incomplete podcast payments for %s. Check zap weights and kind 0 lud16 addresses with scripts/podcast.sh" (or .track.address $publisher) -}}
+{{- else -}}
+  {{- $support := $feed.settings.supportthedev | default true -}}
+  {{- /* Use relative integer weights to preserve fractional percentages exactly. */ -}}
+  {{- if eq (len $rows) 1 }}{{ $total = 1 }}{{ end -}}
+  {{- range $rows -}}
+    {{- $split := .split -}}
+    {{- if eq (len $rows) 1 }}{{ $split = cond $support 97 100 }}
+    {{- else if $support }}{{ $split = mul $split 97 }}{{ end -}}
+    {{- $result = $result | append (merge . (dict "split" $split)) -}}
+  {{- end -}}
+  {{- if $support -}}
+    {{- $result = $result | append (dict "name" "Basspistol" "address" "hq@basspistol.com" "split" (mul $total 3)) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $result -}}

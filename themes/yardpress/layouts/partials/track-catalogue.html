@@ -1,0 +1,30 @@
+{{/* Index tracks by their complete Nostr address, including author and d tag. */}}
+{{- $catalogue := newScratch -}}
+{{- range hugo.Data.music -}}
+  {{- range sort . "created_at" "asc" -}}
+    {{- if eq .kind 36787 -}}
+      {{- $track := newScratch -}}
+      {{- $track.Set "fields" (dict "id" .id "pubkey" .pubkey "created_at" .created_at "content" .content "tags" slice "zap" slice) -}}
+      {{- range .tags -}}
+        {{- if and (gt (len .) 0) (eq (index . 0) "content-warning") -}}
+          {{- $track.SetInMap "fields" "explicit" true -}}
+        {{- else if ge (len .) 2 -}}
+          {{- $key := index . 0 -}}
+          {{- if eq $key "t" -}}
+            {{- $track.SetInMap "fields" "tags" (($track.Get "fields").tags | append (index . 1)) -}}
+          {{- else if eq $key "zap" -}}
+            {{- $track.SetInMap "fields" "zap" (($track.Get "fields").zap | append (dict "pubkey" (index . 1) "tag" .)) -}}
+          {{- else if in (slice "summary" "subtitle" "language" "license" "size" "mime" "d" "title" "artist" "album" "url" "image" "duration" "released") $key -}}
+            {{- $track.SetInMap "fields" $key (index . 1) -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $fields := $track.Get "fields" -}}
+      {{- if isset $fields "d" -}}
+        {{- $address := printf "36787:%s:%s" .pubkey $fields.d -}}
+        {{- $catalogue.Set $address (merge $fields (dict "address" $address)) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $catalogue -}}

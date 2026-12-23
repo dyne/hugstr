@@ -1,0 +1,45 @@
+<aside class="meanwhile" aria-label="Recent Nostr notes" data-frontend="{{ site.Params.nostrFrontend }}">
+  <div class="note-heading">
+    <h2><span>Meanwhile...</span></h2>
+    {{ if gt (len .notes) 1 }}
+      <div hidden>
+        <button type="button" data-step="-1" aria-label="Previous note">←</button>
+        <button type="button" data-rotation></button>
+        <button type="button" data-step="1" aria-label="Next note">→</button>
+      </div>
+    {{ end }}
+  </div>
+  <div class="note-file">
+    <div class="note-profile">
+      {{ with .profile.picture }}<img src="{{ . }}" alt="" width="48" height="48">{{ end }}
+      <div>
+        <strong>{{ .profile.displayName }}</strong>
+        {{ with .profile.lud16 }}<span><span aria-hidden="true">⚡</span> {{ . }}</span>{{ end }}
+      </div>
+      <small hidden data-position></small>
+    </div>
+    <div class="note-pages" aria-live="polite" aria-atomic="true">
+      {{ range $i, $note := .notes }}
+        {{ $date := time.AsTime (int .created_at) }}
+        {{ $text := .content }}
+        <article data-id="{{ .id }}" {{ if $i }}hidden{{ end }}>
+          <div class="note-content">
+            {{/* Only promote bare media. Leave Markdown links, images and code to Goldmark. */}}
+            {{ $media := `(?i)(^|[[:space:]])(https?://[^\s<>"']+?\.(?:jpe?g|png|gif|webp|avif|mp3|ogg|wav|flac|m4a|mp4|webm|mov)\b(?:[?#][^\s<>"']*)?)` }}
+            {{ range findRESubmatch $media $text }}
+              {{ $before := index (split $text (index . 0)) 0 }}
+              {{ if or (mod (strings.Count "`" $before) 2) (mod (strings.Count "~~~" $before) 2) }}{{ continue }}{{ end }}
+              {{ $text = replace $text (index . 0) (index . 1) 1 }}
+              {{ with index . 2 }}
+                {{ partial "markdown-media.html" . }}
+              {{ end }}
+              {{ break }}
+            {{ end }}
+            <div class="note-text">{{ site.Home.RenderString (dict "display" "block") $text }}</div>
+          </div>
+          <footer><time datetime="{{ $date.Format "2006-01-02" }}">{{ $date.Format "Jan 2, 2006" }}</time></footer>
+        </article>
+      {{ end }}
+    </div>
+  </div>
+</aside>

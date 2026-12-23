@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 500">
+ <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+ <defs>
+  <pattern id="mesh" width="5" height="5" patternUnits="userSpaceOnUse">
+   <circle cx="2" cy="2" r="1.2" fill="#191710"/>
+  </pattern>
+  <g id="cone" stroke="#191710" stroke-width="6">
+   <circle r="82" fill="#fabc31"/>
+   <circle r="72" fill="#191710" stroke="#f9da87" stroke-width="2"/>
+   <circle r="62" fill="#48623d"/>
+   <circle r="57" fill="url(#mesh)"/>
+   <path d="M-51 8A52 52 0 0 1 32-41Q-29-58-51 8" fill="#ffe59e" stroke="none"/>
+   <circle r="27" fill="#191710" stroke="#e45928" stroke-width="3"/>
+   <path d="M-17 1Q-9-24 10-13" fill="#ffce55" stroke="none"/>
+  </g>
+  <g id="box" stroke="#191710" stroke-linejoin="round" stroke-width="7">
+   <path d="M6 3H190L235 19V188L190 196H6Z" fill="#97331a"/>
+   <path d="M6 3H190V196H6Z" fill="#e56228"/>
+   <path d="M16 14H180V185H16Z" fill="#191710" stroke="#ffc343" stroke-width="3"/>
+   <path d="M202 76L225 79V122L202 124Z"/>
+   <path d="M199 21V65M199 135V182" stroke="#e56228" stroke-width="4"/>
+   <use href="#cone" x="98" y="99"/>
+  </g>
+ </defs>
+ <use href="#box" y="300"/>
+ <use href="#box" y="101"/>
+ <g stroke="#191710" stroke-width="6">
+  <path d="M19 48H181L221 62V106L181 101H19Z" fill="#356041"/>
+  <path d="M19 48H181V101H19Z" fill="#ffbf31"/>
+  <path d="M31 57L78 69H123L169 57V92L123 80H78L31 92Z"/>
+  <path d="M52 47V7H149V47" fill="#d74820"/>
+  <circle cx="77" cy="27" r="13"/><circle cx="123" cy="27" r="13"/>
+ </g>
+</svg>

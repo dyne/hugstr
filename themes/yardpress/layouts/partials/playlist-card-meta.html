@@ -1,0 +1,37 @@
+{{- $seconds := 0 -}}
+{{- $complete := gt (len .) 0 -}}
+{{- $counts := newScratch -}}
+{{- $genres := slice -}}
+{{- range . -}}
+  {{- $duration := printf "%v" (.duration | default 0) -}}
+  {{- if and (findRE `^[0-9]+(\.[0-9]+)?$` $duration) (gt (float $duration) 0) -}}
+    {{- $seconds = add $seconds (float $duration) -}}
+  {{- else -}}
+    {{- $complete = false -}}
+  {{- end -}}
+  {{- range uniq .tags -}}
+    {{- $genre := lower (strings.TrimSpace .) -}}
+    {{- if and $genre (ne $genre "music") -}}
+      {{- if not ($counts.Get $genre) -}}
+        {{- $genres = $genres | append $genre -}}
+      {{- end -}}
+      {{- $counts.Add $genre 1 -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<div class="playlist-meta">
+  <span>{{ printf "%02d" (len .) }} {{ cond (eq (len .) 1) "track" "tracks" }}</span>
+  {{ if $complete }}
+    {{ $total := int $seconds }}
+    <strong>Runtime // {{ printf "%02d:%02d:%02d" (div $total 3600) (mod (div $total 60) 60) (mod $total 60) }}</strong>
+  {{ end }}
+</div>
+{{- $ranked := slice -}}
+{{- range $genres -}}
+  {{- $ranked = $ranked | append (dict "name" . "count" ($counts.Get .)) -}}
+{{- end -}}
+{{ with $ranked }}
+<div class="music-tags">
+  {{ range first 3 (sort . "count" "desc") }}<span class="tag">{{ .name }}</span>{{ end }}
+</div>
+{{ end }}

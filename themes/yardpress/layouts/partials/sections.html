@@ -1,0 +1,18 @@
+{{/* SPDX-License-Identifier: GPL-3.0-or-later */}}
+{{- $sections := slice -}}
+{{- range slice "music" "playlists" "pictures" "videos" "blog" -}}
+  {{- $name := . -}}
+  {{- if in (slice "blog" "playlists") $name -}}
+    {{- with site.GetPage $name -}}
+      {{- if .RegularPages }}{{ $sections = $sections | append $name }}{{ end -}}
+    {{- end -}}
+  {{- else -}}
+    {{- range index hugo.Data $name -}}
+      {{- if . -}}
+        {{- $sections = $sections | append $name -}}
+        {{- break -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $sections -}}

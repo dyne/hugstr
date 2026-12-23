@@ -28,16 +28,19 @@ repository and independently built theme.
 | Font file | Themes | Copyright / upstream | Notice |
 | --- | --- | --- | --- |
 | `Jacquard12-Regular.ttf` | musicstr | 2023 [Soft Type Project Authors](https://github.com/scfried/soft-type-jacquard) | `LICENSE.txt` |
-| `wdxl-lubrifont-jp-n-custom-400-normal.woff2` | all five | 2025 [WDXL Lubrifont Project Authors](https://github.com/NightFurySL2001/WD-XL-font); 2018–2020 [ZCOOL QingKe HuangYou Project Authors](https://github.com/googlefonts/zcool-qingke-huangyou) | `LICENSE.txt` |
+| `wdxl-lubrifont-jp-n-custom-400-normal.woff2` | all six | 2025 [WDXL Lubrifont Project Authors](https://github.com/NightFurySL2001/WD-XL-font); 2018–2020 [ZCOOL QingKe HuangYou Project Authors](https://github.com/googlefonts/zcool-qingke-huangyou) | `LICENSE.txt` |
 | `Forum.ttf` | aeonflux, radiant | 2011 Denis Masharov ([Forum](https://github.com/google/fonts/tree/main/ofl/forum)) | `Forum-OFL.txt` |
 | `Manrope.ttf` | aeonflux, pattern, radiant | 2018 and 2019 [Manrope Project Authors](https://github.com/googlefonts/manrope) | `Manrope-OFL.txt` |
 | `Oswald.ttf` | pattern | 2016 [Oswald Project Authors](https://github.com/googlefonts/OswaldFont) | `Oswald-OFL.txt` |
-| `Fredoka.ttf` | ponytellini | 2016 [Fredoka Project Authors](https://github.com/hafontia/Fredoka-One) | `Fredoka-OFL.txt` |
+| `Fredoka.ttf` | ponytellini, yardpress | 2016 [Fredoka Project Authors](https://github.com/hafontia/Fredoka-One) | `Fredoka-OFL.txt` |
 
 Keep the accompanying notices when redistributing the font files.
 Forum declares a Reserved Font Name: do not modify that font and continue
 using its reserved name without the copyright holder's permission.
 The WDXL file is a custom Japanese webfont subset and remains OFL-1.1.
+
+The speaker illustration in `themes/yardpress/static/images/stack.svg`
+is distributed under GPL-3.0-or-later with the theme code.
 
 ## Bundled artwork
 
@@ -45,7 +48,7 @@ Setto dedicates the following original artwork to the public domain
 under Creative Commons CC0 1.0 Universal (SPDX: CC0-1.0), to the extent
 that Setto holds copyright and related rights in it.
 
-Original artwork by Setto:
+Original artwork by Setto (also bundled at the same relative paths in `themes/yardpress/`):
 
 - `themes/musicstr/static/images/texture.png`
 - `themes/musicstr/static/images/videoposter.png`
