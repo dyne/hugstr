@@ -31,7 +31,7 @@ Open [localhost:1313](http://localhost:1313/). Press Ctrl+C to stop the preview.
 
 If you see warnings for content you’ve never published, such as videos or playlists, you can still preview the files that were saved. If nothing appears, check the public key, relay and files under `data/`.
 
-The exports last for the current shell session. Without overrides, Hugstr uses `hq@relay.dyne.org` and `wss://relay.dyne.org`. Existing setups can use `PUBKEY` for a hex public key or NIP-05 address. `NPUB` takes precedence.
+The exports last for the current shell session. Without overrides, Hugstr uses `npub1sq0hdfr87je2uyc33av0tq73c53jsaygsxtp074k9hqldemg84rsa4ap0j` and `wss://relay.dyne.org`. Existing setups can use `PUBKEY` for a hex public key or NIP-05 address. `NPUB` takes precedence.
 
 ### Homepage music player
 
