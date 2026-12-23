@@ -27,4 +27,9 @@ Bundled fonts carry SIL Open Font License 1.1 notices:
 - Manrope — `static/fonts/Manrope-OFL.txt`
 - WDXL Lubrifont — `static/fonts/LICENSE.txt`
 
+Original artwork created with the assistance of generative AI for Hugstr is
+dedicated to the public domain by Setto under CC0-1.0, to the extent of
+the rights held. See [artwork scope](static/licenses/ARTWORK.txt) and
+[CC0 legal text](static/licenses/CC0-1.0.txt).
+
 Profile data, articles, and media retain their respective authors' rights.

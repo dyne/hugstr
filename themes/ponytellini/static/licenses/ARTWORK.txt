@@ -1,0 +1,12 @@
+Hugstr / ponytellini original artwork
+SPDX-License-Identifier: CC0-1.0
+
+Original artwork created with the assistance of generative AI for Hugstr.
+Setto dedicates the following files to the public domain under Creative
+Commons CC0 1.0 Universal, to the extent of the rights held:
+
+  images/pony.svg
+  images/tortellino.svg
+
+See CC0-1.0.txt for the legal text. This notice does not apply to fonts,
+third-party trademarks, or independent content published through Hugstr.

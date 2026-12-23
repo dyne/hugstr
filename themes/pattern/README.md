@@ -12,8 +12,7 @@ is stored in session storage for the current tab when available.
 ## Distribution
 
 Pattern adapts the Hugstr templates, content adapters, media controls
-and styles under GPL-3.0-or-later. Original butterfly and film artwork and new theme code
-are also GPL-3.0-or-later. Keep the [GPL](static/licenses/GPL-3.0.txt)
+and styles under GPL-3.0-or-later. New theme code is also GPL-3.0-or-later. Keep the [GPL](static/licenses/GPL-3.0.txt)
 and copyright notices with the source. Published scripts are readable
 source with GPL-3.0 LibreJS markers and GPL-3.0-or-later SPDX notices.
 
@@ -24,6 +23,11 @@ Three font files are included under SIL OFL 1.1. Keep their notices with them.
 - [WDXL Lubrifont](https://github.com/NightFurySL2001/WD-XL-font), the
   Hugstr Japanese subset based in part on ZCOOL QingKe HuangYou —
   [notice](static/fonts/LICENSE.txt).
+
+Original artwork created with the assistance of generative AI for Hugstr is
+dedicated to the public domain by Setto under CC0-1.0, to the extent of
+the rights held. See [artwork scope](static/licenses/ARTWORK.txt) and
+[CC0 legal text](static/licenses/CC0-1.0.txt).
 
 Profile data, articles and media retain their respective authors' rights.
 

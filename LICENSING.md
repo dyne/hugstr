@@ -13,36 +13,64 @@ with the respective copyright holders.
 
 This grant covers the project's original Bash, jq, Python, JavaScript,
 CSS, Hugo templates, content adapters, configuration and documentation,
-including the Musicstr theme, subject to the exceptions below. It does
+including all bundled themes, subject to the exceptions below. It does
 not relicense any third-party material.
 
 ## Bundled fonts
 
-The following fonts are separately licensed under the SIL Open Font
-License 1.1 (SPDX: OFL-1.1). They are not relicensed under the GPL.
+All six font families below retain the SIL Open Font License 1.1
+(SPDX: OFL-1.1). They are not relicensed under the GPL or CC0.
 
-| Bundled file | Upstream project |
-| --- | --- |
-| `themes/musicstr/static/fonts/Jacquard12-Regular.ttf` | [Soft Type Jacquard](https://github.com/scfried/soft-type-jacquard) |
-| `themes/musicstr/static/fonts/wdxl-lubrifont-jp-n-custom-400-normal.woff2` | [WDXL Lubrifont](https://github.com/NightFurySL2001/WD-XL-font), derived in part from [ZCOOL QingKe HuangYou](https://github.com/googlefonts/zcool-qingke-huangyou) |
+Each theme stores its fonts and their full copyright and license notices
+in its own `static/fonts/` directory, so the notices accompany both the
+repository and independently built theme.
 
-The applicable notices and full OFL text are in
-[themes/musicstr/static/fonts/LICENSE.txt](themes/musicstr/static/fonts/LICENSE.txt).
-Keep that file with the fonts when redistributing them.
+| Font file | Themes | Copyright / upstream | Notice |
+| --- | --- | --- | --- |
+| `Jacquard12-Regular.ttf` | musicstr | 2023 [Soft Type Project Authors](https://github.com/scfried/soft-type-jacquard) | `LICENSE.txt` |
+| `wdxl-lubrifont-jp-n-custom-400-normal.woff2` | all five | 2025 [WDXL Lubrifont Project Authors](https://github.com/NightFurySL2001/WD-XL-font); 2018–2020 [ZCOOL QingKe HuangYou Project Authors](https://github.com/googlefonts/zcool-qingke-huangyou) | `LICENSE.txt` |
+| `Forum.ttf` | aeonflux, radiant | 2011 Denis Masharov ([Forum](https://github.com/google/fonts/tree/main/ofl/forum)) | `Forum-OFL.txt` |
+| `Manrope.ttf` | aeonflux, pattern, radiant | 2018 and 2019 [Manrope Project Authors](https://github.com/googlefonts/manrope) | `Manrope-OFL.txt` |
+| `Oswald.ttf` | pattern | 2016 [Oswald Project Authors](https://github.com/googlefonts/OswaldFont) | `Oswald-OFL.txt` |
+| `Fredoka.ttf` | ponytellini | 2016 [Fredoka Project Authors](https://github.com/hafontia/Fredoka-One) | `Fredoka-OFL.txt` |
+
+Keep the accompanying notices when redistributing the font files.
+Forum declares a Reserved Font Name: do not modify that font and continue
+using its reserved name without the copyright holder's permission.
+The WDXL file is a custom Japanese webfont subset and remains OFL-1.1.
 
 ## Bundled artwork
 
-The following artwork was created by Setto, who dedicates it to the
-public domain under Creative Commons CC0 1.0 Universal
-(SPDX: CC0-1.0):
+Setto dedicates the following original artwork to the public domain
+under Creative Commons CC0 1.0 Universal (SPDX: CC0-1.0), to the extent
+that Setto holds copyright and related rights in it.
+
+Original artwork by Setto:
 
 - `themes/musicstr/static/images/texture.png`
 - `themes/musicstr/static/images/videoposter.png`
 - `themes/musicstr/assets/images/video-poster.svg`
 
+Original artwork created with the assistance of generative AI for Hugstr:
+
+- `themes/aeonflux/static/images/eclipse.webp`
+- `themes/aeonflux/static/images/orbit.svg`
+- `themes/pattern/static/images/film-dirt.webp`
+- `themes/pattern/static/images/specimen.svg`
+- `themes/ponytellini/static/images/pony.svg`
+- `themes/ponytellini/static/images/tortellino.svg`
+- `themes/radiant/static/images/eclipse.webp`
+- `themes/radiant/static/images/film-dirt.webp`
+- `themes/radiant/static/images/orbit.svg`
+
 See [CC0 1.0 Universal](themes/musicstr/static/licenses/CC0-1.0.txt)
-for the full legal text. The dedication applies to these three files,
-not to other media appearing on websites built with Hugstr.
+for the full legal text. The new themes also include their own copy
+in `static/licenses/CC0-1.0.txt` and an artwork scope notice in
+`static/licenses/ARTWORK.txt`.
+
+The dedication covers these listed files, not third-party trademarks,
+fonts, independent media, or other content appearing on websites built
+with Hugstr.
 
 ## Example content and user publications
 
