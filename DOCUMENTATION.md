@@ -2,15 +2,15 @@
 
 Turn your public Nostr profile into a static website with a music player, shareable playlists, a weblog, photos and videos. [See the live site](https://setto.basspistol.com).
 
-One script fetches your events and Blossom preferences from a relay. Hugo builds the site from those local files using the included [Musicstr theme](themes/musicstr/). Visitors can browse without connecting to a Nostr relay. Their browsers load media directly from the servers that host it.
+One script fetches your events and Blossom preferences from a relay. Hugo builds the site from those local files using the default [Yardpress theme](themes/yardpress/). Visitors can browse without connecting to a Nostr relay. Their browsers load media directly from the servers that host it.
 
 ## Preview your site
 
 Install Git, [Hugo](https://gohugo.io/) v0.141.0 or later, [nak](https://github.com/fiatjaf/nak), [jq](https://jqlang.org/), Bash 4 or newer and the `timeout` command.
 
 ```bash
-git clone https://git.basspistol.org/setto/Hugstr
-cd Hugstr
+git clone https://github.com/dyne/hugstr
+cd hugstr
 ```
 
 Before the first fetch, set `baseURL` in [hugo.toml](hugo.toml) to your own
@@ -31,7 +31,7 @@ Open [localhost:1313](http://localhost:1313/). Press Ctrl+C to stop the preview.
 
 If you see warnings for content you’ve never published, such as videos or playlists, you can still preview the files that were saved. If nothing appears, check the public key, relay and files under `data/`.
 
-The exports last for the current shell session. Without overrides, Hugstr uses the live site’s artist and relay. Existing setups can use `PUBKEY` for a hex public key or NIP-05 address. `NPUB` takes precedence.
+The exports last for the current shell session. Without overrides, Hugstr uses `hq@relay.dyne.org` and `wss://relay.dyne.org`. Existing setups can use `PUBKEY` for a hex public key or NIP-05 address. `NPUB` takes precedence.
 
 ### Homepage music player
 
@@ -46,7 +46,7 @@ Hugo includes compact track metadata on the homepage. The browser builds the que
 ### Hugo configuration
 
 Edit the existing sections in [hugo.toml](hugo.toml). The checked-in values
-configure Setto’s live site. **Before your first fetch**, change `baseURL`.
+configure the Dyne.org site. **Before your first fetch**, change `baseURL`.
 Before publishing, review the [podcast settings](#podcast-settings), especially
 the funding link, public email, location, license and developer payment split.
 
@@ -59,7 +59,7 @@ Keep these above the first TOML section header.
 | `baseURL` | Production site URL, including any path prefix. Used for absolute links and to generate new feed GUIDs. Keep your registry if you move domains. |
 | `title` | Site title used in page metadata and as a fallback display name. |
 | `locale` | Site locale, such as `en-us`. Feed language is configured separately. |
-| `theme` | Keep `"musicstr"` to use the included templates. |
+| `theme` | Defaults to `"yardpress"`. Choose any bundled theme by its directory name. |
 | `disableKinds` | `["taxonomy", "term"]` disables Hugo’s taxonomy and term pages. |
 
 #### Site and footer settings
@@ -117,7 +117,7 @@ Add these lines to your user crontab with `crontab -e`. Replace the paths, publi
 
 ```cron
 PATH=/home/artist/.local/bin:/usr/local/bin:/usr/bin:/bin
-*/15 * * * * cd /home/artist/Hugstr && NPUB='npub1...' RELAY='wss://relay.example.org' ./scripts/fetch-and-convert.sh
+*/15 * * * * cd /home/artist/hugstr && NPUB='npub1...' RELAY='wss://relay.example.org' ./scripts/fetch-and-convert.sh
 ```
 
 This refreshes `data/` every 15 minutes. To also rebuild after a successful refresh, append ` && hugo` to the job and make sure Hugo is on cron’s `PATH`. Publishing to a separate host remains a separate step.
@@ -146,7 +146,7 @@ Hugo itself builds offline.
 Keep the bundled registry in place. The fetcher reads your public key from
 the kind 0 profile and creates `data/podcasts/<hex-pubkey>.json` for you.
 Hugo selects only the matching registry. The site configuration still applies
-to every artist. **Replace or clear Setto’s `fundingURL`, `email` and `location`**
+to every artist. **Replace or clear Dyne.org’s `fundingURL`, `email` and `location`**
 in [hugo.toml](hugo.toml) before publishing. See [podcast settings](#podcast-settings)
 for the fallback rules.
 
@@ -384,8 +384,8 @@ discussion link while keeping the feed GUID.
 
 Edit the existing `[params.podcast]` section in [hugo.toml](hugo.toml).
 This example clears the site-specific contact and funding values. The
-checked-in file sets them to Setto’s Liberapay page, `setto@basspistol.com`
-and `Stockholm`.
+checked-in file sets them to Dyne.org’s Liberapay page, `info@dyne.org`
+and `Netherlands`.
 
 ```toml
 [params.podcast]
@@ -393,6 +393,7 @@ enabled = true
 fundingURL = ""
 license = "cc-by-nc-sa-4.0"
 supportTheDev = true
+developerLightningAddress = "wittycommand234@walletofsatoshi.com"
 language = "en"
 category = "Music"
 location = ""
@@ -409,7 +410,8 @@ explicit = false
 | `enabled` | Enables automatic feed preparation, XML generation and discovery links. Set to `false` and deploy a clean build to remove existing feeds. |
 | `fundingURL` | Public support link on the publisher, albums and tracks. A nonempty URL takes precedence over all per-key links. |
 | `license` | Track license fallback after the track and playlist tags. Leave empty to omit unknown licenses. Albums use the playlist license or a license shared by all tracks. |
-| `supportTheDev` | Reserves 3% of [Lightning payments](#lightning-payments) for Basspistol by default. Set to `false` to opt out. This is independent of the funding link. |
+| `supportTheDev` | Reserves 3% of [Lightning payments](#lightning-payments) for Dyne.org by default. Set to `false` to opt out. This is independent of the funding link. |
+| `developerLightningAddress` | Lightning address for the developer share. Ignored when `supportTheDev` is false. A missing or blank address leaves the full payment with the original recipients. |
 | `language` | Publisher feed language and album fallback. A playlist’s `language` tag takes precedence for that album. |
 | `category` | RSS and iTunes category for publisher and album feeds. Defaults to `Music`. |
 | `location` | Public location for feeds and tracks when the kind 0 profile has no location. Omitted if both are empty. |
@@ -442,8 +444,8 @@ The registry no longer overrides Nostr descriptions, artwork or release dates.
 ### Lightning payments
 
 **Developer support is enabled by default.** Each publisher, album and track
-payment allocates 3% to Basspistol at `hq@basspistol.com`. This also applies
-when the setting is absent.
+payment allocates 3% to Dyne.org at `wittycommand234@walletofsatoshi.com`. The address comes from
+`developerLightningAddress`. If omitted, `supportTheDev` defaults to `true`.
 
 To opt out, set `supportTheDev = false` under the existing `[params.podcast]`
 section in [hugo.toml](hugo.toml) and rebuild the site with `hugo`. Set it back
@@ -453,11 +455,11 @@ Publisher and album payments go to the kind 0 `lud16` Lightning address.
 Tracks follow their Nostr `zap` weights, falling back to the publisher address
 when no zap tags exist. With support enabled, these recipients share the
 remaining 97% proportionally. For example, a 95/5 split becomes 92.15% and
-4.85%, with 3% for Basspistol. With support disabled, recipients keep the
+4.85%, with 3% for Dyne.org. With support disabled, recipients keep the
 full 95/5 split.
 
 The helper looks up other recipients'
-kind 0 profiles with nak using the configured relay, Damus, Primal and nos.lol, caching
+kind 0 profiles with nak using the configured relay, Ditto, Primal and nos.lol, caching
 their Lightning addresses in your registry. Use `--refresh` to recheck
 cached addresses and audio headers. Review payment changes before publishing.
 An unresolved recipient or invalid weight suppresses the entire affected

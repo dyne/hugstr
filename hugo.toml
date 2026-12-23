@@ -29,7 +29,8 @@ disableKinds = ["taxonomy", "term"]
 [params.podcast]
   fundingURL = "https://liberapay.com/dyne/" # Optional funding link for your site
   license = "cc-by-nc-sa-4.0" # Fallback only for music without a Nostr license
-  supportTheDev = true # Reserve 3% of podcast payments for Basspistol
+  supportTheDev = true # Reserve 3% of podcast payments for Dyne.org
+  developerLightningAddress = "wittycommand234@walletofsatoshi.com"
   enabled = true
   language = "en"
   category = "Music"

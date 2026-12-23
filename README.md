@@ -51,13 +51,13 @@ Rebuild whenever you publish something new. Media stays on its existing hosting 
 You'll need a Nostr public key, a relay carrying your publications, Git, Hugo (v0.141.0+), nak, jq, Bash (4+) and the `timeout` command.
 
 ```bash
-git clone https://git.basspistol.org/setto/Hugstr
-cd Hugstr
+git clone https://github.com/dyne/hugstr
+cd hugstr
 ```
 
 Edit [hugo.toml](hugo.toml) first: set your intended website URL (`baseURL`), site information and footer links. Replace or clear the example artist's contact, funding and license settings before publishing.
 
-For a simple website preview, set `enabled = false` under `[params.podcast]`. To enable music feeds, see [podcast setup and requirements](DOCUMENTATION.md#publish-music-feeds). Feed payments include an optional 3% contribution to Basspistol by default; you can opt out.
+For a simple website preview, set `enabled = false` under `[params.podcast]`. To enable music feeds, see [podcast setup and requirements](DOCUMENTATION.md#publish-music-feeds). Feed payments include an optional 3% contribution to Dyne.org by default; you can opt out.
 
 Then use your own public key and relay:
 

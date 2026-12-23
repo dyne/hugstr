@@ -10,7 +10,7 @@ hugo --theme yardpress --destination "$out"
 python3 themes/yardpress/tests/distribution.py "$out"
 ```
 
-Theme code and the original speaker drawing (`static/images/stack.svg`) use GPL-3.0-or-later. See [Hugstr source](https://git.basspistol.org/setto/Hugstr) and `static/licenses/GPL-3.0.txt`. Distribute the matching theme sources with modifications.
+Theme code and the original speaker drawing (`static/images/stack.svg`) use GPL-3.0-or-later. See [Hugstr source](https://github.com/dyne/hugstr) and `static/licenses/GPL-3.0.txt`. Distribute the matching theme sources with modifications.
 
 Fredoka and WD-XL Lubrifont JPN retain OFL-1.1 and their notices in `static/fonts/`. Setto's `static/images/texture.png`, `static/images/videoposter.png` and `assets/images/video-poster.svg` retain CC0-1.0 under `static/licenses/CC0-1.0.txt`.
 

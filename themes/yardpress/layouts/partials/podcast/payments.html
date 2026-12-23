@@ -31,7 +31,11 @@
 {{- if not $valid -}}
   {{- warnf "Omitting incomplete podcast payments for %s. Check zap weights and kind 0 lud16 addresses with scripts/podcast.sh" (or .track.address $publisher) -}}
 {{- else -}}
-  {{- $support := $feed.settings.supportthedev | default true -}}
+  {{- $developerAddress := "" -}}
+  {{- if ($feed.settings.supportthedev | default true) -}}
+    {{- $developerAddress = strings.TrimSpace ($feed.settings.developerlightningaddress | default "") -}}
+  {{- end -}}
+  {{- $support := ne $developerAddress "" -}}
   {{- /* Use relative integer weights to preserve fractional percentages exactly. */ -}}
   {{- if eq (len $rows) 1 }}{{ $total = 1 }}{{ end -}}
   {{- range $rows -}}
@@ -41,7 +45,7 @@
     {{- $result = $result | append (merge . (dict "split" $split)) -}}
   {{- end -}}
   {{- if $support -}}
-    {{- $result = $result | append (dict "name" "Basspistol" "address" "hq@basspistol.com" "split" (mul $total 3)) -}}
+    {{- $result = $result | append (dict "name" "Dyne.org" "address" $developerAddress "split" (mul $total 3)) -}}
   {{- end -}}
 {{- end -}}
 {{- return $result -}}
