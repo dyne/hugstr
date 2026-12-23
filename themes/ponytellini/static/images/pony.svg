@@ -1,52 +1,260 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 440 400">
-  <title>Ravi, a rainbow-maned pony wearing tortellini headphones</title>
-  <defs>
-    <linearGradient id="mane" x2="0" y2="1">
-      <stop stop-color="#ff71bd"/><stop offset=".32" stop-color="#ff98cf"/>
-      <stop offset=".33" stop-color="#ffce72"/><stop offset=".51" stop-color="#ffec96"/>
-      <stop offset=".52" stop-color="#64eddc"/><stop offset=".7" stop-color="#5bdeed"/>
-      <stop offset=".71" stop-color="#a58dff"/><stop offset="1" stop-color="#ed98ff"/>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 440 400"
+   version="1.1"
+   id="svg32"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <title
+     id="title1">Ravi, a rainbow-maned pony wearing tortellini headphones</title>
+  <defs
+     id="defs11">
+    <linearGradient
+       id="mane"
+       x2="0"
+       y2="1">
+      <stop
+         stop-color="#ff71bd"
+         id="stop1" />
+      <stop
+         offset=".32"
+         stop-color="#ff98cf"
+         id="stop2" />
+      <stop
+         offset=".33"
+         stop-color="#ffce72"
+         id="stop3" />
+      <stop
+         offset=".51"
+         stop-color="#ffec96"
+         id="stop4" />
+      <stop
+         offset=".52"
+         stop-color="#64eddc"
+         id="stop5" />
+      <stop
+         offset=".7"
+         stop-color="#5bdeed"
+         id="stop6" />
+      <stop
+         offset=".71"
+         stop-color="#a58dff"
+         id="stop7" />
+      <stop
+         offset="1"
+         stop-color="#ed98ff"
+         id="stop8" />
     </linearGradient>
-    <path id="star" d="M0-23Q3-3 17 0Q3 3 0 23Q-3 3-17 0Q-3-3 0-23Z" fill="#ffed86"/>
-    <g id="eye">
-      <ellipse rx="27" ry="38" fill="white"/>
-      <ellipse cx="-5" cy="3" rx="20" ry="31" fill="#45decf"/>
-      <ellipse cx="-7" cy="-2" rx="15" ry="24" fill="#402454"/>
-      <g fill="white" stroke="none"><circle cx="-13" cy="-14" r="10"/><circle cx="4" cy="8" r="5"/></g>
-      <path d="M-25-14Q-5-58 24-20Q31-18 36-26M18-29Q23-27 28-38" fill="none" stroke-width="7"/>
+    <path
+       id="star"
+       d="M0-23Q3-3 17 0Q3 3 0 23Q-3 3-17 0Q-3-3 0-23Z"
+       fill="#ffed86" />
+    <g
+       id="eye">
+      <ellipse
+         rx="27"
+         ry="38"
+         fill="white"
+         id="ellipse8" />
+      <ellipse
+         cx="-5"
+         cy="3"
+         rx="20"
+         ry="31"
+         fill="#45decf"
+         id="ellipse9" />
+      <ellipse
+         cx="-7"
+         cy="-2"
+         rx="15"
+         ry="24"
+         fill="#402454"
+         id="ellipse10" />
+      <g
+         fill="white"
+         stroke="none"
+         id="g11">
+        <circle
+           cx="-13"
+           cy="-14"
+           r="10"
+           id="circle10" />
+        <circle
+           cx="4"
+           cy="8"
+           r="5"
+           id="circle11" />
+      </g>
+      <path
+         d="M-25-14Q-5-58 24-20Q31-18 36-26M18-29Q23-27 28-38"
+         fill="none"
+         stroke-width="7"
+         id="path11" />
     </g>
+    <linearGradient
+       xlink:href="#mane"
+       id="linearGradient32"
+       x2="238.29421"
+       y2="324.25955"
+       gradientTransform="scale(0.9106392,1.0981298)"
+       x1="238.29421"
+       y1="90.027013"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       xlink:href="#mane"
+       id="linearGradient33"
+       x2="57.945713"
+       y2="217.34116"
+       gradientTransform="scale(1.3930422,0.71785333)"
+       x1="57.945713"
+       y1="54.674041"
+       gradientUnits="userSpaceOnUse" />
   </defs>
-  <g stroke="#49265e" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="#fff5ed">
-    <use xlink:href="#star" x="48" y="146"/><use xlink:href="#star" x="380" y="74"/>
-    <path fill="url(#mane)" d="M220 126Q344 54 348 197C352 265 422 245 413 203C458 257 386 306 346 270C389 318 348 377 301 343Q260 325 258 257Z"/>
-    <path d="M163 129Q116 108 144 32Q191 51 201 107"/>
-    <path d="M152 65L169 99" stroke="#ff9fbf" stroke-width="15"/>
-    <path d="M200 225Q215 271 170 309C130 333 186 374 248 361Q347 347 303 274L269 181Z"/>
-    <path fill="#fac3df" stroke="none" d="M204 240L269 232Q260 280 195 284Z"/>
-    <path d="M121 205C102 107 173 66 242 86C339 112 309 236 231 255Q166 277 105 250C73 236 79 205 121 205Z"/>
-    <use xlink:href="#eye" transform="translate(144 175) scale(.71 .84)"/>
-    <use xlink:href="#eye" transform="translate(222 180) rotate(7)"/>
-    <ellipse cx="243" cy="223" rx="19" ry="9" stroke="none" fill="#ff9ab9"/>
-    <path d="M107 222l3-2M132 221l3-2M144 241q16 8 27-6" fill="none" stroke-width="5"/>
-    <path fill="url(#mane)" d="M285 153Q240 154 217 104Q190 157 133 136Q80 135 84 81Q106 115 148 72Q213 12 280 73Q326 99 285 153Z"/>
-    <path d="M234 89Q231 47 286 21Q309 93 269 119"/>
-    <path d="M253 82Q254 65 277 48Q283 80 265 93" fill="#ff9cbd" stroke="none"/>
-    <path d="M181 56Q314-9 322 166" stroke-width="21" fill="none"/>
-    <path d="M181 56Q314-9 322 166" stroke="#ff88d1" stroke-width="10" fill="none"/>
-    <circle cx="313" cy="180" r="50" fill="#a882fd"/>
-    <circle cx="313" cy="180" r="41" fill="#ffb5eb" stroke-width="3"/>
-    <g transform="translate(313 179) rotate(-17) scale(.74)">
-      <path fill="#ffd260" d="M-45-7Q-33-9-28-22Q-24-36-14-31Q-3-43 9-33Q28-33 30-19L45-8Q49 33 0 38Q-44 36-45-7Z"/>
-      <path fill="#ed8b36" d="M-29 1Q0-34 29 1Q0 41-29 1Z"/>
-      <path fill="#fff08c" d="M-26 0Q-22-37 0-24Q24-24 26 0Q0-10-26 0Z"/>
-      <path fill="#ffd76e" d="M-41-8Q-12 25 33-4Q29 19 0 26Q-29 23-41-8Z"/>
-    </g>
-    <path d="M332 226Q395 326 296 324" fill="none"/>
-    <path fill="#b9a4ff" d="M52 328H340L366 363Q371 380 354 380H43Q28 380 32 362Z"/>
-    <ellipse cx="147" cy="336" rx="96" ry="21" fill="#553379"/>
-    <ellipse cx="147" cy="336" rx="33" ry="10" fill="#fb94cd" stroke="none"/>
-    <path d="M188 287Q183 276 148 300C110 335 184 346 207 314M262 285Q252 333 288 337Q331 339 310 294"/>
-    <path d="M255 352h12m13 0h12m13 0h12" stroke="#fff9a6" stroke-width="10"/>
-    <use xlink:href="#star" x="73" y="287"/><use xlink:href="#star" x="389" y="153"/>
-  </g>
+  <use
+     xlink:href="#star"
+     x="48"
+     y="146"
+     id="use11"
+     style="fill:#fff5ed;stroke:#49265e;stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <use
+     xlink:href="#star"
+     x="380"
+     y="74"
+     id="use12"
+     style="fill:#fff5ed;stroke:#49265e;stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     fill="url(#mane)"
+     d="m 220,126 q 124,-72 128,71 c 4,68 74,48 65,6 45,54 -27,103 -67,67 43,48 2,107 -45,73 q -41,-18 -43,-86 z"
+     id="path12"
+     style="fill:url(#linearGradient32);stroke:#49265e;stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     d="m 163,129 q -47,-21 -19,-97 47,19 57,75"
+     id="path13"
+     style="fill:#fff5ed;stroke:#49265e;stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     d="m 152,65 17,34"
+     stroke="#ff9fbf"
+     stroke-width="15"
+     id="path14"
+     style="fill:#fff5ed;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     d="m 200,225 q 15,46 -30,84 c -40,24 16,65 78,52 q 99,-14 55,-87 l -34,-93 z"
+     id="path15"
+     style="fill:#fff5ed;stroke:#49265e;stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     fill="#fac3df"
+     stroke="none"
+     d="m 204,240 c -5.88307,-19.64431 65,-8 65,-8 -6,32 -29.74288,48.64049 -73.07621,51.30716 0,0 13.95928,-23.66285 8.07621,-43.30716 z"
+     id="path16"
+     style="stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     d="M 121,205 C 102,107 173,66 242,86 c 97,26 67,150 -11,169 q -65,22 -126,-5 C 73,236 79,205 121,205 Z"
+     id="path17"
+     style="fill:#fff5ed;stroke:#49265e;stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <use
+     xlink:href="#eye"
+     transform="matrix(0.71,0,0,0.84,144,175)"
+     id="use17"
+     style="fill:#fff5ed;stroke:#49265e;stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <use
+     xlink:href="#eye"
+     transform="rotate(7,-1360.487,1904.834)"
+     id="use18"
+     style="fill:#fff5ed;stroke:#49265e;stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <ellipse
+     cx="243"
+     cy="223"
+     rx="19"
+     ry="9"
+     stroke="none"
+     fill="#ff9ab9"
+     id="ellipse18"
+     style="stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     d="m 107,222 3,-2 m 22,1 3,-2 m 9,22 q 16,8 27,-6"
+     fill="none"
+     stroke-width="5"
+     id="path18"
+     style="stroke:#49265e;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     fill="url(#mane)"
+     d="m 285,153 q -45,1 -68,-49 -27,53 -84,32 -53,-1 -49,-55 22,34 64,-9 65,-60 132,1 46,26 5,80 z"
+     id="path19"
+     style="fill:url(#linearGradient33);stroke:#49265e;stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     d="m 234,89 q -3,-42 52,-68 23,72 -17,98"
+     id="path20"
+     style="fill:#fff5ed;stroke:#49265e;stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     d="m 253,82 q 1,-17 24,-34 6,32 -12,45"
+     fill="#ff9cbd"
+     stroke="none"
+     id="path21"
+     style="stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <g
+     transform="matrix(0.70766552,-0.21635506,0.21635506,0.70766552,313,179)"
+     id="g27"
+     style="fill:#fff5ed;stroke:#49265e;stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     d="m 332,226 q 63,100 -36,98"
+     fill="none"
+     id="path28"
+     style="stroke:#49265e;stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     fill="#b9a4ff"
+     d="m 52,328 h 288 l 26,35 q 5,17 -12,17 H 43 q -15,0 -11,-18 z"
+     id="path29"
+     style="stroke:#49265e;stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <ellipse
+     cx="147"
+     cy="336"
+     rx="96"
+     ry="21"
+     fill="#553379"
+     id="ellipse29"
+     style="stroke:#49265e;stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <ellipse
+     cx="147"
+     cy="336"
+     rx="33"
+     ry="10"
+     fill="#fb94cd"
+     stroke="none"
+     id="ellipse30"
+     style="stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     d="m 188,287 q -5,-11 -40,13 c -38,35 36,46 59,14 m 55,-29 q -10,48 26,52 43,2 22,-43"
+     id="path30"
+     style="fill:#fff5ed;stroke:#49265e;stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <path
+     d="m 255,352 h 12 m 13,0 h 12 m 13,0 h 12"
+     stroke="#fff9a6"
+     stroke-width="10"
+     id="path31"
+     style="fill:#fff5ed;stroke-linecap:round;stroke-linejoin:round" />
+  <use
+     xlink:href="#star"
+     x="73"
+     y="287"
+     id="use31"
+     style="fill:#fff5ed;stroke:#49265e;stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <use
+     xlink:href="#star"
+     x="389"
+     y="153"
+     id="use32"
+     style="fill:#fff5ed;stroke:#49265e;stroke-width:6;stroke-linecap:round;stroke-linejoin:round" />
+  <metadata
+     id="metadata33">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:title>Ravi, a rainbow-maned pony wearing tortellini headphones</dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
 </svg>
