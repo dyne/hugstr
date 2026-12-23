@@ -1,20 +1,20 @@
-baseURL = "https://setto.basspistol.com"
+baseURL = "https://dyne.org/hugstr/"
 locale = "en-us"
-title = "Settolino Malandrino"
-theme = "musicstr"
+title = "Dyne's npub"
+theme = "yardpress"
 disableKinds = ["taxonomy", "term"]
 
 [params]
-  nostrFrontend = "https://nostr.basspistol.org"
-  sitename = "Settolino Malandrino"
-  description = "Set, Party, Gang 徒 setto セット"
+  nostrFrontend = "https://nostr.dyne.org"
+  sitename = "Dyne.org Foundation"
+  description = "🕊️ Free to share code. 👩🏽‍💻 Code to share freedom."
   headerImage = "/images/header.jpg"
-  publihser = "Basspistol"
-  relay = "wss://tortellino.basspistol.org"
+  publihser = "Dyne.org"
+  relay = "wss://relay.dyne.org"
   footlinks1_name = "FOLLA ME"
-  footlinks1_url = "https://nostr.basspistol.org/users/nprofile1qqsr7ydtkt3rtk3dfhd96m0t9ufrzu68df695099dz26r58kx2jz7sqpz3mhxue69uhkyctnwdcxjum5dakzummjvuy2xely"
+  footlinks1_url = "https://nostr.dyne.org/users/nprofile1qqsgq8mk53nlfv4wzvgc7k84s0gu2gegwjygr9shl2mzms0kua5r63cpz3mhxue69uhhyetvv9ujueredejjummjvugalgh6"
   footlinks2_name = "Code"
-  footlinks2_url = "https://git.basspistol.org/setto/setto-nostr-web"
+  footlinks2_url = "https://github.com/dyne/hugstr"
   footlinks3_name = "BPIST"
   footlinks3_url = "https://basspistol.com/"
   footlinks4_name = "Dyne.org"
@@ -27,14 +27,14 @@ disableKinds = ["taxonomy", "term"]
   playlists = "/playlists/:slug/"
 
 [params.podcast]
-  fundingURL = "https://liberapay.com/setto/" # Optional funding link for your site
+  fundingURL = "https://liberapay.com/dyne/" # Optional funding link for your site
   license = "cc-by-nc-sa-4.0" # Fallback only for music without a Nostr license
   supportTheDev = true # Reserve 3% of podcast payments for Basspistol
   enabled = true
   language = "en"
   category = "Music"
-  location = "Stockholm" # Used when kind 0 has no location
-  email = "setto@basspistol.com" # Public podcast contact, defaults to the kind 0 email
+  location = "Netherlands" # Used when kind 0 has no location
+  email = "info@dyne.org" # Public podcast contact, defaults to the kind 0 email
   personGroup = "creative direction"
   personRole = "producer"
   publisherGroup = "cast"
@@ -43,8 +43,7 @@ disableKinds = ["taxonomy", "term"]
 
 # The bundled artist's link applies only to this Nostr public key.
 [params.podcast.fundingByPubkey]
-  "3f11abb2e235da2d4dda5d6deb2f123173476a745a3ca56895a1d0f632a42f40" = "https://liberapay.com/setto/"
-
+  "801f76a467f4b2ae13118f58f583d1c523287488819617fab62dc1f6e7683d47" = "https://liberapay.com/dyne/"
 # Preserve LibreJS markers in both external and embedded JavaScript.
 [minify]
   disableHTML = true
