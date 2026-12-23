@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -euo pipefail
 
-AUTHOR=${NPUB:-${PUBKEY:-hq@relay.dyne.org}}
+AUTHOR=${NPUB:-${PUBKEY:-hacker@relay.dyne.org}}
 RELAY=${RELAY:-wss://relay.dyne.org}
 DATA_DIR=${DATA_DIR:-data}
 
