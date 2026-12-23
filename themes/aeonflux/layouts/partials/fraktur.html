@@ -1,0 +1,17 @@
+{{- /* The regular Fraktur alphabet includes five legacy Unicode symbols. */ -}}
+{{- $regular := "𝔄𝔅ℭ𝔇𝔈𝔉𝔊ℌℑ𝔍𝔎𝔏𝔐𝔑𝔒𝔓𝔔ℜ𝔖𝔗𝔘𝔙𝔚𝔛𝔜ℨ𝔞𝔟𝔠𝔡𝔢𝔣𝔤𝔥𝔦𝔧𝔨𝔩𝔪𝔫𝔬𝔭𝔮𝔯𝔰𝔱𝔲𝔳𝔴𝔵𝔶𝔷" -}}
+{{- $bold := "𝕬𝕭𝕮𝕯𝕰𝕱𝕲𝕳𝕴𝕵𝕶𝕷𝕸𝕹𝕺𝕻𝕼𝕽𝕾𝕿𝖀𝖁𝖂𝖃𝖄𝖅𝖆𝖇𝖈𝖉𝖊𝖋𝖌𝖍𝖎𝖏𝖐𝖑𝖒𝖓𝖔𝖕𝖖𝖗𝖘𝖙𝖚𝖛𝖜𝖝𝖞𝖟" -}}
+{{- $letters := print $regular $bold -}}
+{{- $latin := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz" -}}
+{{- range findRE (printf "[%s]+|[^%s]+" $letters $letters) . -}}
+  {{- if in $letters (substr . 0 1) -}}
+    <span class="fraktur">
+      {{- range split . "" -}}
+        {{- $prefix := index (split $letters .) 0 -}}
+        {{- substr $latin (mod (strings.RuneCount $prefix) 52) 1 -}}
+      {{- end -}}
+    </span>
+  {{- else -}}
+    {{- . -}}
+  {{- end -}}
+{{- end -}}

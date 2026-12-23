@@ -1,0 +1,5 @@
+{{ define "main" }}
+  {{ range partialCached "sections.html" . }}
+    {{ partial (printf "%s.html" .) $ }}
+  {{ end }}
+{{ end }}

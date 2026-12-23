@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.Lang | default "en" }}">
+{{ $profile := partial "profile.html" . }}
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="{{ "images/orbit.svg" | relURL }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {{ partial "seo.html" (dict "page" . "profile" $profile) }}
+    {{ if and site.Params.podcast.enabled (in (partialCached "sections.html" .) "music") hugo.Data.podcasts hugo.Data.profile.profile }}{{ partial "podcast/head.html" . }}{{ end }}
+    {{ with hugo.Data.blossom }}
+      <script>
+        {{ "// @license magnet:?xt=urn:btih:1f739d935676111cfff4b4693e3816e664797050&dn=gpl-3.0.txt GPL-3.0\n// SPDX-License-Identifier: GPL-3.0-or-later\n" | safeJS }}
+        window.blossomServers = {{ . }};
+        {{ "// @license-end\n" | safeJS }}
+      </script>
+      {{ $blossom := resources.Get "js/blossom.js" | fingerprint }}
+      <script src="{{ $blossom.RelPermalink }}"></script>
+    {{ end }}
+    {{ $style := slice (resources.Get "css/base.css") (resources.Get "css/components.css") (resources.Get "css/catalogue.css") | resources.Concat "css/aeonflux.css" | resources.Minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $style.RelPermalink }}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  {{ partial "navigation.html" (merge (dict "page" .) $profile) }}
+  <main id="main-content" tabindex="-1">
+    {{ if .IsHome }}{{ partial "profile-hero.html" (merge (dict "page" .) $profile) }}{{ end }}
+    {{ block "main" . }}{{ end }}
+  </main>
+  {{ partial "footer.html" . }}
+  {{ partial "photo-lightbox.html" . }}
+  {{ if and .IsHome (in (partialCached "sections.html" .) "music") }}{{ partial "music-lightbox.html" . }}{{ end }}
+  {{ $js := resources.Get "js/scripts.js" | fingerprint }}
+  <script src="{{ $js.RelPermalink }}" defer></script>
+</body>
+</html>

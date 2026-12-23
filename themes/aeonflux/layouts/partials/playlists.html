@@ -1,0 +1,17 @@
+{{ $playlists := site.GetPage "playlists" }}
+<section id="playlists" class="section">
+    <h2>Releases <span class="section-count">{{ with $playlists }}{{ len .RegularPages }}{{ else }}0{{ end }}</span></h2>
+    {{ with $playlists.RegularPages }}
+    {{ $controls := dict "id" "playlist" "grid" "homePlaylistGrid" "label" "Release" }}
+    {{ partial "catalogue-order.html" $controls }}
+    <div class="playlists-grid home-playlists" id="homePlaylistGrid">
+        {{ range $index, $playlist := sort . "Params.playlist_created_at" "desc" }}
+        {{ partial "playlist-card.html" (dict "playlist" $playlist "home" true "hidden" (ge $index 3)) }}
+        {{ end }}
+    </div>
+    {{ partial "catalogue-more.html" $controls }}
+    <div id="playlistShareFeedback" class="share-feedback" role="status"></div>
+    {{ else }}
+    <p class="no-tracks">No releases are available yet.</p>
+    {{ end }}
+</section>
