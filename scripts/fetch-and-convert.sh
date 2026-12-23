@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -euo pipefail
 
-AUTHOR=${NPUB:-${PUBKEY:-setto@basspistol.org}}
-RELAY=${RELAY:-wss://tortellino.basspistol.org}
+AUTHOR=${NPUB:-${PUBKEY:-hq@relay.dyne.org}}
+RELAY=${RELAY:-wss://relay.dyne.org}
 DATA_DIR=${DATA_DIR:-data}
 
 declare -A outputs=(

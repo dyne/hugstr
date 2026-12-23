@@ -82,7 +82,7 @@ jq -r --argjson refresh "$refresh" '
 ' "$work/plan" > "$work/keys"
 while IFS= read -r key; do
     [[ $key =~ ^[0-9a-f]{64}$ ]] || fail "Invalid zap pubkey: $key"
-    timeout 30 nak req -k 0 -a "$key" "${RELAY:-wss://tortellino.basspistol.org}" wss://relay.damus.io wss://relay.primal.net wss://nos.lol </dev/null |
+    timeout 30 nak req -k 0 -a "$key" "${RELAY:-wss://relay.dyne.org}" wss://relay.ditto.pub wss://relay.primal.net wss://nos.lol </dev/null |
         jq -sec --arg key "$key" '
           map(select(.kind == 0 and .pubkey == $key)) | sort_by(-.created_at, .id) |
           first.content? | strings | fromjson | select(.lud16 | strings | length > 0) |
