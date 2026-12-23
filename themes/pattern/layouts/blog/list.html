@@ -1,0 +1,17 @@
+{{ define "main" }}
+{{ $archive := .Paginator }}
+<section class="section" id="weblog" data-article-frontend="{{ site.Params.nostrFrontend | default "" }}">
+  <h1>{{ .Title }} <span class="section-count">{{ $archive.TotalNumberOfElements }}</span></h1>
+  {{ with $archive.Prev }}<p><a rel="prev" href="{{ .URL }}">← Newer posts</a></p>{{ end }}
+  <div class="blog-grid">
+    {{ range $archive.Pages }}
+      {{ partial "article-card.html" . }}
+    {{ else }}
+      <p>No posts yet.</p>
+    {{ end }}
+  </div>
+  {{ with $archive.Next }}
+    <p class="blog-archive-link"><a id="olderPosts" rel="next" href="{{ .URL }}">Older posts →</a></p>
+  {{ end }}
+</section>
+{{ end }}

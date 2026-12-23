@@ -1,0 +1,72 @@
+{{/* Playlist summaries omit the original music event's lyrics. */}}
+{{- $lyrics := newScratch -}}
+{{- range hugo.Data.music -}}
+  {{- range . -}}
+    {{- if and (eq .kind 36787) .id .content -}}
+      {{- $lyrics.Set .id .content -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $pages := newScratch -}}
+{{- with hugo.Data.playlists -}}
+  {{- $items := slice -}}
+  {{- if isset . "events" -}}
+    {{- $items = partial "resolve-playlists.html" .events -}}
+  {{- else if .playlists -}}
+    {{- $items = .playlists.playlists -}}
+  {{- end -}}
+  {{- with $items -}}
+    {{- range . -}}
+      {{- $name := "Untitled Release" -}}
+      {{- if and (isset . "name") (ne .name nil) -}}
+        {{- $name = .name -}}
+      {{- end -}}
+      {{- if and $name (ne $name "null") -}}
+        {{/* Match the old generator's ASCII slug and event-ID fallback. */}}
+        {{- $slug := $name | replaceRE "[^a-zA-Z0-9]+" "-" | lower | strings.TrimPrefix "-" | strings.TrimSuffix "-" -}}
+        {{/* Keep previously shared links for releases without a title. */}}
+        {{- if or .untitled (eq .name nil) }}{{ $slug = "untitled-playlist" }}{{ end -}}
+        {{- if not $slug -}}
+          {{- $slug = substr (.id | default "") 0 12 -}}
+        {{- end -}}
+        {{- $createdAt := int (.created_at | default 0) -}}
+        {{- $date := now -}}
+        {{- if gt $createdAt 0 -}}
+          {{- $date = time.AsTime $createdAt -}}
+        {{- end -}}
+        {{- $date = time.AsTime ($date | time.In "Local" | time.Format "2006-01-02") -}}
+        {{- $tracks := slice -}}
+        {{- range .tracks -}}
+          {{- $track := . -}}
+          {{- if and .id (not .content) -}}
+            {{- with $lyrics.Get .id -}}
+              {{- $track = merge $track (dict "content" .) -}}
+            {{- end -}}
+          {{- end -}}
+          {{- $tracks = $tracks | append $track -}}
+        {{- end -}}
+        {{- $params := dict
+          "playlist_private" (eq .metadata.public "false")
+          "playlist_address" (.address | default "")
+          "playlist_id" (.id | default "")
+          "playlist_description" (.description | default "" | replaceRE "[\n\r]" "")
+          "playlist_image" (.image | default "" | partial "blossom.html")
+          "playlist_tracks" $tracks
+          "playlist_created_at" $createdAt
+        -}}
+        {{/* Different playlist addresses can share a title. Keep every page addressable. */}}
+        {{- if $pages.Get $slug -}}
+          {{- $base := $slug -}}
+          {{- range seq 2 (add 1 (len $items)) -}}
+            {{- $slug = printf "%s-%d" $base . -}}
+            {{- if not ($pages.Get $slug) }}{{ break }}{{ end -}}
+          {{- end -}}
+        {{- end -}}
+        {{- $pages.Set $slug (dict "path" $slug "slug" $slug "title" $name "draft" false "dates" (dict "date" $date) "params" $params) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- range $pages.Values -}}
+  {{- $.AddPage . -}}
+{{- end -}}

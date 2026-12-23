@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 520">
+  <title>Specimen 01 — butterfly with a double helix</title>
+  <defs>
+    <linearGradient id="glass" x2=".8" y2="1">
+      <stop stop-color="#dfffff" stop-opacity=".8"/>
+      <stop offset=".18" stop-color="#3cdaff" stop-opacity=".42"/>
+      <stop offset=".54" stop-color="#13518f" stop-opacity=".25"/>
+      <stop offset=".84" stop-color="#6ceaff" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#dfffff"/>
+    </linearGradient>
+    <filter id="halo" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+    <path id="wing" d="M314 251C276 164 152 67 49 48C12 42 39 115 56 149C61 183 94 222 140 238Q189 253 238 250C130 262 100 312 123 331Q114 359 149 369Q148 395 181 399Q188 422 219 414L204 462Q229 464 242 410C292 401 312 326 314 251Z"/>
+    <g id="half" stroke="#adf5ff" fill="none" stroke-width="1.5">
+      <use xlink:href="#wing" fill="url(#glass)" stroke-width="3"/>
+      <use xlink:href="#wing" transform="translate(24 20) scale(.92)" opacity=".6"/>
+      <use xlink:href="#wing" transform="translate(46 38) scale(.84)" opacity=".36"/>
+      <path d="M314 251Q196 180 49 48M314 251Q195 204 37 88M303 247Q181 225 56 149M289 245Q189 246 82 198M314 251Q237 165 136 77M267 212Q243 164 171 99M211 175Q124 90 60 69M140 238Q245 264 314 251"/>
+      <path d="M314 251Q207 293 123 331M314 251Q246 312 149 369M314 251Q242 349 181 399M314 251Q263 359 219 414M314 251Q288 358 242 410M314 251Q232 262 140 287"/>
+      <path stroke-width="5" opacity=".6" d="M310 251Q205 221 162 150Q243 155 310 251ZM307 261Q275 341 218 345Q232 309 307 261Z"/>
+      <g fill="#eaffff">
+        <ellipse cx="93" cy="111" rx="26" ry="7" transform="rotate(36 93 111)"/>
+        <ellipse cx="109" cy="151" rx="29" ry="6" transform="rotate(30 109 151)"/>
+        <ellipse cx="131" cy="192" rx="32" ry="6" transform="rotate(19 131 192)"/>
+        <path d="M167 287Q188 275 204 278Q158 302 167 287M244 369Q257 342 265 345Q251 381 244 369"/>
+        <circle cx="174" cy="333" r="6"/><circle cx="197" cy="360" r="8"/><circle cx="222" cy="377" r="5"/>
+      </g>
+      <path stroke-width="2" d="M318 225Q317 153 261 117Q230 97 231 124Q234 136 242 128"/>
+    </g>
+    <g id="helix" stroke="#eaffff" fill="none">
+      <path stroke-width="4" d="M311 0C311 20 329 20 329 40S311 60 311 80M329 0C329 20 311 20 311 40S329 60 329 80"/>
+      <path d="M312 6h16M315 12h10M314 30h12M311 38h18M312 46h16M315 52h10M314 70h12M311 78h18"/>
+    </g>
+    <g id="insect">
+      <use xlink:href="#half"/><use xlink:href="#half" transform="translate(640 0) scale(-1 1)"/>
+      <circle cx="320" cy="215" r="9" fill="#eaffff"/>
+      <use xlink:href="#helix" y="225"/><use xlink:href="#helix" y="305"/>
+    </g>
+  </defs>
+  <use xlink:href="#insect" filter="url(#halo)"/>
+  <use xlink:href="#insect"/>
+  <circle cx="502" cy="375" r="22" fill="#fadb24" filter="url(#halo)"/>
+  <circle cx="502" cy="375" r="13" fill="#ffe12c"/>
+</svg>

@@ -1,0 +1,12 @@
+{{- $seconds := 0 -}}
+{{- $valid := true -}}
+{{- range split (string .) ":" -}}
+  {{- if findRE `^[0-9]+([.][0-9]+)?$` . -}}
+    {{- $seconds = add (mul 60 $seconds) (int (float .)) -}}
+  {{- else -}}
+    {{- $valid = false -}}
+  {{- end -}}
+{{- end -}}
+{{- if $valid -}}
+  <itunes:duration>{{ printf "%02d:%02d:%02d" (div $seconds 3600) (mod (div $seconds 60) 60) (mod $seconds 60) }}</itunes:duration>
+{{- end -}}

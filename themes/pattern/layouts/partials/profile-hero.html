@@ -1,0 +1,40 @@
+<header id="top" class="main-header">
+  <div class="hero-slides" aria-hidden="true">
+    {{ with .banner }}<img id="bannerino" src="{{ . }}" alt="" fetchpriority="high">{{ end }}
+  </div>
+  <div class="specimen" aria-hidden="true">
+    <span>FIG. 01 &nbsp; / &nbsp; LEPIDOPTERA</span>
+  </div>
+  <div class="identity">
+    <p class="eyebrow"><span aria-hidden="true"></span> Pattern Division &nbsp; / &nbsp; Artist file</p>
+    <h1>{{ partial "fraktur.html" .displayName }}</h1>
+    <div class="shortcuts">
+      {{ $sections := partialCached "sections.html" .page }}
+      {{ if in $sections "music" }}<a href="#music">Audio files <span aria-hidden="true">↓</span></a>{{ end }}
+      {{ if in $sections "playlists" }}<a href="{{ (site.GetPage "playlists").RelPermalink }}">Releases <span aria-hidden="true">↗</span></a>{{ end }}
+    </div>
+  </div>
+  {{ if in $sections "pictures" }}
+    <button type="button" class="hero-toggle" hidden></button>
+  {{ end }}
+</header>
+
+<section class="profile-row" aria-label="Bio">
+  <div class="profile-about">
+    <h2>Subject profile</h2>
+    {{ with .about }}
+      <div data-profile-bio data-frontend="{{ site.Params.nostrFrontend | default "" }}">{{ . | markdownify }}</div>
+    {{ else }}
+      <p>{{ .page.Site.Params.description }}</p>
+    {{ end }}
+    {{ with .lud16 }}{{ partial "support.html" (dict "address" . "label" "Support me") }}{{ end }}
+    {{ with .links }}
+      <ul class="profile-links">
+        {{ range . }}
+          <li><a href="{{ .url }}">{{ partial "fraktur.html" .label }}</a></li>
+        {{ end }}
+      </ul>
+    {{ end }}
+  </div>
+  {{ with hugo.Data.notes.notes }}{{ partial "meanwhile.html" (dict "notes" (first 7 .) "profile" $) }}{{ end }}
+</section>

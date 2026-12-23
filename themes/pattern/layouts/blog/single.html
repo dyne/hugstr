@@ -1,0 +1,19 @@
+{{ define "main" }}
+<article class="blog-article" data-article-frontend="{{ site.Params.nostrFrontend | default "" }}">
+  {{ partial "article-header.html" (dict "page" . "preview" false) }}
+  <div class="section">
+    <div id="article-body" class="blog-full-content" tabindex="-1">{{ .Content }}</div>
+    {{ $author := partial "profile.html" (dict "Site" .Site "author" .Params.article_author) }}
+    <footer class="article-interactions" data-id="{{ .Params.article_id }}" data-url="{{ .Permalink }}">
+      <p hidden>What stayed with you after reading? Join the conversation on Nostr and share your thoughts.</p>
+      <div class="article-buttons">
+        {{ with $author.lud16 }}
+          <div>{{ partial "support.html" (dict "address" . "label" "Zap" "context" $.Title) }}</div>
+        {{ end }}
+      </div>
+      <div class="article-actions"></div>
+    </footer>
+    <p><a href="{{ .Parent.RelPermalink }}">← Back to Weblog</a></p>
+  </div>
+</article>
+{{ end }}

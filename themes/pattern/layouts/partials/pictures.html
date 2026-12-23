@@ -1,0 +1,39 @@
+{{ $allPictures := slice }}
+{{ $originals := newScratch }}
+{{ $photoCount := 0 }}
+{{ range $path, $entries := hugo.Data.pictures }}
+    {{ range $entries }}
+        {{ $allPictures = $allPictures | append . }}
+        {{/* Keep the original host for photos missing from the published mirrors. */}}
+        {{ $images := 0 }}
+        {{ range .tags }}
+            {{ if or (not .) (ne (index . 0) "imeta") }}{{ continue }}{{ end }}
+            {{ $images = add $images 1 }}
+            {{ range . }}
+                {{ if hasPrefix . "url " }}
+                    {{ $url := strings.TrimSpace (strings.TrimPrefix "url " .) }}
+                    {{ $primary := partial "blossom.html" $url }}
+                    {{ if ne $url $primary }}{{ $originals.Set $primary $url }}{{ end }}
+                {{ end }}
+            {{ end }}
+        {{ end }}
+        {{ $photoCount = add $photoCount (math.Max 1 $images) }}
+    {{ end }}
+{{ end }}
+<!-- PICTURES SECTION -->
+<section id="pictures" class="section">
+    <h2>Photos <span class="section-count" id="photoCount">{{ $photoCount }}</span></h2>
+    {{ $controls := dict "id" "photo" "grid" "photoGrid" "label" "Photo" }}
+    {{ partial "catalogue-order.html" $controls }}
+    <div class="photo-grid" id="photoGrid" data-nostr-frontend="{{ site.Params.nostrFrontend | default "" }}">
+        <!-- Store all pictures data in a JSON array -->
+        {{ $picturesData := jsonify $allPictures | partial "blossom.html" }}
+        <script>
+            {{ "// @license magnet:?xt=urn:btih:1f739d935676111cfff4b4693e3816e664797050&dn=gpl-3.0.txt GPL-3.0\n// SPDX-License-Identifier: GPL-3.0-or-later\n" | safeJS }}
+            window.photoOriginals = {{ $originals.Values }};
+            window.allPicturesData = {{ $picturesData | safeJS }};
+            {{ "// @license-end\n" | safeJS }}
+        </script>
+    </div>
+    {{ partial "catalogue-more.html" $controls }}
+</section>

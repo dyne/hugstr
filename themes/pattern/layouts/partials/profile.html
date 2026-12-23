@@ -1,0 +1,50 @@
+{{ $profile := dict "display_name" "" "name" "" "picture" "" "banner" "" "about" "" }}
+{{ $links := slice }}
+{{ $author := "" }}
+{{ if reflect.IsMap . }}{{ $author = .author | default "" }}{{ end }}
+{{ range hugo.Data.profile }}
+  {{ range . }}
+    {{ if and $author .pubkey (ne .pubkey $author) }}{{ continue }}{{ end }}
+    {{ with .content }}
+      {{ with (try (transform.Unmarshal .)).Value }}
+        {{ if reflect.IsMap . }}
+          {{ $metadata := . }}
+          {{ with .lud16 }}
+            {{ $profile = merge $profile (dict "lud16" (strings.TrimSpace .)) }}
+          {{ end }}
+          {{ range slice "display_name" "name" "picture" "banner" "about" }}
+            {{ $key := . }}
+            {{ with index $metadata $key }}
+              {{ $profile = merge $profile (dict $key (partial "blossom.html" .)) }}
+            {{ end }}
+          {{ end }}
+        {{ end }}
+        {{ if and (reflect.IsMap .) (reflect.IsSlice .fields) }}
+          {{ range .fields }}
+            {{ if and (reflect.IsSlice .) (ge (len .) 2) }}
+              {{ $label := strings.TrimSpace (printf "%v" (index . 0)) }}
+              {{ $url := strings.TrimSpace (printf "%v" (index . 1)) }}
+              {{ $parsed := (try (urls.Parse $url)).Value }}
+              {{ if and $label $parsed $parsed.Host (in (slice "https" "http") $parsed.Scheme) }}
+                {{ $audio := findRE `(?i)\.(mpga|mp[23]|m4a|aac|flac|wav|wave|ogg|oga|opus|aiff?|alac|wma)$` $parsed.Path }}
+                {{ if not $audio }}
+                  {{ $links = $links | append (dict "label" $label "url" $url) }}
+                {{ end }}
+              {{ end }}
+            {{ end }}
+          {{ end }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+    {{ range .tags }}
+      {{ if ge (len .) 2 }}
+        {{ $key := index . 0 }}
+        {{ if isset $profile $key }}
+          {{ $profile = merge $profile (dict $key (index . 1 | partial "blossom.html")) }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ $displayName := $profile.display_name | default $profile.name | default $author | default .Site.Title }}
+{{ return (merge $profile (dict "displayName" $displayName "links" $links)) }}
