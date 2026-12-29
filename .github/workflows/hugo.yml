@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      HUGO_VERSION: "0.144.0"
+      HUGO_VERSION: "0.173.2"
       NAK_VERSION: "0.23.0"
       NPUB: ${{ vars.NPUB }}
       RELAY: "wss://relay.dyne.org"
