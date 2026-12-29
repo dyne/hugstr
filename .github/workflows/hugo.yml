@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      HUGO_VERSION: "0.141.0"
+      HUGO_VERSION: "0.144.0"
       NAK_VERSION: "0.23.0"
       NPUB: ${{ vars.NPUB }}
       RELAY: "wss://relay.dyne.org"
@@ -66,7 +66,7 @@ jobs:
         env:
           HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
           HUGO_ENVIRONMENT: production
-        run: hugo --minify
+        run: hugo 
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
